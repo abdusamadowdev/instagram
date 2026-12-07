@@ -6,10 +6,18 @@ import 'package:team3/shared/widgets/avatar_view.dart';
 
 /// Avatar + username + «⋯» дар болои пост.
 class PostHeader extends StatelessWidget {
-  const PostHeader({super.key, required this.post, this.onUserTap});
+  const PostHeader({
+    super.key,
+    required this.post,
+    this.onUserTap,
+    this.onMore,
+  });
 
   final PostModel post;
   final VoidCallback? onUserTap;
+
+  /// «⋯». Агар null бошад, тугма нишон дода намешавад.
+  final VoidCallback? onMore;
 
   @override
   Widget build(BuildContext context) {
@@ -43,7 +51,10 @@ class PostHeader extends StatelessWidget {
               ),
             ),
           ),
-          IconButton(icon: const Icon(Icons.more_horiz), onPressed: () {}),
+          if (onMore != null)
+            IconButton(icon: const Icon(Icons.more_horiz), onPressed: onMore)
+          else
+            const SizedBox(height: 48),
         ],
       ),
     );

@@ -36,8 +36,15 @@ class _HomeViewState extends State<HomeView> {
     return false;
   }
 
-  void _openPost(PostModel post) =>
-      Navigator.pushNamed(context, AppRoutes.postDetails, arguments: post.id);
+  /// Агар пост нест шуда бошад (pop(true)), лентаро нав мекунем.
+  Future<void> _openPost(PostModel post, HomeViewModel vm) async {
+    final deleted = await Navigator.pushNamed(
+      context,
+      AppRoutes.postDetails,
+      arguments: post.id,
+    );
+    if (deleted == true) vm.load();
+  }
 
   void _openUser(PostModel post) =>
       Navigator.pushNamed(context, AppRoutes.profile, arguments: post.userId);
@@ -116,7 +123,7 @@ class _HomeViewState extends State<HomeView> {
             onLike: () => vm.toggleLike(post),
             onDoubleTapLike: () => vm.likeByDoubleTap(post),
             onSave: () => vm.toggleFavorite(post),
-            onOpenComments: () => _openPost(post),
+            onOpenComments: () => _openPost(post, vm),
             onOpenUser: () => _openUser(post),
             onShare: () => Navigator.pushNamed(context, AppRoutes.chats),
           );
