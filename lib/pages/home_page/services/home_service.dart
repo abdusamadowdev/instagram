@@ -23,6 +23,19 @@ class HomeService {
     return JsonReader.list(data).map(PostModel.fromJson).toList();
   }
 
+  /// GET /Post/get-posts — ҳамаи постҳо. Вақте ман ҳанӯз касеро follow накардаам,
+  /// лента холӣ намемонад: «Suggested posts» нишон медиҳем.
+  Future<List<PostModel>> getSuggestedPosts({
+    int page = 1,
+    int pageSize = 10,
+  }) async {
+    final data = await _api.get(
+      '/Post/get-posts',
+      query: {'PageNumber': page, 'PageSize': pageSize},
+    );
+    return JsonReader.list(data).map(PostModel.fromJson).toList();
+  }
+
   /// POST /Post/like-post — like / unlike (як endpoint барои ҳарду).
   Future<void> likePost(int postId) =>
       _api.post('/Post/like-post', query: {'postId': postId});
