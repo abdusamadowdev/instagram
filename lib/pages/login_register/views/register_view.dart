@@ -1,3 +1,9 @@
+// ===================== ХАРИТАИ ФАЙЛ =====================
+// Вазифа: САҲИФАИ САБТИ НОМ (Register).
+// Майдонҳо: email, номи пурра, номи корбар, парол, такрори парол.
+// Пас аз муваффақият → худкор ворид шуда, ба Home меравад.
+// (Ҷустуҷӯ: "▶" — шарҳи ҳар қисм дар поён)
+// ==========================================================
 import 'package:flutter/material.dart';
 import 'package:team3/navigation/app_routes.dart';
 import 'package:team3/pages/login_register/models/register_model.dart';
@@ -33,6 +39,7 @@ class _RegisterViewState extends State<RegisterView> {
     super.dispose();
   }
 
+  // ▶ Тугмаи «Сабти ном»: санҷиш → register → Home.
   Future<void> _submit(RegisterViewModel vm) async {
     FocusScope.of(context).unfocus();
     if (!_formKey.currentState!.validate()) return;
@@ -54,6 +61,7 @@ class _RegisterViewState extends State<RegisterView> {
   }
 
   @override
+  // ▶ ТАРҲИ САҲИФА.
   Widget build(BuildContext context) {
     return ViewModelBuilder<RegisterViewModel>(
       create: RegisterViewModel.new,
@@ -148,6 +156,7 @@ class _RegisterViewState extends State<RegisterView> {
   }
 }
 
+// ▶ Номи корбар: холӣ набошад ва бе фосила.
 String? _userNameRule(String? v) {
   final empty = Validators.required(v);
   if (empty != null) return empty;
@@ -155,6 +164,7 @@ String? _userNameRule(String? v) {
 }
 
 /// Сервер дарозии паролро намесанҷад — мо ҳадди ақал 8 аломат мехоҳем.
+// ▶ Парол: ҳадди ақал 8 аломат.
 String? _passwordRule(String? v) {
   final empty = Validators.required(v);
   if (empty != null) return empty;

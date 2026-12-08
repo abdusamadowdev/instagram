@@ -1,3 +1,7 @@
+// ===================== ХАРИТАИ ФАЙЛ =====================
+// Вазифа: КОРБАР дар ҷустуҷӯи «Паёми нав» (/User/get-users).
+// (Ҷустуҷӯ: "▶" — шарҳи ҳар қисм дар поён)
+// ==========================================================
 import 'package:team3/shared/helpers/json_reader.dart';
 
 /// Корбар дар ҷустуҷӯи «Паёми нав» (`/User/get-users`).
@@ -14,6 +18,7 @@ class ChatUserModel {
   final String fullName;
   final String image;
 
+  // ▶ JSON → корбар.
   factory ChatUserModel.fromJson(Map<String, dynamic> json) => ChatUserModel(
     id: JsonReader.string(json, const ['id', 'userId']),
     userName: JsonReader.string(json, const ['userName']),

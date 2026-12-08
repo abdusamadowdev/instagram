@@ -1,3 +1,9 @@
+// ===================== ХАРИТАИ ФАЙЛ =====================
+// Вазифа: САҲИФАИ РӮЙХАТИ ЧАТҲО (Direct).
+// Боло: номи ман + ✎ «Паёми нав» → ҷустуҷӯ → «Паёмҳо» → рӯйхат.
+// Пахш → чат; пахши дароз → нест кардани чат.
+// (Ҷустуҷӯ: "▶" — шарҳи ҳар қисм дар поён)
+// ==========================================================
 import 'package:flutter/material.dart';
 import 'package:team3/navigation/app_routes.dart';
 import 'package:team3/pages/chat/models/chat_model.dart';
@@ -16,6 +22,7 @@ import 'package:team3/shared/widgets/state_view.dart';
 class ChatsView extends StatelessWidget {
   const ChatsView({super.key});
 
+  // ▶ ✎ ПАЁМИ НАВ: интихоби корбар → чат.
   Future<void> _newChat(BuildContext context, ChatsViewModel vm) async {
     final user = await showNewChatSheet(context, vm);
     if (user == null || !context.mounted) return;
@@ -25,6 +32,7 @@ class ChatsView extends StatelessWidget {
     await vm.refresh();
   }
 
+  // ▶ Пурсиш пеш аз нест кардани чат.
   Future<void> _confirmDelete(
     BuildContext context,
     ChatsViewModel vm,
@@ -57,6 +65,7 @@ class ChatsView extends StatelessWidget {
   }
 
   @override
+  // ▶ ТАРҲИ САҲИФА.
   Widget build(BuildContext context) {
     return ViewModelBuilder<ChatsViewModel>(
       create: ChatsViewModel.new,

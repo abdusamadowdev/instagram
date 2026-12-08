@@ -1,3 +1,7 @@
+// ===================== ХАРИТАИ ФАЙЛ =====================
+// Вазифа: ВАРАҚИ «ПАЁМИ НАВ»: ҷустуҷӯи корбар → интихоб → корбар бармегардад.
+// (Ҷустуҷӯ: "▶" — шарҳи ҳар қисм дар поён)
+// ==========================================================
 import 'package:flutter/material.dart';
 import 'package:team3/pages/chat/models/chat_user_model.dart';
 import 'package:team3/pages/chat/view_models/chats_view_model.dart';
@@ -7,6 +11,7 @@ import 'package:team3/shared/design/app_text_styles.dart';
 import 'package:team3/shared/widgets/avatar_view.dart';
 
 /// Варақи «Паёми нав»: ҷустуҷӯи корбар → интихоб → корбар бармегардад.
+// ▶ ВАРАҚИ «ПАЁМИ НАВ».
 Future<ChatUserModel?> showNewChatSheet(
   BuildContext context,
   ChatsViewModel vm,

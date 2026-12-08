@@ -1,3 +1,9 @@
+// ===================== ХАРИТАИ ФАЙЛ =====================
+// Вазифа: ҲАМАИ ДАРХОСТҲОИ ЧАТ БА СЕРВЕР.
+// getChats, getMessages, createChat, sendMessage (матн/файл),
+// deleteMessage («massageId»!), deleteChat, searchUsers.
+// (Ҷустуҷӯ: "▶" — шарҳи ҳар қисм дар поён)
+// ==========================================================
 import 'package:team3/pages/chat/models/chat_model.dart';
 import 'package:team3/pages/chat/models/chat_user_model.dart';
 import 'package:team3/pages/chat/models/message_model.dart';

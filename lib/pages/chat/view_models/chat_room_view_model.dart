@@ -1,3 +1,9 @@
+// ===================== ХАРИТАИ ФАЙЛ =====================
+// Вазифа: МАНТИҚИ ЯК ЧАТ.
+// messages (бе реаксияҳо), partner — ҳамсуҳбат; refresh ҳар 5 сония;
+// sendText, sendImage, react (гузоштан/иваз/бекор), unsend (бекор кардани паём).
+// (Ҷустуҷӯ: "▶" — шарҳи ҳар қисм дар поён)
+// ==========================================================
 import 'dart:async';
 
 import 'package:team3/pages/chat/models/chat_model.dart';
@@ -35,9 +41,11 @@ class ChatRoomViewModel extends BaseViewModel {
   bool isMine(MessageModel m) => m.userId == myId;
 
   /// Паёмҳое, ки ҳамчун ҳубоб нишон дода мешаванд (кӯҳна → нав).
+  // ▶ ПАЁМҲОИ НАМОЁН (бе реаксияҳо).
   List<MessageModel> get messages => _all.where((m) => !m.isReaction).toList();
 
   /// Реаксияҳо ба паём: userId → (emoji, id-и паёми реаксия).
+  // ▶ РЕАКСИЯҲО ба як паём.
   Map<String, (String, int)> reactionsOn(int messageId) {
     final out = <String, (String, int)>{};
     for (final m in _all) {
@@ -48,6 +56,7 @@ class ChatRoomViewModel extends BaseViewModel {
     return out;
   }
 
+  // ▶ БОРИ АВВАЛ: паёмҳо + ҳамсуҳбат + таймери 5 сония.
   Future<void> load() async {
     await run(() async {
       _all = await _service.getMessages(chatId);
@@ -56,6 +65,7 @@ class ChatRoomViewModel extends BaseViewModel {
     _timer ??= Timer.periodic(const Duration(seconds: 5), (_) => refresh());
   }
 
+  // ▶ Ҳамсуҳбатро аз get-chats меёбад.
   Future<void> _loadPartner() async {
     if (partner != null) return;
     try {
@@ -69,6 +79,7 @@ class ChatRoomViewModel extends BaseViewModel {
   }
 
   /// Навсозии ором.
+  // ▶ НАВСОЗИИ ОРОМ (паёмҳои нав).
   Future<void> refresh() async {
     try {
       final list = await _service.getMessages(chatId);
@@ -82,6 +93,7 @@ class ChatRoomViewModel extends BaseViewModel {
     }
   }
 
+  // ▶ Ҳар амали фиристодан: loader-и хурд + хато.
   Future<bool> _send(Future<void> Function() action) async {
     sending = true;
     sendError = null;
@@ -99,12 +111,14 @@ class ChatRoomViewModel extends BaseViewModel {
     }
   }
 
+  // ▶ ФИРИСТОДАНИ МАТН.
   Future<bool> sendText(String text) {
     final t = text.trim();
     if (t.isEmpty) return Future.value(false);
     return _send(() => _service.sendMessage(chatId, text: t));
   }
 
+  // ▶ ФИРИСТОДАНИ СУРАТ.
   Future<bool> sendImage(ApiFile file, {String? caption}) => _send(
     () => _service.sendMessage(
       chatId,
@@ -114,6 +128,7 @@ class ChatRoomViewModel extends BaseViewModel {
   );
 
   /// Реаксия: ҳамон emoji → бекор; дигар → иваз (кӯҳна нест мешавад).
+  // ▶ РЕАКСИЯ: ҳамон emoji → бекор, дигар → иваз.
   Future<void> react(MessageModel m, String emoji) => _send(() async {
     final mine = reactionsOn(m.id)[myId];
     if (mine != null) await _service.deleteMessage(mine.$2);
@@ -126,6 +141,7 @@ class ChatRoomViewModel extends BaseViewModel {
   });
 
   /// Бекор кардани паёми худ (бо реаксияҳояш).
+  // ▶ БЕКОР КАРДАНИ ПАЁМИ ХУД.
   Future<void> unsend(MessageModel m) => _send(() async {
     await _service.deleteMessage(m.id);
     for (final r in reactionsOn(m.id).entries) {

@@ -1,9 +1,15 @@
+// ===================== ХАРИТАИ ФАЙЛ =====================
+// Вазифа: МЕНЮИ ПАЁМ (пахши дароз).
+// Сатри реаксияҳо ❤️😂😮😢😡👍 + «Нусха гирифтан» + «Бекор кардани фиристодан».
+// (Ҷустуҷӯ: "▶" — шарҳи ҳар қисм дар поён)
+// ==========================================================
 import 'package:flutter/material.dart';
 import 'package:team3/shared/design/app_colors.dart';
 import 'package:team3/shared/design/app_sizes.dart';
 import 'package:team3/shared/design/app_text_styles.dart';
 
 /// Натиҷаи менюи паём.
+// ▶ НАТИҶАҲОИ МЕНЮ.
 sealed class MessageAction {
   const MessageAction();
 }
@@ -21,9 +27,11 @@ class UnsendAction extends MessageAction {
   const UnsendAction();
 }
 
+// ▶ Реаксияҳои зуд.
 const List<String> quickReactions = ['❤️', '😂', '😮', '😢', '😡', '👍'];
 
 /// Варақи поён: сатри реаксияҳо + «Нусха» + «Бекор кардан» (танҳо паёми худ).
+// ▶ МЕНЮРО МЕКУШОЯД.
 Future<MessageAction?> showMessageActions(
   BuildContext context, {
   required bool mine,

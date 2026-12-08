@@ -1,3 +1,9 @@
+// ===================== ХАРИТАИ ФАЙЛ =====================
+// Вазифа: ЯК ПАЁМ (/Chat/get-chat-by-id).
+// Реаксия = паёми махсуси «💟react:<id>:<emoji>» (isReaction, reactionTarget, reactionEmoji).
+// isImage — сурат аз рӯи васеъшавии файл; preview() — матн барои рӯйхати чатҳо.
+// (Ҷустуҷӯ: "▶" — шарҳи ҳар қисм дар поён)
+// ==========================================================
 import 'package:team3/shared/helpers/json_reader.dart';
 
 /// Як паём аз `/Chat/get-chat-by-id`.
@@ -26,6 +32,7 @@ class MessageModel {
   final String file;
   final DateTime? sentAt;
 
+  // ▶ JSON → паём.
   factory MessageModel.fromJson(Map<String, dynamic> json) => MessageModel(
     id: JsonReader.integer(json, const ['messageId', 'id']),
     userId: JsonReader.string(json, const ['userId', 'sendUserId']),
@@ -40,9 +47,11 @@ class MessageModel {
     ])?.toLocal(),
   );
 
+  // ▶ Матни реаксия: «💟react:<id>:<emoji>».
   static String encodeReaction(int messageId, String emoji) =>
       '$reactionMark$messageId:$emoji';
 
+  // ▶ Ин паём реаксия аст?
   bool get isReaction => text.startsWith(reactionMark);
 
   /// Ба кадом паём реаксия гузошта шуд.
@@ -62,6 +71,7 @@ class MessageModel {
   bool get hasFile => file.isNotEmpty;
 
   /// Сурат аз рӯи васеъшавии файл.
+  // ▶ Файл сурат аст?
   bool get isImage {
     final f = file.toLowerCase();
     return const [
@@ -75,6 +85,7 @@ class MessageModel {
   }
 
   /// Матн барои рӯйхати чатҳо.
+  // ▶ Матни кӯтоҳ барои рӯйхати чатҳо.
   String preview({required bool mine}) {
     final who = mine ? 'Шумо: ' : '';
     if (isReaction) {

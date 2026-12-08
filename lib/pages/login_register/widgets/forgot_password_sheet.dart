@@ -1,3 +1,8 @@
+// ===================== ХАРИТАИ ФАЙЛ =====================
+// Вазифа: ВАРАҚИ ПОЁН «Паролро фаромӯш кардед?».
+// showForgotPasswordSheet() — мекушояд; дохилаш: email → код + пароли нав → «Парол иваз шуд».
+// (Ҷустуҷӯ: "▶" — шарҳи ҳар қисм дар поён)
+// ==========================================================
 import 'package:flutter/material.dart';
 import 'package:team3/pages/login_register/view_models/forgot_password_view_model.dart';
 import 'package:team3/pages/login_register/widgets/auth_field.dart';
@@ -8,6 +13,7 @@ import 'package:team3/shared/helpers/validators.dart';
 import 'package:team3/shared/mvvm/view_model_builder.dart';
 
 /// Варақи поён: «Паролро фаромӯш кардед?» (email → код → пароли нав).
+// ▶ ВАРАҚРО МЕКУШОЯД.
 Future<void> showForgotPasswordSheet(BuildContext context) {
   return showModalBottomSheet(
     context: context,
@@ -45,6 +51,7 @@ class _ForgotPasswordSheetState extends State<_ForgotPasswordSheet> {
     super.dispose();
   }
 
+  // ▶ Тугма: қадами 1 → код, қадами 2 → пароли нав.
   Future<void> _submit(ForgotPasswordViewModel vm) async {
     if (!_formKey.currentState!.validate()) return;
     if (!vm.codeSent) {
@@ -174,6 +181,7 @@ class _ForgotPasswordSheetState extends State<_ForgotPasswordSheet> {
 }
 
 /// Парол: ҳадди ақал 8 аломат (сервер дарозиро намесанҷад).
+// ▶ Парол: ҳадди ақал 8 аломат.
 String? _passwordRule(String? v) {
   final empty = Validators.required(v);
   if (empty != null) return empty;

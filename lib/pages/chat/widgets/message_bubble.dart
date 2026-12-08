@@ -1,3 +1,8 @@
+// ===================== ХАРИТАИ ФАЙЛ =====================
+// Вазифа: ҲУБОБИ ПАЁМ (матн ё сурат) + реаксияҳо дар поён.
+// TimeDivider — сатри сана/вақт байни паёмҳо.
+// (Ҷустуҷӯ: "▶" — шарҳи ҳар қисм дар поён)
+// ==========================================================
 import 'package:flutter/material.dart';
 import 'package:team3/pages/chat/models/message_model.dart';
 import 'package:team3/shared/design/app_colors.dart';
@@ -8,6 +13,7 @@ import 'package:team3/shared/widgets/network_image_view.dart';
 
 /// Ҳубоби паём: матн ё сурат, реаксияҳо дар поён.
 /// Пахши дароз → [onLongPress] (реаксия, нусха, бекор кардан).
+// ▶ ҲУБОБИ ПАЁМ.
 class MessageBubble extends StatelessWidget {
   const MessageBubble({
     super.key,
@@ -134,6 +140,7 @@ class MessageBubble extends StatelessWidget {
     );
   }
 
+  // ▶ Қуттии ранга (кабуд — ман, хокистарӣ — ӯ).
   Widget _box(double maxW, Widget child) => Container(
     constraints: BoxConstraints(maxWidth: maxW),
     padding: const EdgeInsets.symmetric(
@@ -149,6 +156,7 @@ class MessageBubble extends StatelessWidget {
 }
 
 /// Сатри мобайнӣ бо сана/вақт (агар байни паёмҳо > 15 дақ гузашта бошад).
+// ▶ САТРИ САНА/ВАҚТ.
 class TimeDivider extends StatelessWidget {
   const TimeDivider(this.date, {super.key});
 

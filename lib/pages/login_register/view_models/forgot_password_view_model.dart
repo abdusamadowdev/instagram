@@ -1,3 +1,9 @@
+// ===================== ХАРИТАИ ФАЙЛ =====================
+// Вазифа: БАРҚАРОР КАРДАНИ ПАРОЛ дар ду қадам.
+// Қадами 1: sendCode(email) → сервер ба почта код мефиристад (codeSent = true).
+// Қадами 2: reset(код, парол) → парол иваз мешавад (done = true).
+// (Ҷустуҷӯ: "▶" — шарҳи ҳар қисм дар поён)
+// ==========================================================
 import 'package:team3/pages/login_register/services/auth_service.dart';
 import 'package:team3/shared/mvvm/base_view_model.dart';
 
@@ -18,6 +24,7 @@ class ForgotPasswordViewModel extends BaseViewModel {
 
   String email = '';
 
+  // ▶ ҚАДАМИ 1: фиристодани код ба email.
   Future<bool> sendCode(String value) async {
     email = value.trim();
     final ok = await run(() => _service.forgotPassword(email));
@@ -28,6 +35,7 @@ class ForgotPasswordViewModel extends BaseViewModel {
     return ok;
   }
 
+  // ▶ ҚАДАМИ 2: иваз кардани парол бо код.
   Future<bool> reset({
     required String code,
     required String password,
@@ -48,6 +56,7 @@ class ForgotPasswordViewModel extends BaseViewModel {
     return ok;
   }
 
+  // ▶ Ба қадами 1 баргаштан (email-и дигар).
   void back() {
     codeSent = false;
     update();

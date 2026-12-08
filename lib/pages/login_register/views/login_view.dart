@@ -1,3 +1,9 @@
+// ===================== ХАРИТАИ ФАЙЛ =====================
+// Вазифа: САҲИФАИ ВУРУД (Login) мисли Instagram.
+// Боло: логотип → номи корбар → парол (👁) → «Паролро фаромӯш кардед?»
+// → тугмаи «Ворид шудан» → ЁКИ. Поён: «Аккаунт надоред? Сабти ном».
+// (Ҷустуҷӯ: "▶" — шарҳи ҳар қисм дар поён)
+// ==========================================================
 import 'package:flutter/material.dart';
 import 'package:team3/navigation/app_routes.dart';
 import 'package:team3/pages/login_register/view_models/login_view_model.dart';
@@ -31,6 +37,7 @@ class _LoginViewState extends State<LoginView> {
     super.dispose();
   }
 
+  // ▶ Тугмаи «Ворид шудан»: санҷиши форма → login → Home.
   Future<void> _submit(LoginViewModel vm) async {
     FocusScope.of(context).unfocus();
     if (!_formKey.currentState!.validate()) return;
@@ -40,6 +47,7 @@ class _LoginViewState extends State<LoginView> {
   }
 
   @override
+  // ▶ ТАРҲИ САҲИФА.
   Widget build(BuildContext context) {
     return ViewModelBuilder<LoginViewModel>(
       create: LoginViewModel.new,

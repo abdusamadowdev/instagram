@@ -1,3 +1,7 @@
+// ===================== ХАРИТАИ ФАЙЛ =====================
+// Вазифа: ЯК САТР ДАР РӮЙХАТИ ЧАТҲО: аватар · ном + охирин паём · вақт.
+// (Ҷустуҷӯ: "▶" — шарҳи ҳар қисм дар поён)
+// ==========================================================
 import 'package:flutter/material.dart';
 import 'package:team3/pages/chat/models/chat_model.dart';
 import 'package:team3/shared/design/app_sizes.dart';
@@ -6,6 +10,7 @@ import 'package:team3/shared/helpers/time_ago.dart';
 import 'package:team3/shared/widgets/avatar_view.dart';
 
 /// Як сатр: аватар | ном + охирин паём · вақт.
+// ▶ САТРИ ЧАТ.
 class ChatTile extends StatelessWidget {
   const ChatTile({
     super.key,

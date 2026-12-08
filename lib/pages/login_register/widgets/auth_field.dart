@@ -1,3 +1,9 @@
+// ===================== ХАРИТАИ ФАЙЛ =====================
+// Вазифа: ҚИСМҲОИ УМУМИИ ФОРМАИ ВУРУД/САБТИ НОМ.
+// AuthField — майдон (бо 👁 барои парол); AuthError — матни хато;
+// AuthButton — тугмаи кабуд бо loader; OrDivider — хати «Ё».
+// (Ҷустуҷӯ: "▶" — шарҳи ҳар қисм дар поён)
+// ==========================================================
 import 'package:flutter/material.dart';
 import 'package:team3/shared/design/app_colors.dart';
 import 'package:team3/shared/design/app_sizes.dart';
@@ -5,6 +11,7 @@ import 'package:team3/shared/design/app_text_styles.dart';
 
 /// Майдони формаи login/register мисли Instagram.
 /// Агар [onToggle] дода шавад — тугмаи 👁 (нишон/пинҳон кардани парол).
+// ▶ МАЙДОНИ ФОРМА (бо 👁 барои парол).
 class AuthField extends StatelessWidget {
   const AuthField({
     super.key,
@@ -77,6 +84,7 @@ class AuthField extends StatelessWidget {
 }
 
 /// Хатои сервер дар зери форма.
+// ▶ МАТНИ ХАТО дар зери форма.
 class AuthError extends StatelessWidget {
   const AuthError(this.message, {super.key});
 
@@ -97,6 +105,7 @@ class AuthError extends StatelessWidget {
 }
 
 /// Тугмаи асосии кабуд бо loader.
+// ▶ ТУГМАИ АСОСӢ бо loader.
 class AuthButton extends StatelessWidget {
   const AuthButton({
     super.key,
@@ -128,6 +137,7 @@ class AuthButton extends StatelessWidget {
 }
 
 /// Хати «ЁКИ» байни ду қисм.
+// ▶ ХАТИ «Ё».
 class OrDivider extends StatelessWidget {
   const OrDivider({super.key});
 

@@ -1,3 +1,9 @@
+// ===================== ХАРИТАИ ФАЙЛ =====================
+// Вазифа: МАНТИҚИ РӮЙХАТИ ЧАТҲО.
+// chats — нав → кӯҳна бо филтри ҷустуҷӯ; load/refresh (ҳар 15 сония);
+// deleteChat; searchUsers + openChatWith — барои «Паёми нав».
+// (Ҷустуҷӯ: "▶" — шарҳи ҳар қисм дар поён)
+// ==========================================================
 import 'dart:async';
 
 import 'package:team3/pages/chat/models/chat_model.dart';
@@ -26,6 +32,7 @@ class ChatsViewModel extends BaseViewModel {
   String get myId => TokenStorage.userId;
 
   /// Чатҳо: аз нав ба кӯҳна (аз рӯи охирин паём), бо филтри ҷустуҷӯ.
+  // ▶ РӮЙХАТ: нав → кӯҳна + филтри ҷустуҷӯ.
   List<ChatModel> get chats {
     final list = [..._chats]
       ..sort(
@@ -36,12 +43,14 @@ class ChatsViewModel extends BaseViewModel {
     return list.where((c) => c.userName.toLowerCase().contains(q)).toList();
   }
 
+  // ▶ БОРИ АВВАЛ: чатҳо + таймери 15 сония.
   Future<void> load() async {
     await run(_fetch);
     _timer ??= Timer.periodic(const Duration(seconds: 15), (_) => refresh());
   }
 
   /// Навсозии ором (бе loader ва бе нишон додани хато).
+  // ▶ НАВСОЗИИ ОРОМ (бе loader).
   Future<void> refresh() async {
     try {
       await _fetch();
@@ -51,6 +60,7 @@ class ChatsViewModel extends BaseViewModel {
     }
   }
 
+  // ▶ Чатҳо + охирин паёми ҳар чат.
   Future<void> _fetch() async {
     final list = await _service.getChats();
     // get-chats охирин паёмро намедиҳад — барои ҳар чат алоҳида мегирем.
@@ -67,11 +77,13 @@ class ChatsViewModel extends BaseViewModel {
     _chats = list;
   }
 
+  // ▶ Ҷустуҷӯ дар рӯйхат.
   void setQuery(String value) {
     query = value;
     update();
   }
 
+  // ▶ НЕСТ КАРДАНИ ЧАТ.
   Future<void> deleteChat(int chatId) async {
     if (await run(() => _service.deleteChat(chatId))) {
       _chats.removeWhere((c) => c.chatId == chatId);
@@ -80,6 +92,7 @@ class ChatsViewModel extends BaseViewModel {
   }
 
   /// Ҷустуҷӯи корбар (бо таъхири 400 мс, то ҳар ҳарф дархост нафиристад).
+  // ▶ ҶУСТУҶӮИ КОРБАР барои «Паёми нав».
   void searchUsers(String text) {
     _debounce?.cancel();
     _debounce = Timer(const Duration(milliseconds: 400), () async {
@@ -96,6 +109,7 @@ class ChatsViewModel extends BaseViewModel {
   }
 
   /// Чат бо корбар месозад (ё мавҷударо медиҳад) ва chatId бармегардонад.
+  // ▶ ЧАТ БО КОРБАР: месозад ё мавҷударо медиҳад.
   Future<int?> openChatWith(ChatUserModel user) async {
     var chatId = 0;
     final ok = await run(() async {

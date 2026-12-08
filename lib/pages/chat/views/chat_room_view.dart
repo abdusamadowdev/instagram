@@ -1,3 +1,10 @@
+// ===================== ХАРИТАИ ФАЙЛ =====================
+// Вазифа: САҲИФАИ ЯК ЧАТ.
+// Боло: аватар + ном (→ профил). Мобайн: паёмҳо (нав — поён), сана байни онҳо.
+// Поён: 📷 камера · «Паём...» · 🖼 сурат ё «Фиристодан».
+// Пахши дароз ба паём → реаксия / нусха / бекор кардан.
+// (Ҷустуҷӯ: "▶" — шарҳи ҳар қисм дар поён)
+// ==========================================================
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
@@ -46,12 +53,14 @@ class _ChatRoomViewState extends State<ChatRoomView> {
     super.dispose();
   }
 
+  // ▶ Фиристодани матн (агар нашуд — матн бармегардад).
   Future<void> _sendText(ChatRoomViewModel vm) async {
     final t = _text.text;
     _text.clear();
     if (!await vm.sendText(t)) _text.text = t;
   }
 
+  // ▶ Интихоби сурат (камера/галерея) ва фиристодан.
   Future<void> _pickImage(ChatRoomViewModel vm, ImageSource source) async {
     final x = await _picker.pickImage(source: source, imageQuality: 85);
     if (x == null) return;
@@ -59,6 +68,7 @@ class _ChatRoomViewState extends State<ChatRoomView> {
     await vm.sendImage(ApiFile(field: 'File', fileName: x.name, bytes: bytes));
   }
 
+  // ▶ ПАХШИ ДАРОЗ: реаксия / нусха / бекор кардан.
   Future<void> _onLongPress(ChatRoomViewModel vm, MessageModel m) async {
     final mine = vm.isMine(m);
     final action = await showMessageActions(
@@ -108,6 +118,7 @@ class _ChatRoomViewState extends State<ChatRoomView> {
     }
   }
 
+  // ▶ Суратро калон нишон медиҳад.
   void _openImage(MessageModel m) {
     showDialog<void>(
       context: context,
@@ -124,6 +135,7 @@ class _ChatRoomViewState extends State<ChatRoomView> {
   }
 
   @override
+  // ▶ ТАРҲИ САҲИФА: сарлавҳа, паёмҳо, майдони навиштан.
   Widget build(BuildContext context) {
     return ViewModelBuilder<ChatRoomViewModel>(
       create: () => ChatRoomViewModel(widget.chatId),
