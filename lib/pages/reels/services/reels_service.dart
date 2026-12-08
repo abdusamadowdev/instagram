@@ -31,4 +31,18 @@ class ReelsService {
   /// POST /Post/add-post-favorite — JSON { postId }
   Future<void> addFavorite(int postId) =>
       _api.post('/Post/add-post-favorite', body: {'postId': postId});
+
+  // Тугмаи «Подписаться» дар reel. Қоидаи 6: ҳар саҳифа методи худро дорад.
+
+  /// POST /FollowingRelationShip/add-following-relation-ship?followingUserId=
+  Future<void> follow(String userId) => _api.post(
+    '/FollowingRelationShip/add-following-relation-ship',
+    query: {'followingUserId': userId},
+  );
+
+  /// DELETE /FollowingRelationShip/delete-following-relation-ship?followingUserId=
+  Future<void> unfollow(String userId) => _api.delete(
+    '/FollowingRelationShip/delete-following-relation-ship',
+    query: {'followingUserId': userId},
+  );
 }

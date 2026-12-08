@@ -8,22 +8,127 @@ class ReelsViewModel extends BaseViewModel {
 
   final ReelsService _service;
 
+  static const int pageSize = 10;
+
   List<ReelModel> reels = [];
+  int current = 0;
+  int _page = 1;
+  bool hasMore = true;
+  bool _loadingMore = false;
+  final Set<int> _viewed = {};
 
   Future<void> load() => run(() async {
-    reels = await _service.getReels();
+    _page = 1;
+    current = 0;
+    final items = await _service.getReels(page: _page, pageSize: pageSize);
+    reels = items.where((r) => r.video.isNotEmpty).toList();
+    hasMore = items.length == pageSize;
+    _page++;
+    _markViewed(0);
   });
 
+  Future<void> loadMore() async {
+    if (!hasMore || _loadingMore || isLoading) return;
+    _loadingMore = true;
+    try {
+      final items = await _service.getReels(page: _page, pageSize: pageSize);
+      reels = [...reels, ...items.where((r) => r.video.isNotEmpty)];
+      hasMore = items.length == pageSize;
+      _page++;
+      update();
+    } catch (_) {
+      hasMore = false;
+    } finally {
+      _loadingMore = false;
+    }
+  }
+
   void onPageChanged(int index) {
-    if (index < reels.length) _service.view(reels[index].id).ignore();
+    current = index;
+    update();
+    _markViewed(index);
+    if (index >= reels.length - 3) loadMore();
+  }
+
+  /// Ҳар reel як бор ҳамчун «дида шуд» фиристода мешавад.
+  void _markViewed(int index) {
+    if (index >= reels.length) return;
+    final id = reels[index].id;
+    if (_viewed.add(id)) _service.view(id).ignore();
   }
 
   Future<void> toggleLike(ReelModel reel) async {
-    reel.isLiked = !reel.isLiked;
-    reel.likeCount += reel.isLiked ? 1 : -1;
-    update();
-    await _service.like(reel.id);
+    void flip() {
+      reel.isLiked = !reel.isLiked;
+      reel.likeCount += reel.isLiked ? 1 : -1;
+      update();
+    }
+
+    flip();
+    try {
+      await _service.like(reel.id);
+    } catch (_) {
+      flip(); // сервер қабул накард — бармегардонем
+    }
   }
 
-  // TODO(reels): loadMore, comments bottom sheet, favorite.
+  /// Ду зарба: танҳо лайк мегузорад, бекор намекунад (мисли Instagram).
+  Future<void> likeByDoubleTap(ReelModel reel) async {
+    if (!reel.isLiked) await toggleLike(reel);
+  }
+
+  /// API барои бекор кардани захира endpoint надорад, бинобар ин танҳо илова.
+  Future<void> addFavorite(ReelModel reel) async {
+    if (reel.isFavorite) return;
+    reel.isFavorite = true;
+    update();
+    try {
+      await _service.addFavorite(reel.id);
+    } catch (_) {
+      reel.isFavorite = false;
+      update();
+    }
+  }
+
+  Future<void> toggleFollow(ReelModel reel) async {
+    if (reel.userId.isEmpty) return;
+    final was = reel.isFollowing;
+    _setFollowing(reel.userId, !was);
+    try {
+      if (was) {
+        await _service.unfollow(reel.userId);
+      } else {
+        await _service.follow(reel.userId);
+      }
+    } catch (_) {
+      _setFollowing(reel.userId, was);
+    }
+  }
+
+  /// Ҳамаи reel-ҳои ҳамин муаллиф якбора иваз мешаванд.
+  void _setFollowing(String userId, bool value) {
+    for (final r in reels) {
+      if (r.userId == userId) r.isFollowing = value;
+    }
+    update();
+  }
+
+  /// Хато бошад — мепартояд, то экрани шарҳ онро нишон диҳад.
+  Future<void> addComment(ReelModel reel, String text) async {
+    final value = text.trim();
+    if (value.isEmpty) return;
+    await _service.addComment(reel.id, value);
+    reel.comments.insert(
+      0,
+      ReelCommentModel(
+        id: 0,
+        userName: 'Вы',
+        userImage: '',
+        text: value,
+        date: DateTime.now(),
+      ),
+    );
+    reel.commentCount++;
+    update();
+  }
 }
