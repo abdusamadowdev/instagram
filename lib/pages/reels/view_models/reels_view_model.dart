@@ -17,6 +17,28 @@ class ReelsViewModel extends BaseViewModel {
   bool _loadingMore = false;
   final Set<int> _viewed = {};
 
+  /// «Друзья»: танҳо reel-ҳои касоне, ки ба онҳо обуна ҳастед.
+  bool friendsOnly = false;
+
+  List<ReelModel> get shown =>
+      friendsOnly ? reels.where((r) => r.isFollowing).toList() : reels;
+
+  /// То 3 акси дӯстон барои сарлавҳа.
+  List<String> get friendAvatars => reels
+      .where((r) => r.isFollowing && r.userImage.isNotEmpty)
+      .map((r) => r.userImage)
+      .toSet()
+      .take(3)
+      .toList();
+
+  void setFriendsOnly(bool value) {
+    if (friendsOnly == value) return;
+    friendsOnly = value;
+    current = 0;
+    update();
+    _markViewed(0);
+  }
+
   Future<void> load() => run(() async {
     _page = 1;
     current = 0;
@@ -47,13 +69,14 @@ class ReelsViewModel extends BaseViewModel {
     current = index;
     update();
     _markViewed(index);
-    if (index >= reels.length - 3) loadMore();
+    if (index >= shown.length - 3) loadMore();
   }
 
   /// Ҳар reel як бор ҳамчун «дида шуд» фиристода мешавад.
   void _markViewed(int index) {
-    if (index >= reels.length) return;
-    final id = reels[index].id;
+    final list = shown;
+    if (index >= list.length) return;
+    final id = list[index].id;
     if (_viewed.add(id)) _service.view(id).ignore();
   }
 
@@ -110,6 +133,8 @@ class ReelsViewModel extends BaseViewModel {
     for (final r in reels) {
       if (r.userId == userId) r.isFollowing = value;
     }
+    final last = shown.length - 1;
+    if (current > last) current = last < 0 ? 0 : last;
     update();
   }
 

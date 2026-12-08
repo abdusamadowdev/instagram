@@ -65,8 +65,8 @@ class _ReelItemState extends State<ReelItem> {
           ),
         ),
         Positioned(
-          right: AppSizes.s,
-          bottom: AppSizes.xl,
+          right: AppSizes.xs,
+          bottom: AppSizes.l,
           child: _Actions(
             reel: reel,
             onLike: widget.onLike,
@@ -78,7 +78,7 @@ class _ReelItemState extends State<ReelItem> {
         Positioned(
           left: AppSizes.l,
           right: 72,
-          bottom: AppSizes.xl,
+          bottom: AppSizes.l,
           child: _Info(
             reel: reel,
             expanded: _captionExpanded,
@@ -120,11 +120,12 @@ class _Actions extends StatelessWidget {
           onTap: onLike,
         ),
         _ActionButton(
-          icon: Icons.mode_comment_outlined,
+          icon: Icons.chat_bubble_outline,
           label: formatCount(reel.commentCount),
           onTap: onComments,
           mirror: true,
         ),
+        _ActionButton(icon: Icons.repeat_rounded, onTap: onShare),
         _ActionButton(
           icon: Icons.send_outlined,
           onTap: onShare,
@@ -134,13 +135,13 @@ class _Actions extends StatelessWidget {
           icon: reel.isFavorite ? Icons.bookmark : Icons.bookmark_border,
           onTap: onSave,
         ),
-        const SizedBox(height: AppSizes.xs),
+        // Муқоваи аудио: квадрати хурд бо акси муаллиф.
         Container(
-          width: 30,
-          height: 30,
+          width: 28,
+          height: 28,
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(6),
-            border: Border.all(color: AppColors.onDark, width: 2),
+            border: Border.all(color: AppColors.onDark, width: 1.5),
           ),
           clipBehavior: Clip.antiAlias,
           child: AvatarView(image: reel.userImage, size: 26),
@@ -169,7 +170,7 @@ class _ActionButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    Widget iconWidget = Icon(icon, color: color, size: 28);
+    Widget iconWidget = Icon(icon, color: color, size: 30);
     if (rotate != 0) {
       iconWidget = Transform.rotate(angle: rotate, child: iconWidget);
     }
@@ -184,19 +185,20 @@ class _ActionButton extends StatelessWidget {
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
       child: Padding(
-        padding: const EdgeInsets.only(bottom: AppSizes.l),
+        padding: const EdgeInsets.only(bottom: 20),
         child: SizedBox(
-          width: 48,
+          width: 56,
           child: Column(
             children: [
               iconWidget,
               if (label.isNotEmpty) ...[
-                const SizedBox(height: AppSizes.xs),
+                const SizedBox(height: 6),
                 Text(
                   label,
+                  maxLines: 1,
                   style: AppTextStyles.onDark.copyWith(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w500,
                   ),
                 ),
               ],
@@ -226,12 +228,10 @@ class _Info extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final caption = reel.content;
-    final firstLine = caption.split('\n').first;
-    final isLong = firstLine.length > 40 || caption.contains('\n');
-    final shown = expanded || !isLong
-        ? caption
-        : (firstLine.length > 40 ? firstLine.substring(0, 40) : firstLine);
-    final userStyle = AppTextStyles.onDark.copyWith(fontWeight: FontWeight.w600);
+    final userStyle = AppTextStyles.onDark.copyWith(
+      fontSize: 15,
+      fontWeight: FontWeight.w600,
+    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
@@ -242,7 +242,7 @@ class _Info extends StatelessWidget {
               onTap: onOpenProfile,
               child: AvatarView(
                 image: reel.userImage,
-                size: AppSizes.avatarSmall,
+                size: 40,
                 hasStory: true,
               ),
             ),
@@ -257,22 +257,22 @@ class _Info extends StatelessWidget {
                 ),
               ),
             ),
-            const SizedBox(width: AppSizes.m),
+            const SizedBox(width: AppSizes.l),
             if (reel.userId.isNotEmpty)
               GestureDetector(
                 onTap: onFollow,
                 child: Container(
                   padding: const EdgeInsets.symmetric(
-                    horizontal: AppSizes.m,
-                    vertical: 5,
+                    horizontal: AppSizes.l,
+                    vertical: 6,
                   ),
                   decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(AppSizes.radius),
+                    borderRadius: BorderRadius.circular(8),
                     border: Border.all(color: AppColors.onDark),
                   ),
                   child: Text(
                     reel.isFollowing ? 'Вы подписаны' : 'Подписаться',
-                    style: userStyle.copyWith(fontSize: 13),
+                    style: userStyle.copyWith(fontSize: 14),
                   ),
                 ),
               ),
@@ -280,39 +280,17 @@ class _Info extends StatelessWidget {
         ),
         if (caption.isNotEmpty) ...[
           const SizedBox(height: AppSizes.m),
+          // Як сатр бо «…»; пахш — пурра кушода мешавад.
           GestureDetector(
             onTap: onToggleCaption,
-            child: Text.rich(
-              TextSpan(
-                style: AppTextStyles.onDark,
-                children: [
-                  TextSpan(text: shown),
-                  if (!expanded && isLong)
-                    TextSpan(
-                      text: ' … ещё',
-                      style: AppTextStyles.onDark.copyWith(
-                        color: AppColors.storySeen,
-                      ),
-                    ),
-                ],
-              ),
+            child: Text(
+              expanded ? caption : caption.replaceAll('\n', ' '),
+              maxLines: expanded ? 8 : 1,
+              overflow: TextOverflow.ellipsis,
+              style: AppTextStyles.onDark.copyWith(fontSize: 14),
             ),
           ),
         ],
-        const SizedBox(height: AppSizes.m),
-        Row(
-          children: [
-            const Icon(Icons.music_note, color: AppColors.onDark, size: 14),
-            const SizedBox(width: AppSizes.xs),
-            Flexible(
-              child: Text(
-                '${reel.userName} · Оригинальное аудио',
-                overflow: TextOverflow.ellipsis,
-                style: AppTextStyles.onDark.copyWith(fontSize: 13),
-              ),
-            ),
-          ],
-        ),
       ],
     );
   }

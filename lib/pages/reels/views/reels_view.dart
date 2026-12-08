@@ -11,6 +11,7 @@ import 'package:team3/shared/design/app_colors.dart';
 import 'package:team3/shared/design/app_sizes.dart';
 import 'package:team3/shared/design/app_text_styles.dart';
 import 'package:team3/shared/mvvm/view_model_builder.dart';
+import 'package:team3/shared/widgets/avatar_view.dart';
 import 'package:team3/shared/widgets/state_view.dart';
 
 /// Reels мисли Instagram: лентаи амудӣ дар тамоми экран, видео худ ба худ бозӣ мекунад.
@@ -29,43 +30,16 @@ class ReelsView extends StatelessWidget {
             Positioned.fill(
               child: StateView(
                 viewModel: vm,
-                isEmpty: vm.reels.isEmpty,
+                isEmpty: vm.shown.isEmpty,
                 onRetry: vm.load,
-                emptyText: 'Reels пока нет',
-                child: _ReelsPager(vm: vm),
+                emptyText: vm.friendsOnly
+                    ? 'У друзей пока нет Reels'
+                    : 'Reels пока нет',
+                // Иваз шудани «Reels / Друзья» лентаро аз аввал сар мекунад.
+                child: _ReelsPager(key: ValueKey(vm.friendsOnly), vm: vm),
               ),
             ),
-            SafeArea(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  AppSizes.l,
-                  AppSizes.m,
-                  AppSizes.l,
-                  0,
-                ),
-                child: Row(
-                  children: [
-                    Text(
-                      'Reels',
-                      style: AppTextStyles.title.copyWith(
-                        color: AppColors.onDark,
-                        fontSize: 22,
-                      ),
-                    ),
-                    const Icon(
-                      Icons.keyboard_arrow_down,
-                      color: AppColors.onDark,
-                    ),
-                    const Spacer(),
-                    const Icon(
-                      Icons.camera_alt_outlined,
-                      color: AppColors.onDark,
-                      size: 28,
-                    ),
-                  ],
-                ),
-              ),
-            ),
+            SafeArea(child: _ReelsHeader(vm: vm)),
           ],
         ),
       ),
@@ -73,8 +47,103 @@ class ReelsView extends StatelessWidget {
   }
 }
 
+class _ReelsHeader extends StatelessWidget {
+  const _ReelsHeader({required this.vm});
+
+  final ReelsViewModel vm;
+
+  @override
+  Widget build(BuildContext context) {
+    TextStyle tab(bool active) => AppTextStyles.title.copyWith(
+      fontSize: 20,
+      color: active ? AppColors.onDark : AppColors.storySeen,
+    );
+    final avatars = vm.friendAvatars;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(AppSizes.s, AppSizes.s, AppSizes.s, 0),
+      child: Row(
+        children: [
+          IconButton(
+            onPressed: () => Navigator.pushNamed(context, AppRoutes.newPost),
+            icon: const Icon(Icons.add, color: AppColors.onDark, size: 32),
+          ),
+          Expanded(
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                GestureDetector(
+                  onTap: () => vm.setFriendsOnly(false),
+                  child: Row(
+                    children: [
+                      Text('Reels', style: tab(!vm.friendsOnly)),
+                      Icon(
+                        Icons.keyboard_arrow_down,
+                        color: vm.friendsOnly
+                            ? AppColors.storySeen
+                            : AppColors.onDark,
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: AppSizes.l),
+                GestureDetector(
+                  onTap: () => vm.setFriendsOnly(true),
+                  child: Row(
+                    children: [
+                      Text('Друзья', style: tab(vm.friendsOnly)),
+                      const SizedBox(width: AppSizes.s),
+                      _StackedAvatars(images: avatars),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+          // Ҷои баробар бо «+», то сарлавҳа дар марказ бошад.
+          const SizedBox(width: 48),
+        ],
+      ),
+    );
+  }
+}
+
+/// Аксҳои дӯстон болои ҳамдигар, мисли Instagram.
+class _StackedAvatars extends StatelessWidget {
+  const _StackedAvatars({required this.images});
+
+  final List<String> images;
+
+  static const double _size = 24;
+  static const double _step = 14;
+
+  @override
+  Widget build(BuildContext context) {
+    final items = images.isEmpty ? const [''] : images;
+    return SizedBox(
+      width: _size + _step * (items.length - 1),
+      height: _size,
+      child: Stack(
+        children: [
+          for (var i = 0; i < items.length; i++)
+            Positioned(
+              left: _step * i,
+              child: Container(
+                decoration: const BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: AppColors.dark,
+                ),
+                padding: const EdgeInsets.all(1.5),
+                child: AvatarView(image: items[i], size: _size - 3),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
 class _ReelsPager extends StatefulWidget {
-  const _ReelsPager({required this.vm});
+  const _ReelsPager({super.key, required this.vm});
 
   final ReelsViewModel vm;
 
@@ -96,7 +165,7 @@ class _ReelsPagerState extends State<_ReelsPager> {
 
   /// Чархаки муш / клавиатура дар компютер: маҳз як reel пеш ё қафо.
   Future<void> _goTo(int index) async {
-    if (_animating || index < 0 || index >= vm.reels.length) return;
+    if (_animating || index < 0 || index >= vm.shown.length) return;
     _animating = true;
     await _pages.animateToPage(
       index,
@@ -138,6 +207,7 @@ class _ReelsPagerState extends State<_ReelsPager> {
 
   @override
   Widget build(BuildContext context) {
+    final reels = vm.shown;
     return Focus(
       autofocus: true,
       onKeyEvent: _onKey,
@@ -146,10 +216,10 @@ class _ReelsPagerState extends State<_ReelsPager> {
         child: PageView.builder(
           controller: _pages,
           scrollDirection: Axis.vertical,
-          itemCount: vm.reels.length,
+          itemCount: reels.length,
           onPageChanged: vm.onPageChanged,
           itemBuilder: (context, i) {
-            final reel = vm.reels[i];
+            final reel = reels[i];
             return ReelItem(
               key: ValueKey(reel.id),
               reel: reel,
