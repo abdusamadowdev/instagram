@@ -38,7 +38,7 @@ Future<int?> showCommentsSheet(
   return latestCount;
 }
 
-class CommentsSheet extends StatelessWidget {
+class CommentsSheet extends StatefulWidget {
   const CommentsSheet({
     super.key,
     required this.postId,
@@ -53,12 +53,38 @@ class CommentsSheet extends StatelessWidget {
   final ValueChanged<int>? onCount;
 
   @override
+  State<CommentsSheet> createState() => _CommentsSheetState();
+}
+
+class _CommentsSheetState extends State<CommentsSheet> {
+  final _input = TextEditingController();
+  final _focus = FocusNode();
+
+  @override
+  void dispose() {
+    _input.dispose();
+    _focus.dispose();
+    super.dispose();
+  }
+
+  /// «Reply» → «@username » дар майдон ва клавиатура мебарояд.
+  void _reply(CommentModel c) {
+    final mention = '@${c.userName} ';
+    _input.value = TextEditingValue(
+      text: mention,
+      selection: TextSelection.collapsed(offset: mention.length),
+    );
+    _focus.requestFocus();
+  }
+
+  @override
   Widget build(BuildContext context) {
     return ViewModelBuilder<PostDetailsViewModel>(
-      create: createViewModel ?? () => PostDetailsViewModel(postId),
+      create:
+          widget.createViewModel ?? () => PostDetailsViewModel(widget.postId),
       onReady: (vm) => vm.load(),
       builder: (context, vm) {
-        if (vm.post != null) onCount?.call(vm.comments.length);
+        if (vm.post != null) widget.onCount?.call(vm.comments.length);
         return Padding(
           // Вақте клавиатура мебарояд, майдони навиштан болотар меравад.
           padding: EdgeInsets.only(
@@ -73,12 +99,17 @@ class CommentsSheet extends StatelessWidget {
               children: [
                 const _Handle(),
                 const Padding(
-                  padding: EdgeInsets.symmetric(vertical: AppSizes.s),
+                  padding: EdgeInsets.symmetric(vertical: AppSizes.m),
                   child: Text('Comments', style: AppTextStyles.title),
                 ),
                 const Divider(),
                 Expanded(child: _list(context, vm, scroll)),
-                CommentInput(onSend: vm.addComment, isSending: vm.isSending),
+                CommentInput(
+                  onSend: vm.addComment,
+                  isSending: vm.isSending,
+                  controller: _input,
+                  focusNode: _focus,
+                ),
               ],
             ),
           ),
@@ -124,6 +155,7 @@ class CommentsSheet extends StatelessWidget {
         return CommentTile(
           comment: c,
           onUserTap: () => _openUser(context, c),
+          onReply: () => _reply(c),
           onDelete: vm.canDelete(c)
               ? () => _confirmDelete(context, vm, c)
               : null,
