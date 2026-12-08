@@ -25,6 +25,8 @@ class ReelsView extends StatelessWidget {
       onReady: (vm) => vm.load(),
       builder: (context, vm) => Scaffold(
         backgroundColor: AppColors.dark,
+        // Дар Reels майдони матн нест — клавиатура набояд видеоро фишурд.
+        resizeToAvoidBottomInset: false,
         body: Stack(
           children: [
             Positioned.fill(
@@ -153,13 +155,31 @@ class _ReelsPager extends StatefulWidget {
 
 class _ReelsPagerState extends State<_ReelsPager> {
   final _pages = PageController();
+  final _focus = FocusNode(debugLabel: 'reels');
   bool _animating = false;
+  bool _visible = false;
 
   ReelsViewModel get vm => widget.vm;
+
+  /// Вақте таби Reels кушода мешавад, фокусро мегирем: агар майдони ҷустуҷӯи
+  /// Explore фокус дошта бошад, клавиатура пӯшида мешавад ва экран боз пурра
+  /// баланд мегардад (вагарна видео дар як рахи борик дар боло мемонад).
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final visible = TickerMode.valuesOf(context).enabled;
+    if (visible && !_visible) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _focus.requestFocus();
+      });
+    }
+    _visible = visible;
+  }
 
   @override
   void dispose() {
     _pages.dispose();
+    _focus.dispose();
     super.dispose();
   }
 
@@ -209,6 +229,7 @@ class _ReelsPagerState extends State<_ReelsPager> {
   Widget build(BuildContext context) {
     final reels = vm.shown;
     return Focus(
+      focusNode: _focus,
       autofocus: true,
       onKeyEvent: _onKey,
       child: Listener(
