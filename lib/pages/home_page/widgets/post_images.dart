@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:team3/shared/design/app_colors.dart';
 import 'package:team3/shared/design/app_sizes.dart';
 import 'package:team3/shared/design/app_text_styles.dart';
+import 'package:team3/shared/widgets/media_view.dart';
 import 'package:team3/shared/widgets/network_image_view.dart';
 
 /// Расмҳои пост: агар якчанд бошад — варақ задан, «2/5» ва нуқтаҳо.
@@ -60,7 +61,7 @@ class _PostImagesState extends State<PostImages>
                   PageView.builder(
                     itemCount: images.length,
                     onPageChanged: (i) => setState(() => _index = i),
-                    itemBuilder: (_, i) => NetworkImageView(image: images[i]),
+                    itemBuilder: (_, i) => MediaView(file: images[i]),
                   ),
                 if (many)
                   Positioned(

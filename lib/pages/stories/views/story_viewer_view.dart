@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:team3/pages/stories/view_models/story_viewer_view_model.dart';
 import 'package:team3/pages/stories/widgets/story_progress_bars.dart';
+import 'package:team3/shared/api/api_config.dart';
 import 'package:team3/shared/design/app_colors.dart';
 import 'package:team3/shared/design/app_sizes.dart';
 import 'package:team3/shared/design/app_text_styles.dart';
@@ -9,7 +10,7 @@ import 'package:team3/shared/mvvm/view_model_builder.dart';
 import 'package:team3/shared/widgets/avatar_view.dart';
 import 'package:team3/shared/widgets/error_view.dart';
 import 'package:team3/shared/widgets/loading_view.dart';
-import 'package:team3/shared/widgets/network_image_view.dart';
+import 'package:team3/shared/widgets/media_view.dart';
 
 /// Экрани пурраи story. Аргумент: `userId` (String).
 /// Бо `pop(true)` мепӯшад, агар story-и худам нест шуда бошад.
@@ -69,7 +70,7 @@ class _StoryPlayerState extends State<_StoryPlayer>
   @override
   void initState() {
     super.initState();
-    _timer.forward();
+    _restart();
   }
 
   @override
@@ -82,9 +83,28 @@ class _StoryPlayerState extends State<_StoryPlayer>
     if (status == AnimationStatus.completed) _next();
   }
 
+  /// Расм — 5 сония. Видео — таймер то тайёр шудани видео меистад, баъд ба дарозии видео.
+  void _restart() {
+    _timer.duration = StoryViewerViewModel.storyDuration;
+    if (ApiConfig.isVideo(vm.current?.fileName)) {
+      _timer.stop();
+      _timer.value = 0;
+    } else {
+      _timer.forward(from: 0);
+    }
+  }
+
+  void _onVideoReady(Duration length) {
+    if (!mounted) return;
+    _timer.duration = length > Duration.zero
+        ? length
+        : StoryViewerViewModel.storyDuration;
+    _timer.forward(from: 0);
+  }
+
   void _next() {
     if (vm.next()) {
-      _timer.forward(from: 0);
+      _restart();
     } else {
       _close();
     }
@@ -92,7 +112,7 @@ class _StoryPlayerState extends State<_StoryPlayer>
 
   void _previous() {
     vm.previous();
-    _timer.forward(from: 0);
+    _restart();
   }
 
   void _close() {
@@ -131,7 +151,7 @@ class _StoryPlayerState extends State<_StoryPlayer>
     }
     _deleted = true;
     if (await vm.deleteCurrent()) {
-      _timer.forward(from: 0);
+      _restart();
     } else {
       _close();
     }
@@ -152,7 +172,14 @@ class _StoryPlayerState extends State<_StoryPlayer>
       child: Stack(
         fit: StackFit.expand,
         children: [
-          NetworkImageView(image: story.fileName, fit: BoxFit.contain),
+          MediaView(
+            key: ValueKey(story.id),
+            file: story.fileName,
+            fit: BoxFit.contain,
+            muted: false,
+            interactive: false,
+            onVideoReady: _onVideoReady,
+          ),
           // Сояи боло, то матни сафед хонда шавад.
           const Positioned(
             top: 0,
