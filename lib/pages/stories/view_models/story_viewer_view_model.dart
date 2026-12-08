@@ -1,25 +1,36 @@
 import 'package:team3/pages/stories/models/story_model.dart';
 import 'package:team3/pages/stories/services/story_service.dart';
 import 'package:team3/shared/mvvm/base_view_model.dart';
+import 'package:team3/shared/token/token_storage.dart';
 
 class StoryViewerViewModel extends BaseViewModel {
   StoryViewerViewModel(this.userId, {StoryService? service})
     : _service = service ?? StoryService();
+
+  /// Як story чанд сония нишон дода мешавад.
+  static const Duration storyDuration = Duration(seconds: 5);
 
   final String userId;
   final StoryService _service;
 
   List<StoryModel> stories = [];
   int index = 0;
+  final Set<int> _liked = {};
+  final Set<int> _viewed = {};
 
+  bool get isMine => userId == TokenStorage.userId;
   StoryModel? get current => stories.isEmpty ? null : stories[index];
+  bool get isLiked => current != null && _liked.contains(current!.id);
 
   Future<void> load() => run(() async {
-    stories = await _service.getUserStories(userId);
+    stories = isMine
+        ? await _service.getMyStories()
+        : await _service.getUserStories(userId);
+    index = 0;
     _markViewed();
   });
 
-  /// `false` — агар stories тамом шуд (View экранро мепӯшад).
+  /// `false` — stories тамом шуд (View экранро мепӯшад).
   bool next() {
     if (index >= stories.length - 1) return false;
     index++;
@@ -28,21 +39,46 @@ class StoryViewerViewModel extends BaseViewModel {
     return true;
   }
 
-  void previous() {
-    if (index == 0) return;
+  /// `false` — аллакай дар аввал ҳастем.
+  bool previous() {
+    if (index == 0) return false;
     index--;
     update();
+    return true;
   }
 
-  Future<void> like() async {
+  Future<void> toggleLike() async {
     final story = current;
-    if (story != null) await _service.likeStory(story.id);
+    if (story == null) return;
+    _liked.contains(story.id) ? _liked.remove(story.id) : _liked.add(story.id);
+    update();
+    try {
+      await _service.likeStory(story.id);
+    } catch (_) {
+      _liked.contains(story.id)
+          ? _liked.remove(story.id)
+          : _liked.add(story.id);
+      update();
+    }
   }
 
+  /// Story-и ҳозираро нест мекунад. `false` — дигар story намонд.
+  Future<bool> deleteCurrent() async {
+    final story = current;
+    if (story == null) return false;
+    final ok = await run(() => _service.deleteStory(story.id));
+    if (!ok) return true;
+    stories.removeAt(index);
+    if (index >= stories.length) index = stories.length - 1;
+    if (index < 0) index = 0;
+    update();
+    return stories.isNotEmpty;
+  }
+
+  /// Story-и худамро «дида» ҳисоб намекунем.
   void _markViewed() {
     final story = current;
-    if (story != null) _service.addView(story.id).ignore();
+    if (story == null || isMine) return;
+    if (_viewed.add(story.id)) _service.addView(story.id).ignore();
   }
-
-  // TODO(stories): таймери 5 сония ва progress bar.
 }

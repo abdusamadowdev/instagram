@@ -5,11 +5,13 @@ import 'package:team3/shared/design/app_colors.dart';
 class AppTextStyles {
   AppTextStyles._();
 
+  /// Дар Android 'cursive' — ҳарфи дастнавис (Dancing Script). Дар ҷои дигар — шрифти оддӣ.
   static const TextStyle logo = TextStyle(
-    fontSize: 28,
-    fontWeight: FontWeight.w700,
-    fontStyle: FontStyle.italic,
+    fontFamily: 'cursive',
+    fontSize: 30,
+    fontWeight: FontWeight.w600,
     color: AppColors.textPrimary,
+    letterSpacing: 0.2,
   );
   static const TextStyle title = TextStyle(
     fontSize: 16,
@@ -17,7 +19,7 @@ class AppTextStyles {
     color: AppColors.textPrimary,
   );
   static const TextStyle username = TextStyle(
-    fontSize: 14,
+    fontSize: 13.5,
     fontWeight: FontWeight.w600,
     color: AppColors.textPrimary,
   );

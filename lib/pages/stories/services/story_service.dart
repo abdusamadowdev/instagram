@@ -12,7 +12,7 @@ class StoryService {
   /// GET /Story/get-stories
   Future<List<StoryUserModel>> getStories() async {
     final data = await _api.get('/Story/get-stories');
-    return JsonReader.list(data).map(StoryUserModel.fromJson).toList();
+    return StoryUserModel.parseList(data);
   }
 
   /// GET /Story/get-user-stories/{userId} — userId дар худи path аст, на дар query.

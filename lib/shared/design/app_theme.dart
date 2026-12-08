@@ -17,12 +17,28 @@ class AppTheme {
       surface: AppColors.background,
     ),
     dividerColor: AppColors.divider,
+    dividerTheme: const DividerThemeData(
+      color: AppColors.divider,
+      thickness: 0.5,
+      space: 1,
+    ),
+    iconTheme: const IconThemeData(color: AppColors.textPrimary),
+    splashFactory: NoSplash.splashFactory,
+    highlightColor: AppColors.transparent,
+    progressIndicatorTheme: const ProgressIndicatorThemeData(
+      color: AppColors.textSecondary,
+    ),
     appBarTheme: const AppBarTheme(
       backgroundColor: AppColors.background,
       foregroundColor: AppColors.textPrimary,
       surfaceTintColor: AppColors.transparent,
       elevation: 0,
+      scrolledUnderElevation: 0,
       centerTitle: false,
+      iconTheme: IconThemeData(
+        color: AppColors.textPrimary,
+        size: AppSizes.icon,
+      ),
       titleTextStyle: AppTextStyles.title,
     ),
     bottomNavigationBarTheme: const BottomNavigationBarThemeData(
