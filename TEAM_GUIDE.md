@@ -222,7 +222,11 @@ View  ──даъват──▶  ViewModel  ──даъват──▶  Servi
 - **Матн:** `AppTextStyles.username`, `body`, `secondary`, `caption`, `title`, `count`, `logo`. Тағйир лозим бошад, `copyWith`.
 - **Widget-ҳои тайёр:** `AvatarView(image:, hasStory:)`, `NetworkImageView(image:)`, `StateView(...)` (loading/хато/холӣ).
 - Тугма ва TextField-ро ранг накунед. `AppTheme` онҳоро худаш мисли Instagram месозад.
-- Иконаҳо: `Icons.*_outlined` (на пуркардашуда), ба ҷуз ҳолати фаъол (❤ like, таби интихобшуда).
+- **Иконаҳо: танҳо `AppIcons.*`** (`lib/shared/design/app_icons.dart`). Онҳо иконаҳои борик мисли Instagram ҳастанд: `AppIcons.like / liked`, `comment`, `share`, `save / saved`, `more`, `messenger`, `close`, `back`, `delete`. Иконаи нав лозим шуд, ба Team lead гӯед. `Icons.*`-и Flutter ғафс аст ва дигар хел менамояд.
+- **Логотип:** `Text('Instagram', style: AppTextStyles.logo)` (шрифти GrandHotel).
+- **Вақт:** `timeAgo(date)` → «5m», «3h», «2d» (stories, chat, шарҳ); `timeAgoLong(date)` → «2 days ago» (зери пост).
+- **Рақамҳо:** `formatCount(1284)` → «1,284»; `formatCount(15300, compact: true)` → «15.3K».
+- **Видео/расм:** `MediaView(file: ...)` худаш мефаҳмад, ки видео аст ё расм.
 
 ---
 

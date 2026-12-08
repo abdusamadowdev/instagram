@@ -8,6 +8,7 @@ import 'package:team3/pages/home_page/widgets/post_actions.dart';
 import 'package:team3/pages/home_page/widgets/post_header.dart';
 import 'package:team3/pages/home_page/widgets/post_images.dart';
 import 'package:team3/shared/design/app_colors.dart';
+import 'package:team3/shared/design/app_icons.dart';
 import 'package:team3/shared/design/app_sizes.dart';
 import 'package:team3/shared/design/app_text_styles.dart';
 import 'package:team3/shared/helpers/time_ago.dart';
@@ -127,7 +128,7 @@ class PostDetailsView extends StatelessWidget {
       context: context,
       builder: (sheet) => SafeArea(
         child: ListTile(
-          leading: const Icon(Icons.delete_outline, color: AppColors.error),
+          leading: const Icon(AppIcons.delete, color: AppColors.error),
           title: Text(
             'Delete',
             style: AppTextStyles.body.copyWith(color: AppColors.error),
@@ -226,7 +227,10 @@ class _Info extends StatelessWidget {
         if (post.createdAt != null)
           Padding(
             padding: side.copyWith(top: AppSizes.xs),
-            child: Text(timeAgo(post.createdAt), style: AppTextStyles.caption),
+            child: Text(
+              timeAgoLong(post.createdAt),
+              style: AppTextStyles.caption,
+            ),
           ),
       ],
     );

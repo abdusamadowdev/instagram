@@ -9,28 +9,34 @@ import 'package:team3/shared/mvvm/view_model_builder.dart';
 
 /// Сатри уфуқии stories дар болои Home: аввал «Your story», баъд дигарон.
 class StoriesBarView extends StatelessWidget {
-  const StoriesBarView({super.key});
+  const StoriesBarView({super.key, this.createViewModel});
+
+  /// Барои тестҳо: ViewModel бо сервери қалбакӣ.
+  final StoriesBarViewModel Function()? createViewModel;
 
   @override
   Widget build(BuildContext context) {
     return ViewModelBuilder<StoriesBarViewModel>(
-      create: StoriesBarViewModel.new,
+      create: createViewModel ?? StoriesBarViewModel.new,
       onReady: (vm) => vm.load(),
       builder: (context, vm) => SizedBox(
         height: 108,
         child: ListView.separated(
           scrollDirection: Axis.horizontal,
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSizes.s,
-            vertical: AppSizes.s,
+          padding: const EdgeInsets.fromLTRB(
+            AppSizes.s,
+            AppSizes.xs,
+            AppSizes.s,
+            0,
           ),
           itemCount: vm.users.length + 1,
-          separatorBuilder: (_, _) => const SizedBox(width: AppSizes.xs),
+          separatorBuilder: (_, _) => const SizedBox(width: 2),
           itemBuilder: (context, i) {
             if (i == 0) {
               return StoryCircle(
                 image: vm.myAvatar,
                 label: 'Your story',
+                labelIsSecondary: true,
                 hasStory: vm.hasMyStory,
                 showAdd: true,
                 isLoading: vm.isUploading,

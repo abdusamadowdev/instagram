@@ -4,6 +4,7 @@ import 'package:team3/pages/home_page/models/post_model.dart';
 import 'package:team3/pages/home_page/view_models/home_view_model.dart';
 import 'package:team3/pages/home_page/widgets/post_card.dart';
 import 'package:team3/shared/design/app_colors.dart';
+import 'package:team3/shared/design/app_icons.dart';
 import 'package:team3/shared/design/app_sizes.dart';
 import 'package:team3/shared/design/app_text_styles.dart';
 import 'package:team3/shared/mvvm/view_model_builder.dart';
@@ -13,9 +14,12 @@ import 'package:team3/shared/widgets/loading_view.dart';
 /// Лентаи асосӣ. [header] — сатри stories, ки `navigation/main_shell.dart` медиҳад
 /// (Home папкаи stories-ро import намекунад).
 class HomeView extends StatefulWidget {
-  const HomeView({super.key, this.header});
+  const HomeView({super.key, this.header, this.createViewModel});
 
   final Widget? header;
+
+  /// Барои тестҳо: ViewModel бо сервери қалбакӣ.
+  final HomeViewModel Function()? createViewModel;
 
   @override
   State<HomeView> createState() => _HomeViewState();
@@ -52,20 +56,30 @@ class _HomeViewState extends State<HomeView> {
   @override
   Widget build(BuildContext context) {
     return ViewModelBuilder<HomeViewModel>(
-      create: HomeViewModel.new,
+      create: widget.createViewModel ?? HomeViewModel.new,
       onReady: (vm) => vm.load(),
       builder: (context, vm) => Scaffold(
         appBar: AppBar(
-          title: const Text('Instagram', style: AppTextStyles.logo),
+          toolbarHeight: 52,
+          titleSpacing: AppSizes.l,
+          title: const Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text('Instagram', style: AppTextStyles.logo),
+              SizedBox(width: AppSizes.xs),
+              Icon(AppIcons.chevronDown, size: 14),
+            ],
+          ),
           actions: [
             IconButton(
-              icon: const Icon(Icons.favorite_border, size: AppSizes.icon),
+              icon: const Icon(AppIcons.like, size: AppSizes.icon),
               onPressed: () {},
             ),
             IconButton(
-              icon: const Icon(Icons.send_outlined, size: AppSizes.icon),
+              icon: const Icon(AppIcons.messenger, size: AppSizes.icon),
               onPressed: () => Navigator.pushNamed(context, AppRoutes.chats),
             ),
+            const SizedBox(width: AppSizes.xs),
           ],
         ),
         body: RefreshIndicator(
@@ -77,10 +91,8 @@ class _HomeViewState extends State<HomeView> {
               controller: _scroll,
               physics: const AlwaysScrollableScrollPhysics(),
               slivers: [
-                if (widget.header != null) ...[
+                if (widget.header != null)
                   SliverToBoxAdapter(child: widget.header),
-                  const SliverToBoxAdapter(child: Divider(height: 1)),
-                ],
                 ..._feed(vm),
               ],
             ),
@@ -152,11 +164,7 @@ class _EmptyFeed extends StatelessWidget {
     child: Column(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        Icon(
-          Icons.photo_camera_outlined,
-          size: 64,
-          color: AppColors.textPrimary,
-        ),
+        Icon(AppIcons.camera, size: 64, color: AppColors.textPrimary),
         SizedBox(height: AppSizes.l),
         Text('Welcome to Instagram', style: AppTextStyles.title),
         SizedBox(height: AppSizes.s),
@@ -176,7 +184,7 @@ class _AllCaughtUp extends StatelessWidget {
   @override
   Widget build(BuildContext context) => const Column(
     children: [
-      Icon(Icons.check_circle_outline, size: 40, color: AppColors.primary),
+      Icon(AppIcons.done, size: 44, color: AppColors.primary),
       SizedBox(height: AppSizes.s),
       Text("You're all caught up", style: AppTextStyles.username),
     ],

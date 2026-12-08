@@ -5,13 +5,12 @@ import 'package:team3/shared/design/app_colors.dart';
 class AppTextStyles {
   AppTextStyles._();
 
-  /// Дар Android 'cursive' — ҳарфи дастнавис (Dancing Script). Дар ҷои дигар — шрифти оддӣ.
+  /// Логотип: шрифти GrandHotel (assets/fonts).
   static const TextStyle logo = TextStyle(
-    fontFamily: 'cursive',
-    fontSize: 30,
-    fontWeight: FontWeight.w600,
+    fontFamily: 'GrandHotel',
+    fontSize: 32,
+    height: 1.1,
     color: AppColors.textPrimary,
-    letterSpacing: 0.2,
   );
   static const TextStyle title = TextStyle(
     fontSize: 16,
@@ -29,6 +28,12 @@ class AppTextStyles {
   );
   static const TextStyle secondary = TextStyle(
     fontSize: 14,
+    color: AppColors.textSecondary,
+  );
+
+  /// Вақт, location — 12, хокистарӣ.
+  static const TextStyle small = TextStyle(
+    fontSize: 12,
     color: AppColors.textSecondary,
   );
   static const TextStyle caption = TextStyle(

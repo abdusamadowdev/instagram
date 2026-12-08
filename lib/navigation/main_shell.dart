@@ -6,13 +6,17 @@ import 'package:team3/pages/profile/views/profile_view.dart';
 import 'package:team3/pages/reels/views/reels_view.dart';
 import 'package:team3/pages/stories/views/stories_bar_view.dart';
 import 'package:team3/shared/design/app_colors.dart';
+import 'package:team3/shared/design/app_icons.dart';
 import 'package:team3/shared/design/app_sizes.dart';
 
 /// Менюи поён мисли Instagram: Home · Search · ➕ · Reels · Profile.
 /// «➕» таб нест — экрани пости навро мекушояд.
 /// Сатри stories ба Home ҳамчун `header` дода мешавад — Home stories-ро import намекунад.
 class MainShell extends StatefulWidget {
-  const MainShell({super.key});
+  const MainShell({super.key, this.tabs});
+
+  /// Барои тестҳо/скриншотҳо: табҳои дигар (Home, Explore, Reels, Profile).
+  final List<Widget>? tabs;
 
   @override
   State<MainShell> createState() => _MainShellState();
@@ -48,7 +52,7 @@ class _MainShellState extends State<MainShell> {
     final iconColor = dark ? AppColors.onDark : AppColors.textPrimary;
 
     return Scaffold(
-      body: IndexedStack(index: _tab, children: _tabs),
+      body: IndexedStack(index: _tab, children: widget.tabs ?? _tabs),
       bottomNavigationBar: DecoratedBox(
         decoration: BoxDecoration(
           color: dark ? AppColors.dark : AppColors.background,
@@ -70,7 +74,7 @@ class _MainShellState extends State<MainShell> {
                       onTap: () => _onTap(i),
                       child: Icon(
                         _icon(i, selected: i == _selectedButton),
-                        size: AppSizes.icon + 2,
+                        size: AppSizes.icon + 1,
                         color: iconColor,
                       ),
                     ),
@@ -84,10 +88,10 @@ class _MainShellState extends State<MainShell> {
   }
 
   IconData _icon(int button, {required bool selected}) => switch (button) {
-    0 => selected ? Icons.home_filled : Icons.home_outlined,
-    1 => selected ? Icons.search : Icons.search_outlined,
-    2 => Icons.add_box_outlined,
-    3 => selected ? Icons.movie : Icons.movie_outlined,
-    _ => selected ? Icons.person : Icons.person_outline,
+    0 => selected ? AppIcons.homeActive : AppIcons.home,
+    1 => selected ? AppIcons.searchActive : AppIcons.search,
+    2 => AppIcons.add,
+    3 => selected ? AppIcons.reelsActive : AppIcons.reels,
+    _ => selected ? AppIcons.profileActive : AppIcons.profile,
   };
 }

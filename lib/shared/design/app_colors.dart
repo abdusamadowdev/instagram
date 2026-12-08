@@ -31,6 +31,7 @@ class AppColors {
   static const Color dark = Color(0xFF000000);
   static const Color onDark = Color(0xFFFFFFFF);
   static const Color overlay = Color(0x66000000);
+  static const Color overlayStrong = Color(0xB3000000);
   static const Color storySeen = Color(0xFFDBDBDB);
   static const List<Color> storyGradient = [
     Color(0xFFFEDA75),
