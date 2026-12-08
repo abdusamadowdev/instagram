@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:team3/navigation/app_routes.dart';
+import 'package:team3/pages/chat/views/chats_view.dart';
 import 'package:team3/pages/explore/views/explore_view.dart';
 import 'package:team3/pages/home_page/views/home_view.dart';
 import 'package:team3/pages/profile/views/profile_view.dart';
@@ -8,14 +8,15 @@ import 'package:team3/pages/stories/views/stories_bar_view.dart';
 import 'package:team3/shared/design/app_colors.dart';
 import 'package:team3/shared/design/app_icons.dart';
 import 'package:team3/shared/design/app_sizes.dart';
+import 'package:team3/shared/widgets/avatar_view.dart';
 
-/// Менюи поён мисли Instagram: Home · Search · ➕ · Reels · Profile.
-/// «➕» таб нест — экрани пости навро мекушояд.
+/// Менюи поён мисли Instagram-и ҳозира: Home · Reels · Messages · Search · Profile.
+/// «➕» (пости нав) дар AppBar-и Home аст.
 /// Сатри stories ба Home ҳамчун `header` дода мешавад — Home stories-ро import намекунад.
 class MainShell extends StatefulWidget {
   const MainShell({super.key, this.tabs});
 
-  /// Барои тестҳо/скриншотҳо: табҳои дигар (Home, Explore, Reels, Profile).
+  /// Барои тестҳо/скриншотҳо: 5 таб (Home, Reels, Messages, Search, Profile).
   final List<Widget>? tabs;
 
   @override
@@ -27,56 +28,33 @@ class _MainShellState extends State<MainShell> {
 
   static const List<Widget> _tabs = [
     HomeView(header: StoriesBarView()),
-    ExploreView(),
     ReelsView(),
+    ChatsView(),
+    ExploreView(),
     ProfileView(),
   ];
 
-  /// Тартиби тугмаҳо дар меню → таб (null — «➕»).
-  static const List<int?> _buttonToTab = [0, 1, null, 2, 3];
-
-  int get _selectedButton => _buttonToTab.indexOf(_tab);
-
-  void _onTap(int button) {
-    final tab = _buttonToTab[button];
-    if (tab == null) {
-      Navigator.pushNamed(context, AppRoutes.newPost);
-    } else {
-      setState(() => _tab = tab);
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
-    final dark = _tab == 2; // Reels — заминаи сиёҳ
-    final iconColor = dark ? AppColors.onDark : AppColors.textPrimary;
-
+    final tabs = widget.tabs ?? _tabs;
     return Scaffold(
-      body: IndexedStack(index: _tab, children: widget.tabs ?? _tabs),
+      body: IndexedStack(index: _tab, children: tabs),
       bottomNavigationBar: DecoratedBox(
-        decoration: BoxDecoration(
-          color: dark ? AppColors.dark : AppColors.background,
-          border: Border(
-            top: BorderSide(
-              color: dark ? AppColors.dark : AppColors.divider,
-              width: 0.5,
-            ),
-          ),
+        decoration: const BoxDecoration(
+          color: AppColors.background,
+          border: Border(top: BorderSide(color: AppColors.divider, width: 0.5)),
         ),
         child: SafeArea(
           child: SizedBox(
-            height: 50,
+            height: 52,
             child: Row(
               children: [
-                for (var i = 0; i < _buttonToTab.length; i++)
+                for (var i = 0; i < tabs.length; i++)
                   Expanded(
-                    child: InkResponse(
-                      onTap: () => _onTap(i),
-                      child: Icon(
-                        _icon(i, selected: i == _selectedButton),
-                        size: AppSizes.icon + 1,
-                        color: iconColor,
-                      ),
+                    child: GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onTap: () => setState(() => _tab = i),
+                      child: Center(child: _button(i, selected: i == _tab)),
                     ),
                   ),
               ],
@@ -87,11 +65,27 @@ class _MainShellState extends State<MainShell> {
     );
   }
 
-  IconData _icon(int button, {required bool selected}) => switch (button) {
-    0 => selected ? AppIcons.homeActive : AppIcons.home,
-    1 => selected ? AppIcons.searchActive : AppIcons.search,
-    2 => AppIcons.add,
-    3 => selected ? AppIcons.reelsActive : AppIcons.reels,
-    _ => selected ? AppIcons.profileActive : AppIcons.profile,
-  };
+  Widget _button(int i, {required bool selected}) {
+    if (i == 4) {
+      // Profile — доираи расм, интихобшуда бо ҳалқаи сафед.
+      return Container(
+        padding: const EdgeInsets.all(1.5),
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          border: Border.all(
+            color: selected ? AppColors.textPrimary : AppColors.transparent,
+            width: 1.5,
+          ),
+        ),
+        child: const AvatarView(image: null, size: 26),
+      );
+    }
+    final icon = switch (i) {
+      0 => selected ? AppIcons.homeActive : AppIcons.home,
+      1 => selected ? AppIcons.reelsActive : AppIcons.reels,
+      2 => selected ? AppIcons.messagesActive : AppIcons.messages,
+      _ => selected ? AppIcons.searchActive : AppIcons.search,
+    };
+    return Icon(icon, size: AppSizes.icon + 3, color: AppColors.textPrimary);
+  }
 }

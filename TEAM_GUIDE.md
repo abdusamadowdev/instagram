@@ -199,20 +199,23 @@ View  ──даъват──▶  ViewModel  ──даъват──▶  Servi
 
 ## 7. Дизайн: як палитра барои ҳама
 
+**Дизайн DARK аст**, мисли Instagram-и ҳозира. Менюи поён: Home · Reels · Messages · Search · Profile; «+» (пости нав) дар чапи AppBar-и Home.
+
 Ҳама аз `lib/shared/design/` мегиранд. Рақам ва рангро «аз худ» нанависед.
 
 | Ранг | Код | Кай |
 |---|---|---|
-| `AppColors.background` | `#FFFFFF` | заминаи экран |
-| `AppColors.surface` | `#FAFAFA` | майдони TextField |
-| `AppColors.inputFill` | `#EFEFEF` | ҷойи холии расм, search |
-| `AppColors.divider` | `#DBDBDB` | хатҳо, ҳошия |
-| `AppColors.textPrimary` | `#000000` | матни асосӣ |
-| `AppColors.textSecondary` | `#737373` | вақт, тавсиф, hint |
-| `AppColors.primary` | `#0095F6` | тугмаҳои кабуд (Log in, Follow, Share) |
+| `AppColors.background` | `#0C1014` | заминаи экран |
+| `AppColors.surface` | `#1C2127` | майдони TextField |
+| `AppColors.inputFill` | `#25292E` | ҷойи холии расм, search |
+| `AppColors.divider` | `#2B3036` | хатҳо, ҳошия |
+| `AppColors.textPrimary` | `#F5F5F5` | матни асосӣ |
+| `AppColors.textSecondary` | `#A8A8A8` | вақт, тавсиф, hint |
+| `AppColors.primary` | `#4A5DF9` | тугмаҳои кабуд (Log in, Create, Share) |
+| `AppColors.accent` | `#708DFF` | матни кабуд (Requests, Follow) |
 | `AppColors.like` | `#FF3040` | дил ❤ |
 | `AppColors.error` | `#ED4956` | хатоҳо, Log out |
-| `AppColors.bubbleMine` / `bubbleOther` | `#3797F0` / `#EFEFEF` | паёмҳои чат |
+| `AppColors.bubbleMine` / `bubbleOther` | `#4A5DF9` / `#25292E` | паёмҳои чат |
 | `AppColors.dark` / `onDark` | `#000000` / `#FFFFFF` | Stories, Reels |
 | `AppColors.storyGradient` | зард → норинҷӣ → гулобӣ → бунафш → кабуд | ҳалқаи story |
 

@@ -28,11 +28,11 @@ class AvatarView extends StatelessWidget {
         child: hasImage
             ? NetworkImageView(image: image, placeholderIcon: null)
             : ColoredBox(
-                color: AppColors.inputFill,
+                color: AppColors.avatarFill,
                 child: Icon(
                   Icons.person,
                   size: size * 0.62,
-                  color: AppColors.storySeen,
+                  color: AppColors.avatarIcon,
                 ),
               ),
       ),

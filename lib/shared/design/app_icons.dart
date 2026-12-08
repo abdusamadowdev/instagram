@@ -18,6 +18,8 @@ class AppIcons {
   static const IconData add = IconData(0xed4a, fontFamily: _regular);
   static const IconData reels = IconData(0xe8c2, fontFamily: _regular);
   static const IconData reelsActive = IconData(0xe8c2, fontFamily: _fill);
+  static const IconData messages = IconData(0xe398, fontFamily: _regular);
+  static const IconData messagesActive = IconData(0xe398, fontFamily: _fill);
   static const IconData profile = IconData(0xe4c4, fontFamily: _regular);
   static const IconData profileActive = IconData(0xe4c4, fontFamily: _fill);
 

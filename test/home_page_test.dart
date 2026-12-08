@@ -118,7 +118,7 @@ void main() {
     var comments = 0;
     await tester.pumpWidget(
       MaterialApp(
-        theme: AppTheme.light,
+        theme: AppTheme.main,
         home: Scaffold(
           body: SingleChildScrollView(
             child: PostCard(

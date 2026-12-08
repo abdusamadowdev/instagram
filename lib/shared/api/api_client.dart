@@ -115,7 +115,9 @@ class ApiClient {
     final request = response.request;
     final body = utf8.decode(response.bodyBytes, allowMalformed: true);
     final short = body.length > 1500 ? '${body.substring(0, 1500)}…' : body;
-    debugPrint('API ${request?.method} ${request?.url} → ${response.statusCode}');
+    debugPrint(
+      'API ${request?.method} ${request?.url} → ${response.statusCode}',
+    );
     debugPrint(short);
   }
 

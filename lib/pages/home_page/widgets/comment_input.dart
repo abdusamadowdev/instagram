@@ -78,7 +78,7 @@ class _CommentInputState extends State<CommentInput> {
 
     return DecoratedBox(
       decoration: const BoxDecoration(
-        color: AppColors.background,
+        color: AppColors.surface,
         border: Border(top: BorderSide(color: AppColors.divider, width: 0.5)),
       ),
       child: SafeArea(

@@ -57,24 +57,17 @@ class _HomeViewState extends State<HomeView> {
       onReady: (vm) => vm.load(),
       builder: (context, vm) => Scaffold(
         appBar: AppBar(
-          toolbarHeight: 52,
-          titleSpacing: AppSizes.l,
-          title: const Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text('Instagram', style: AppTextStyles.logo),
-              SizedBox(width: AppSizes.xs),
-              Icon(AppIcons.chevronDown, size: 14),
-            ],
+          toolbarHeight: 56,
+          centerTitle: true,
+          leading: IconButton(
+            icon: const Icon(Icons.add, size: 32),
+            onPressed: () => Navigator.pushNamed(context, AppRoutes.newPost),
           ),
+          title: const Text('Instagram', style: AppTextStyles.logo),
           actions: [
             IconButton(
-              icon: const Icon(AppIcons.like, size: AppSizes.icon),
+              icon: const Icon(AppIcons.like, size: AppSizes.icon + 3),
               onPressed: () {},
-            ),
-            IconButton(
-              icon: const Icon(AppIcons.messenger, size: AppSizes.icon),
-              onPressed: () => Navigator.pushNamed(context, AppRoutes.chats),
             ),
             const SizedBox(width: AppSizes.xs),
           ],
