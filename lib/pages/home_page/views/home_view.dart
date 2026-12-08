@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:team3/navigation/app_routes.dart';
 import 'package:team3/pages/home_page/models/post_model.dart';
 import 'package:team3/pages/home_page/view_models/home_view_model.dart';
+import 'package:team3/pages/home_page/widgets/comments_sheet.dart';
 import 'package:team3/pages/home_page/widgets/post_card.dart';
 import 'package:team3/shared/design/app_colors.dart';
 import 'package:team3/shared/design/app_icons.dart';
@@ -40,14 +41,10 @@ class _HomeViewState extends State<HomeView> {
     return false;
   }
 
-  /// Агар пост нест шуда бошад (pop(true)), лентаро нав мекунем.
-  Future<void> _openPost(PostModel post, HomeViewModel vm) async {
-    final deleted = await Navigator.pushNamed(
-      context,
-      AppRoutes.postDetails,
-      arguments: post.id,
-    );
-    if (deleted == true) vm.load();
+  /// 💬 — панели шарҳҳо аз поён (мисли Instagram). Баъд шумораи шарҳҳоро нав мекунем.
+  Future<void> _openComments(PostModel post, HomeViewModel vm) async {
+    final count = await showCommentsSheet(context, post.id);
+    if (count != null) vm.setCommentCount(post, count);
   }
 
   void _openUser(PostModel post) =>
@@ -135,7 +132,7 @@ class _HomeViewState extends State<HomeView> {
             onLike: () => vm.toggleLike(post),
             onDoubleTapLike: () => vm.likeByDoubleTap(post),
             onSave: () => vm.toggleFavorite(post),
-            onOpenComments: () => _openPost(post, vm),
+            onOpenComments: () => _openComments(post, vm),
             onOpenUser: () => _openUser(post),
             onShare: () => Navigator.pushNamed(context, AppRoutes.chats),
           );
