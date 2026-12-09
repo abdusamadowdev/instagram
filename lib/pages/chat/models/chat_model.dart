@@ -1,3 +1,9 @@
+// ===================== ХАРИТАИ ФАЙЛ =====================
+// Вазифа: ЯК ЧАТ дар рӯйхат (/Chat/get-chats).
+// Ҳамсуҳбат (на ман): userId, userName, userImage; lastMessage — охирин паём.
+// (Ҷустуҷӯ: "▶" — шарҳи ҳар қисм дар поён)
+// ==========================================================
+import 'package:team3/pages/chat/models/message_model.dart';
 import 'package:team3/shared/helpers/json_reader.dart';
 
 /// Як сатр дар рӯйхати чатҳо (`/Chat/get-chats`).
@@ -7,6 +13,7 @@ class ChatModel {
     required this.userId,
     required this.userName,
     required this.userImage,
+    this.lastMessage,
   });
 
   final int chatId;
@@ -16,7 +23,11 @@ class ChatModel {
   final String userName;
   final String userImage;
 
+  /// `get-chats` охирин паёмро намедиҳад — ViewModel онро алоҳида мегирад.
+  MessageModel? lastMessage;
+
   /// Сервер ҳам sender ва ҳам receiver-ро медиҳад; ҳамонеро мегирем, ки ман нестам.
+  // ▶ JSON → чат (ҳамсуҳбат — он касе, ки ман нестам).
   factory ChatModel.fromJson(Map<String, dynamic> json, String myUserId) {
     final iAmSender = JsonReader.string(json, const ['sendUserId']) == myUserId;
     final side = iAmSender ? 'receive' : 'send';
