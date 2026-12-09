@@ -5,11 +5,13 @@ class FollowUserModel {
   FollowUserModel({
     required this.userId,
     required this.userName,
+    required this.fullName,
     required this.image,
   });
 
   final String userId;
   final String userName;
+  final String fullName;
   final String image;
 
   factory FollowUserModel.fromJson(Map<String, dynamic> json) {
@@ -18,6 +20,7 @@ class FollowUserModel {
     return FollowUserModel(
       userId: JsonReader.string(source, const ['userId', 'id']),
       userName: JsonReader.string(source, const ['userName']),
+      fullName: JsonReader.string(source, const ['fullName', 'name']),
       image: JsonReader.string(source, const ['userPhoto', 'image', 'avatar']),
     );
   }
