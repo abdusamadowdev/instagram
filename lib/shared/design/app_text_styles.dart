@@ -5,10 +5,11 @@ import 'package:team3/shared/design/app_colors.dart';
 class AppTextStyles {
   AppTextStyles._();
 
+  /// Логотип: шрифти GrandHotel (assets/fonts).
   static const TextStyle logo = TextStyle(
-    fontSize: 28,
-    fontWeight: FontWeight.w700,
-    fontStyle: FontStyle.italic,
+    fontFamily: 'GrandHotel',
+    fontSize: 32,
+    height: 1.1,
     color: AppColors.textPrimary,
   );
   static const TextStyle title = TextStyle(
@@ -17,7 +18,7 @@ class AppTextStyles {
     color: AppColors.textPrimary,
   );
   static const TextStyle username = TextStyle(
-    fontSize: 14,
+    fontSize: 13.5,
     fontWeight: FontWeight.w600,
     color: AppColors.textPrimary,
   );
@@ -27,6 +28,12 @@ class AppTextStyles {
   );
   static const TextStyle secondary = TextStyle(
     fontSize: 14,
+    color: AppColors.textSecondary,
+  );
+
+  /// Вақт, location — 12, хокистарӣ.
+  static const TextStyle small = TextStyle(
+    fontSize: 12,
     color: AppColors.textSecondary,
   );
   static const TextStyle caption = TextStyle(
