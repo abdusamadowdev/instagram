@@ -7,12 +7,60 @@ class ApiConfig {
 
   static const Duration timeout = Duration(seconds: 20);
 
-  /// Аз номи файли сервер (`fileName`, `userAvatar`, ...) суроғаи пурраи расм месозад.
-  /// Агар сервер аллакай суроғаи пурра диҳад, ҳамонро бармегардонад.
-  /// ДИҚҚАТ: пайраҳаи `/images/` бояд дар рӯзи 1 санҷида шавад (TEAM_GUIDE.md, қисми 6).
+  /// Папкаҳое, ки сервер метавонад файлҳоро аз онҳо диҳад.
+  /// Аввалин суроғае, ки кор кард, дар хотир мемонад ва баъд аввал ҳамон санҷида мешавад.
+  static const List<String> _mediaFolders = [
+    'images',
+    'uploads',
+    'Images',
+    'files',
+    '',
+  ];
+  static String? _workingFolder;
+
+  static const Set<String> _videoExtensions = {
+    'mp4',
+    'mov',
+    'm4v',
+    'webm',
+    '3gp',
+    'avi',
+    'mkv',
+  };
+
+  /// Суроғаи асосии файл (аввалин вариант).
   static String imageUrl(String? fileName) {
-    if (fileName == null || fileName.isEmpty) return '';
-    if (fileName.startsWith('http')) return fileName;
-    return '$baseUrl/images/$fileName';
+    final list = mediaCandidates(fileName);
+    return list.isEmpty ? '' : list.first;
+  }
+
+  /// Ҳамаи суроғаҳои имконпазир барои файл — ба навбат санҷида мешаванд.
+  static List<String> mediaCandidates(String? fileName) {
+    final name = (fileName ?? '').trim();
+    if (name.isEmpty) return const [];
+    if (name.startsWith('http')) return [name];
+    final clean = name.startsWith('/') ? name.substring(1) : name;
+    final folders = [
+      ?_workingFolder,
+      ..._mediaFolders.where((f) => f != _workingFolder),
+    ];
+    return [
+      for (final f in folders)
+        f.isEmpty ? '$baseUrl/$clean' : '$baseUrl/$f/$clean',
+    ];
+  }
+
+  /// Вақте суроға кор кард — папкаашро дар хотир нигоҳ медорем.
+  static void rememberWorking(String url) {
+    if (_workingFolder != null || !url.startsWith(baseUrl)) return;
+    final path = url.substring(baseUrl.length + 1);
+    final slash = path.lastIndexOf('/');
+    _workingFolder = slash < 0 ? '' : path.substring(0, slash);
+  }
+
+  static bool isVideo(String? fileName) {
+    final name = (fileName ?? '').toLowerCase().split('?').first;
+    final dot = name.lastIndexOf('.');
+    return dot >= 0 && _videoExtensions.contains(name.substring(dot + 1));
   }
 }

@@ -5,27 +5,91 @@ import 'package:team3/shared/mvvm/base_view_model.dart';
 class HomeViewModel extends BaseViewModel {
   HomeViewModel({HomeService? service}) : _service = service ?? HomeService();
 
+  static const int pageSize = 10;
+
   final HomeService _service;
+  final Set<int> _viewed = {};
 
   List<PostModel> posts = [];
 
+  /// `true` — касеро follow накардаем, бинобар ин ҳамаи постҳоро нишон медиҳем.
+  bool isSuggested = false;
+
+  bool hasMore = true;
+  bool isLoadingMore = false;
+  int _page = 1;
+
+  /// Аз нав: саҳифаи 1 (initState ва pull-to-refresh).
   Future<void> load() => run(() async {
-    posts = await _service.getFollowingPosts();
+    _page = 1;
+    isSuggested = false;
+    var result = await _service.getFollowingPosts(pageSize: pageSize);
+    if (result.isEmpty) {
+      isSuggested = true;
+      result = await _service.getSuggestedPosts(pageSize: pageSize);
+    }
+    posts = result;
+    hasMore = result.length == pageSize;
   });
 
-  /// Аввал экранро иваз мекунем, баъд ба сервер мефиристем (optimistic update).
-  Future<void> toggleLike(PostModel post) async {
-    post.isLiked = !post.isLiked;
-    post.likeCount += post.isLiked ? 1 : -1;
+  /// Вақте ба охири лента расидем.
+  Future<void> loadMore() async {
+    if (!hasMore || isLoadingMore || isLoading) return;
+    isLoadingMore = true;
     update();
     try {
-      await _service.likePost(post.id);
+      final next = _page + 1;
+      final result = isSuggested
+          ? await _service.getSuggestedPosts(page: next, pageSize: pageSize)
+          : await _service.getFollowingPosts(page: next, pageSize: pageSize);
+      final known = posts.map((p) => p.id).toSet();
+      posts.addAll(result.where((p) => !known.contains(p.id)));
+      hasMore = result.length == pageSize;
+      _page = next;
     } catch (_) {
-      post.isLiked = !post.isLiked;
-      post.likeCount += post.isLiked ? 1 : -1;
+      hasMore = false;
+    } finally {
+      isLoadingMore = false;
       update();
     }
   }
 
-  // TODO(home_page): toggleFavorite, loadMore (саҳифабандӣ), viewPost.
+  /// Аввал экранро иваз мекунем, баъд ба сервер мефиристем (optimistic update).
+  /// Агар сервер хато диҳад, ҳолатро бармегардонем.
+  Future<void> toggleLike(PostModel post) async {
+    _flipLike(post);
+    try {
+      await _service.likePost(post.id);
+    } catch (_) {
+      _flipLike(post);
+    }
+  }
+
+  /// Double-tap: танҳо like мекунад (unlike не), мисли Instagram.
+  Future<void> likeByDoubleTap(PostModel post) async {
+    if (!post.isLiked) await toggleLike(post);
+  }
+
+  Future<void> toggleFavorite(PostModel post) async {
+    post.isFavorite = !post.isFavorite;
+    update();
+    try {
+      await _service.addFavorite(post.id);
+    } catch (_) {
+      post.isFavorite = !post.isFavorite;
+      update();
+    }
+  }
+
+  /// Ҳар пост танҳо як бор ҳамчун «дидашуда» фиристода мешавад.
+  void markViewed(PostModel post) {
+    if (_viewed.add(post.id)) _service.viewPost(post.id).ignore();
+  }
+
+  void _flipLike(PostModel post) {
+    post.isLiked = !post.isLiked;
+    post.likeCount += post.isLiked ? 1 : -1;
+    if (post.likeCount < 0) post.likeCount = 0;
+    update();
+  }
 }

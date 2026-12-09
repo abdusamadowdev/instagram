@@ -1,11 +1,15 @@
 import 'package:flutter/material.dart';
+import 'package:team3/navigation/app_routes.dart';
 import 'package:team3/pages/explore/views/explore_view.dart';
 import 'package:team3/pages/home_page/views/home_view.dart';
 import 'package:team3/pages/profile/views/profile_view.dart';
 import 'package:team3/pages/reels/views/reels_view.dart';
 import 'package:team3/pages/stories/views/stories_bar_view.dart';
+import 'package:team3/shared/design/app_colors.dart';
+import 'package:team3/shared/design/app_sizes.dart';
 
-/// Менюи поён: Home · Explore · Reels · Profile.
+/// Менюи поён мисли Instagram: Home · Search · ➕ · Reels · Profile.
+/// «➕» таб нест — экрани пости навро мекушояд.
 /// Сатри stories ба Home ҳамчун `header` дода мешавад — Home stories-ро import намекунад.
 class MainShell extends StatefulWidget {
   const MainShell({super.key});
@@ -15,7 +19,7 @@ class MainShell extends StatefulWidget {
 }
 
 class _MainShellState extends State<MainShell> {
-  int _index = 0;
+  int _tab = 0;
 
   static const List<Widget> _tabs = [
     HomeView(header: StoriesBarView()),
@@ -24,32 +28,66 @@ class _MainShellState extends State<MainShell> {
     ProfileView(),
   ];
 
+  /// Тартиби тугмаҳо дар меню → таб (null — «➕»).
+  static const List<int?> _buttonToTab = [0, 1, null, 2, 3];
+
+  int get _selectedButton => _buttonToTab.indexOf(_tab);
+
+  void _onTap(int button) {
+    final tab = _buttonToTab[button];
+    if (tab == null) {
+      Navigator.pushNamed(context, AppRoutes.newPost);
+    } else {
+      setState(() => _tab = tab);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
+    final dark = _tab == 2; // Reels — заминаи сиёҳ
+    final iconColor = dark ? AppColors.onDark : AppColors.textPrimary;
+
     return Scaffold(
-      body: IndexedStack(index: _index, children: _tabs),
-      bottomNavigationBar: BottomNavigationBar(
-        currentIndex: _index,
-        onTap: (i) => setState(() => _index = i),
-        items: const [
-          BottomNavigationBarItem(
-            icon: Icon(Icons.home_outlined),
-            activeIcon: Icon(Icons.home),
-            label: 'Home',
+      body: IndexedStack(index: _tab, children: _tabs),
+      bottomNavigationBar: DecoratedBox(
+        decoration: BoxDecoration(
+          color: dark ? AppColors.dark : AppColors.background,
+          border: Border(
+            top: BorderSide(
+              color: dark ? AppColors.dark : AppColors.divider,
+              width: 0.5,
+            ),
           ),
-          BottomNavigationBarItem(icon: Icon(Icons.search), label: 'Explore'),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.movie_outlined),
-            activeIcon: Icon(Icons.movie),
-            label: 'Reels',
+        ),
+        child: SafeArea(
+          child: SizedBox(
+            height: 50,
+            child: Row(
+              children: [
+                for (var i = 0; i < _buttonToTab.length; i++)
+                  Expanded(
+                    child: InkResponse(
+                      onTap: () => _onTap(i),
+                      child: Icon(
+                        _icon(i, selected: i == _selectedButton),
+                        size: AppSizes.icon + 2,
+                        color: iconColor,
+                      ),
+                    ),
+                  ),
+              ],
+            ),
           ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.person_outline),
-            activeIcon: Icon(Icons.person),
-            label: 'Profile',
-          ),
-        ],
+        ),
       ),
     );
   }
+
+  IconData _icon(int button, {required bool selected}) => switch (button) {
+    0 => selected ? Icons.home_filled : Icons.home_outlined,
+    1 => selected ? Icons.search : Icons.search_outlined,
+    2 => Icons.add_box_outlined,
+    3 => selected ? Icons.movie : Icons.movie_outlined,
+    _ => selected ? Icons.person : Icons.person_outline,
+  };
 }

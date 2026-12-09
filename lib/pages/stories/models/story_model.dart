@@ -27,14 +27,21 @@ class StoryModel {
 
   factory StoryModel.fromJson(Map<String, dynamic> json) {
     final viewer = JsonReader.map(json['viewerDto']);
+    final name = JsonReader.string(json, const ['userName', 'name']);
     return StoryModel(
-      id: JsonReader.integer(json, const ['id']),
-      fileName: JsonReader.string(json, const ['fileName']),
+      id: JsonReader.integer(json, const ['id', 'storyId']),
+      fileName: JsonReader.string(json, const ['fileName', 'image', 'file']),
       postId: JsonReader.integer(json, const ['postId']),
-      createdAt: JsonReader.date(json, const ['createAt']),
+      createdAt: JsonReader.date(json, const ['createAt', 'createdAt']),
       userId: JsonReader.string(json, const ['userId']),
-      userName: JsonReader.string(viewer, const ['userName']),
-      userAvatar: JsonReader.string(json, const ['userAvatar']),
+      userName: name.isNotEmpty
+          ? name
+          : JsonReader.string(viewer, const ['userName', 'name']),
+      userAvatar: JsonReader.string(json, const [
+        'userAvatar',
+        'userImage',
+        'userPhoto',
+      ]),
       viewCount: JsonReader.integer(viewer, const ['viewCount']),
       likeCount: JsonReader.integer(viewer, const ['viewLike']),
     );
