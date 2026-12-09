@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:team3/navigation/app_routes.dart';
 import 'package:team3/pages/reels/models/reel_model.dart';
 import 'package:team3/pages/reels/view_models/reels_view_model.dart';
+import 'package:team3/pages/reels/widgets/new_reel_sheet.dart';
 import 'package:team3/pages/reels/widgets/reel_comments_sheet.dart';
 import 'package:team3/pages/reels/widgets/reel_item.dart';
 import 'package:team3/shared/api/api_config.dart';
@@ -74,7 +75,9 @@ class _ReelsHeader extends StatelessWidget {
       child: Row(
         children: [
           IconButton(
-            onPressed: () => Navigator.pushNamed(context, AppRoutes.newPost),
+            onPressed: () async {
+              if (await showNewReelSheet(context)) vm.load();
+            },
             icon: const Icon(Icons.add, color: AppColors.onDark, size: 32),
           ),
           Expanded(

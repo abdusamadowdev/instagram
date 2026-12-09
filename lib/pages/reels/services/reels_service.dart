@@ -1,6 +1,7 @@
 import 'package:team3/pages/reels/models/reel_model.dart';
 import 'package:team3/shared/api/api_client.dart';
 import 'package:team3/shared/api/api_exception.dart';
+import 'package:team3/shared/api/api_file.dart';
 import 'package:team3/shared/helpers/json_reader.dart';
 
 class ReelsService {
@@ -14,6 +15,16 @@ class ReelsService {
     );
     return JsonReader.list(data).map(ReelModel.fromJson).toList();
   }
+
+  /// POST /Post/add-post — form-data: Content + видео дар майдони `Images`.
+  /// Пости видеоӣ дар /Post/get-reels ҳамчун reel меояд.
+  Future<void> addReel({required ApiFile video, String? content}) =>
+      _api.multipart(
+        'POST',
+        '/Post/add-post',
+        fields: {'Content': content},
+        files: [video],
+      );
 
   /// POST /Post/like-post?postId=
   Future<void> like(int postId) =>
