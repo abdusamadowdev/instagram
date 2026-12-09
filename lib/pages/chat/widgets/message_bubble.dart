@@ -53,9 +53,13 @@ class MessageBubble extends StatelessWidget {
               onTap: onImageTap,
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(AppSizes.radiusLarge),
+                // Бе буридан: сурат бо таносуби аслии худ (дароз — дароз).
                 child: ConstrainedBox(
-                  constraints: BoxConstraints(maxWidth: maxW, maxHeight: 300),
-                  child: NetworkImageView(image: m.file),
+                  constraints: BoxConstraints(
+                    maxWidth: maxW,
+                    maxHeight: MediaQuery.sizeOf(context).height * 0.5,
+                  ),
+                  child: NetworkImageView(image: m.file, fit: BoxFit.contain),
                 ),
               ),
             )
