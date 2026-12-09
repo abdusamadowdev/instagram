@@ -15,6 +15,7 @@ class CommentInput extends StatefulWidget {
     this.myAvatar,
     this.controller,
     this.focusNode,
+    this.hint = 'Add a comment...',
   });
 
   /// `true` баргардонад — майдон тоза мешавад.
@@ -25,6 +26,9 @@ class CommentInput extends StatefulWidget {
   /// Ихтиёрӣ: агар берун лозим бошад (масалан «Reply» → «@username »).
   final TextEditingController? controller;
   final FocusNode? focusNode;
+
+  /// Масалан «Add a comment for username».
+  final String hint;
 
   @override
   State<CommentInput> createState() => _CommentInputState();
@@ -135,11 +139,12 @@ class _CommentInputState extends State<CommentInput> {
                               style: AppTextStyles.body,
                               textInputAction: TextInputAction.send,
                               onSubmitted: (_) => _send(),
-                              decoration: const InputDecoration(
-                                hintText: 'Add a comment...',
+                              decoration: InputDecoration(
+                                hintText: widget.hint,
+                                hintStyle: AppTextStyles.secondary,
                                 isDense: true,
                                 filled: false,
-                                contentPadding: EdgeInsets.symmetric(
+                                contentPadding: const EdgeInsets.symmetric(
                                   vertical: AppSizes.s + 2,
                                 ),
                                 border: InputBorder.none,
@@ -158,9 +163,9 @@ class _CommentInputState extends State<CommentInput> {
                                 ),
                               ),
                             )
-                          else
+                          else if (canSend)
                             GestureDetector(
-                              onTap: canSend ? _send : null,
+                              onTap: _send,
                               behavior: HitTestBehavior.opaque,
                               child: Padding(
                                 padding: const EdgeInsets.symmetric(
@@ -171,9 +176,7 @@ class _CommentInputState extends State<CommentInput> {
                                   'Post',
                                   style: AppTextStyles.body.copyWith(
                                     fontWeight: FontWeight.w600,
-                                    color: canSend
-                                        ? AppColors.primary
-                                        : AppColors.primaryDisabled,
+                                    color: AppColors.accent,
                                   ),
                                 ),
                               ),

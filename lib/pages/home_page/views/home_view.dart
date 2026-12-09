@@ -43,7 +43,12 @@ class _HomeViewState extends State<HomeView> {
 
   /// 💬 — панели шарҳҳо аз поён (мисли Instagram). Баъд шумораи шарҳҳоро нав мекунем.
   Future<void> _openComments(PostModel post, HomeViewModel vm) async {
-    final count = await showCommentsSheet(context, post.id);
+    final count = await showCommentsSheet(
+      context,
+      post.id,
+      media: post.images.isEmpty ? null : post.images.first,
+      userName: post.userName,
+    );
     if (count != null) vm.setCommentCount(post, count);
   }
 

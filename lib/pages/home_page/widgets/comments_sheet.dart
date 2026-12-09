@@ -9,28 +9,29 @@ import 'package:team3/shared/design/app_sizes.dart';
 import 'package:team3/shared/design/app_text_styles.dart';
 import 'package:team3/shared/mvvm/view_model_builder.dart';
 import 'package:team3/shared/widgets/error_view.dart';
-import 'package:team3/shared/widgets/loading_view.dart';
+import 'package:team3/shared/widgets/media_view.dart';
 
-/// Панели шарҳҳо аз поён — мисли Instagram (лента дар зер мемонад).
+/// Шарҳҳо мисли Instagram: дар боло худи пост (расм/видео) хурд мешавад,
+/// дар поён панели шарҳҳо. Панелро болову поён кашидан мумкин; поён кашӣ — пўшида мешавад.
 /// Шумораи нави шарҳҳоро бармегардонад (ё null, агар бор нашуда бошад).
 Future<int?> showCommentsSheet(
   BuildContext context,
   int postId, {
+  String? media,
+  String? userName,
   PostDetailsViewModel Function()? createViewModel,
 }) async {
   int? latestCount;
   await showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
-    useSafeArea: true,
-    backgroundColor: AppColors.surface,
-    shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(
-        top: Radius.circular(AppSizes.radiusLarge),
-      ),
-    ),
+    backgroundColor: AppColors.transparent,
+    barrierColor: AppColors.background,
+    elevation: 0,
     builder: (_) => CommentsSheet(
       postId: postId,
+      media: media,
+      userName: userName,
       createViewModel: createViewModel,
       onCount: (n) => latestCount = n,
     ),
@@ -42,11 +43,19 @@ class CommentsSheet extends StatefulWidget {
   const CommentsSheet({
     super.key,
     required this.postId,
+    this.media,
+    this.userName,
     this.createViewModel,
     this.onCount,
   });
 
   final int postId;
+
+  /// Файли пост, ки дар боло нишон дода мешавад.
+  final String? media;
+
+  /// Барои «Add a comment for username».
+  final String? userName;
   final PostDetailsViewModel Function()? createViewModel;
 
   /// Шумораи ҳозираи шарҳҳо (барои навсозии «View all N comments» дар лента).
@@ -57,8 +66,11 @@ class CommentsSheet extends StatefulWidget {
 }
 
 class _CommentsSheetState extends State<CommentsSheet> {
+  static const double _initial = 0.62;
+
   final _input = TextEditingController();
   final _focus = FocusNode();
+  double _extent = _initial;
 
   @override
   void dispose() {
@@ -79,6 +91,8 @@ class _CommentsSheetState extends State<CommentsSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final topInset = MediaQuery.paddingOf(context).top;
+    final name = widget.userName ?? '';
     return ViewModelBuilder<PostDetailsViewModel>(
       create:
           widget.createViewModel ?? () => PostDetailsViewModel(widget.postId),
@@ -86,32 +100,75 @@ class _CommentsSheetState extends State<CommentsSheet> {
       builder: (context, vm) {
         if (vm.post != null) widget.onCount?.call(vm.comments.length);
         return Padding(
-          // Вақте клавиатура мебарояд, майдони навиштан болотар меравад.
+          // Вақте клавиатура мебарояд, ҳама болотар меравад.
           padding: EdgeInsets.only(
             bottom: MediaQuery.viewInsetsOf(context).bottom,
           ),
-          child: DraggableScrollableSheet(
-            expand: false,
-            initialChildSize: 0.65,
-            minChildSize: 0.4,
-            maxChildSize: 0.95,
-            builder: (context, scroll) => Column(
-              children: [
-                const _Handle(),
-                const Padding(
-                  padding: EdgeInsets.symmetric(vertical: AppSizes.m),
-                  child: Text('Comments', style: AppTextStyles.title),
-                ),
-                const Divider(),
-                Expanded(child: _list(context, vm, scroll)),
-                CommentInput(
-                  onSend: vm.addComment,
-                  isSending: vm.isSending,
-                  controller: _input,
-                  focusNode: _focus,
-                ),
-              ],
-            ),
+          child: LayoutBuilder(
+            builder: (context, box) {
+              final mediaHeight = box.maxHeight * (1 - _extent) - topInset;
+              return Stack(
+                children: [
+                  // Пост дар боло — зарба пўшида мекунад.
+                  Positioned(
+                    top: topInset,
+                    left: 0,
+                    right: 0,
+                    height: mediaHeight.clamp(0, box.maxHeight),
+                    child: GestureDetector(
+                      onTap: () => Navigator.pop(context),
+                      child: (widget.media ?? '').isEmpty || mediaHeight < 80
+                          ? const SizedBox.expand()
+                          : Padding(
+                              padding: const EdgeInsets.symmetric(
+                                vertical: AppSizes.s,
+                              ),
+                              child: MediaView(
+                                file: widget.media,
+                                fit: BoxFit.contain,
+                              ),
+                            ),
+                    ),
+                  ),
+                  NotificationListener<DraggableScrollableNotification>(
+                    onNotification: (n) {
+                      setState(() => _extent = n.extent);
+                      return false;
+                    },
+                    child: DraggableScrollableSheet(
+                      initialChildSize: _initial,
+                      minChildSize: 0.35,
+                      maxChildSize: 1,
+                      snap: true,
+                      snapSizes: const [_initial],
+                      builder: (context, scroll) => DecoratedBox(
+                        decoration: const BoxDecoration(
+                          color: AppColors.surface,
+                          borderRadius: BorderRadius.vertical(
+                            top: Radius.circular(AppSizes.radiusLarge + 8),
+                          ),
+                        ),
+                        child: Column(
+                          children: [
+                            const _Handle(),
+                            Expanded(child: _list(context, vm, scroll)),
+                            CommentInput(
+                              onSend: vm.addComment,
+                              isSending: vm.isSending,
+                              controller: _input,
+                              focusNode: _focus,
+                              hint: name.isEmpty
+                                  ? 'Add a comment...'
+                                  : 'Add a comment for $name',
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              );
+            },
           ),
         );
       },
@@ -123,7 +180,9 @@ class _CommentsSheetState extends State<CommentsSheet> {
     PostDetailsViewModel vm,
     ScrollController scroll,
   ) {
-    if (vm.post == null && vm.isLoading) return const LoadingView();
+    if (vm.post == null && vm.isLoading) {
+      return _CommentsSkeleton(scroll: scroll);
+    }
     if (vm.post == null && vm.error != null) {
       return ErrorView(message: vm.error!, onRetry: vm.load);
     }
@@ -206,10 +265,88 @@ class _Handle extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     width: 40,
     height: 4,
-    margin: const EdgeInsets.only(top: AppSizes.s),
+    margin: const EdgeInsets.symmetric(vertical: AppSizes.m),
     decoration: BoxDecoration(
       color: AppColors.storySeen,
       borderRadius: BorderRadius.circular(2),
     ),
   );
+}
+
+/// Ҳангоми боркунӣ — хокистарии «мижа-мижа» мисли Instagram.
+class _CommentsSkeleton extends StatefulWidget {
+  const _CommentsSkeleton({required this.scroll});
+
+  final ScrollController scroll;
+
+  @override
+  State<_CommentsSkeleton> createState() => _CommentsSkeletonState();
+}
+
+class _CommentsSkeletonState extends State<_CommentsSkeleton>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _pulse = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 900),
+  )..repeat(reverse: true);
+
+  @override
+  void dispose() {
+    _pulse.dispose();
+    super.dispose();
+  }
+
+  Widget _bar(double width) => Container(
+    width: width,
+    height: 12,
+    decoration: BoxDecoration(
+      color: AppColors.inputFill,
+      borderRadius: BorderRadius.circular(6),
+    ),
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    return FadeTransition(
+      opacity: Tween<double>(begin: 0.45, end: 1).animate(_pulse),
+      child: ListView.builder(
+        controller: widget.scroll,
+        physics: const NeverScrollableScrollPhysics(),
+        itemCount: 6,
+        itemBuilder: (context, i) => Padding(
+          padding: const EdgeInsets.fromLTRB(
+            AppSizes.l,
+            AppSizes.m,
+            AppSizes.l,
+            AppSizes.l,
+          ),
+          child: Row(
+            children: [
+              Container(
+                width: 40,
+                height: 40,
+                decoration: const BoxDecoration(
+                  color: AppColors.inputFill,
+                  shape: BoxShape.circle,
+                ),
+              ),
+              const SizedBox(width: AppSizes.m),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _bar(120),
+                    const SizedBox(height: AppSizes.s),
+                    LayoutBuilder(
+                      builder: (context, c) => _bar(c.maxWidth * 0.85),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 }
