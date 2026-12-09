@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:team3/navigation/app_routes.dart';
 import 'package:team3/pages/home_page/models/post_model.dart';
 import 'package:team3/pages/home_page/view_models/home_view_model.dart';
+import 'package:team3/pages/home_page/widgets/comments_sheet.dart';
 import 'package:team3/pages/home_page/widgets/post_card.dart';
 import 'package:team3/shared/design/app_colors.dart';
+import 'package:team3/shared/design/app_icons.dart';
 import 'package:team3/shared/design/app_sizes.dart';
 import 'package:team3/shared/design/app_text_styles.dart';
 import 'package:team3/shared/mvvm/view_model_builder.dart';
@@ -13,9 +15,12 @@ import 'package:team3/shared/widgets/loading_view.dart';
 /// Лентаи асосӣ. [header] — сатри stories, ки `navigation/main_shell.dart` медиҳад
 /// (Home папкаи stories-ро import намекунад).
 class HomeView extends StatefulWidget {
-  const HomeView({super.key, this.header});
+  const HomeView({super.key, this.header, this.createViewModel});
 
   final Widget? header;
+
+  /// Барои тестҳо: ViewModel бо сервери қалбакӣ.
+  final HomeViewModel Function()? createViewModel;
 
   @override
   State<HomeView> createState() => _HomeViewState();
@@ -36,14 +41,15 @@ class _HomeViewState extends State<HomeView> {
     return false;
   }
 
-  /// Агар пост нест шуда бошад (pop(true)), лентаро нав мекунем.
-  Future<void> _openPost(PostModel post, HomeViewModel vm) async {
-    final deleted = await Navigator.pushNamed(
+  /// 💬 — панели шарҳҳо аз поён (мисли Instagram). Баъд шумораи шарҳҳоро нав мекунем.
+  Future<void> _openComments(PostModel post, HomeViewModel vm) async {
+    final count = await showCommentsSheet(
       context,
-      AppRoutes.postDetails,
-      arguments: post.id,
+      post.id,
+      media: post.images.isEmpty ? null : post.images.first,
+      userName: post.userName,
     );
-    if (deleted == true) vm.load();
+    if (count != null) vm.setCommentCount(post, count);
   }
 
   void _openUser(PostModel post) =>
@@ -52,20 +58,23 @@ class _HomeViewState extends State<HomeView> {
   @override
   Widget build(BuildContext context) {
     return ViewModelBuilder<HomeViewModel>(
-      create: HomeViewModel.new,
+      create: widget.createViewModel ?? HomeViewModel.new,
       onReady: (vm) => vm.load(),
       builder: (context, vm) => Scaffold(
         appBar: AppBar(
+          toolbarHeight: 56,
+          centerTitle: true,
+          leading: IconButton(
+            icon: const Icon(Icons.add, size: 32),
+            onPressed: () => Navigator.pushNamed(context, AppRoutes.newPost),
+          ),
           title: const Text('Instagram', style: AppTextStyles.logo),
           actions: [
             IconButton(
-              icon: const Icon(Icons.favorite_border, size: AppSizes.icon),
+              icon: const Icon(AppIcons.like, size: AppSizes.icon + 3),
               onPressed: () {},
             ),
-            IconButton(
-              icon: const Icon(Icons.send_outlined, size: AppSizes.icon),
-              onPressed: () => Navigator.pushNamed(context, AppRoutes.chats),
-            ),
+            const SizedBox(width: AppSizes.xs),
           ],
         ),
         body: RefreshIndicator(
@@ -77,10 +86,8 @@ class _HomeViewState extends State<HomeView> {
               controller: _scroll,
               physics: const AlwaysScrollableScrollPhysics(),
               slivers: [
-                if (widget.header != null) ...[
+                if (widget.header != null)
                   SliverToBoxAdapter(child: widget.header),
-                  const SliverToBoxAdapter(child: Divider(height: 1)),
-                ],
                 ..._feed(vm),
               ],
             ),
@@ -123,7 +130,7 @@ class _HomeViewState extends State<HomeView> {
             onLike: () => vm.toggleLike(post),
             onDoubleTapLike: () => vm.likeByDoubleTap(post),
             onSave: () => vm.toggleFavorite(post),
-            onOpenComments: () => _openPost(post, vm),
+            onOpenComments: () => _openComments(post, vm),
             onOpenUser: () => _openUser(post),
             onShare: () => Navigator.pushNamed(context, AppRoutes.chats),
           );
@@ -152,11 +159,7 @@ class _EmptyFeed extends StatelessWidget {
     child: Column(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        Icon(
-          Icons.photo_camera_outlined,
-          size: 64,
-          color: AppColors.textPrimary,
-        ),
+        Icon(AppIcons.camera, size: 64, color: AppColors.textPrimary),
         SizedBox(height: AppSizes.l),
         Text('Welcome to Instagram', style: AppTextStyles.title),
         SizedBox(height: AppSizes.s),
@@ -176,7 +179,7 @@ class _AllCaughtUp extends StatelessWidget {
   @override
   Widget build(BuildContext context) => const Column(
     children: [
-      Icon(Icons.check_circle_outline, size: 40, color: AppColors.primary),
+      Icon(AppIcons.done, size: 44, color: AppColors.primary),
       SizedBox(height: AppSizes.s),
       Text("You're all caught up", style: AppTextStyles.username),
     ],
