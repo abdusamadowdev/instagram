@@ -1,3 +1,8 @@
+// ===================== ХАРИТАИ ФАЙЛ =====================
+// Вазифа: МАНТИҚИ САҲИФАИ ВУРУД.
+// showPassword/togglePassword — тугмаи 👁; login() — ворид шудан (loading/хато худкор).
+// (Ҷустуҷӯ: "▶" — шарҳи ҳар қисм дар поён)
+// ==========================================================
 import 'package:team3/pages/login_register/services/auth_service.dart';
 import 'package:team3/shared/mvvm/base_view_model.dart';
 
@@ -6,8 +11,16 @@ class LoginViewModel extends BaseViewModel {
 
   final AuthService _service;
 
+  /// Парол нишон дода шавад ё не (тугмаи 👁).
+  bool showPassword = false;
+
+  // ▶ Нишон/пинҳон кардани парол.
+  void togglePassword() {
+    showPassword = !showPassword;
+    update();
+  }
+
+  // ▶ Ворид шудан.
   Future<bool> login(String userName, String password) =>
       run(() => _service.login(userName.trim(), password));
-
-  // TODO(login_register): forgotPassword.
 }
