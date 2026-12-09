@@ -27,7 +27,10 @@ class ReelsView extends StatelessWidget {
         backgroundColor: AppColors.dark,
         // Дар Reels майдони матн нест — клавиатура набояд видеоро фишурд.
         resizeToAvoidBottomInset: false,
+        // StackFit.expand: Stack тамоми экранро мегирад, на баландии сарлавҳаро
+        // (вагарна видео дар рахи 56px-и боло мемонд).
         body: Stack(
+          fit: StackFit.expand,
           children: [
             Positioned.fill(
               child: StateView(
@@ -41,7 +44,12 @@ class ReelsView extends StatelessWidget {
                 child: _ReelsPager(key: ValueKey(vm.friendsOnly), vm: vm),
               ),
             ),
-            SafeArea(child: _ReelsHeader(vm: vm)),
+            Positioned(
+              top: 0,
+              left: 0,
+              right: 0,
+              child: SafeArea(bottom: false, child: _ReelsHeader(vm: vm)),
+            ),
           ],
         ),
       ),
@@ -161,9 +169,8 @@ class _ReelsPagerState extends State<_ReelsPager> {
 
   ReelsViewModel get vm => widget.vm;
 
-  /// Вақте таби Reels кушода мешавад, фокусро мегирем: агар майдони ҷустуҷӯи
-  /// Explore фокус дошта бошад, клавиатура пӯшида мешавад ва экран боз пурра
-  /// баланд мегардад (вагарна видео дар як рахи борик дар боло мемонад).
+  /// Вақте таби Reels кушода мешавад, фокусро мегирем, то тирчаҳои ↑↓ фавран
+  /// кор кунанд (на майдони ҷустуҷӯи Explore).
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
@@ -241,7 +248,7 @@ class _ReelsPagerState extends State<_ReelsPager> {
           onPageChanged: vm.onPageChanged,
           itemBuilder: (context, i) {
             final reel = reels[i];
-            return ReelItem(
+            final item = ReelItem(
               key: ValueKey(reel.id),
               reel: reel,
               isActive: i == vm.current,
@@ -260,6 +267,14 @@ class _ReelsPagerState extends State<_ReelsPager> {
                 AppRoutes.profile,
                 arguments: reel.userId,
               ),
+            );
+            // Дар экрани васеъ (компютер) — сутуни 9:16 дар марказ, мисли instagram.com.
+            return LayoutBuilder(
+              builder: (context, box) {
+                final maxWidth = box.maxHeight * 9 / 16;
+                if (box.maxWidth <= maxWidth) return item;
+                return Center(child: SizedBox(width: maxWidth, child: item));
+              },
             );
           },
         ),
