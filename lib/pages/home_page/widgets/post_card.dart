@@ -5,10 +5,12 @@ import 'package:team3/pages/home_page/widgets/post_header.dart';
 import 'package:team3/pages/home_page/widgets/post_images.dart';
 import 'package:team3/shared/design/app_sizes.dart';
 import 'package:team3/shared/design/app_text_styles.dart';
+import 'package:team3/shared/helpers/count_format.dart';
 import 'package:team3/shared/helpers/time_ago.dart';
 
-/// Як пост дар лента. Худаш ҳеҷ чизро намедонад — ҳама амалҳо аз ViewModel меоянд.
-class PostCard extends StatelessWidget {
+/// Як пост дар лента — айнан тартиби Instagram:
+/// сар → расм → ♡ 💬 ➤ 🔖 → «1,234 likes» → матн → «View all N comments» → «2 days ago».
+class PostCard extends StatefulWidget {
   const PostCard({
     super.key,
     required this.post,
@@ -29,7 +31,16 @@ class PostCard extends StatelessWidget {
   final VoidCallback onShare;
 
   @override
+  State<PostCard> createState() => _PostCardState();
+}
+
+class _PostCardState extends State<PostCard> {
+  int _page = 0;
+  bool _expanded = false;
+
+  @override
   Widget build(BuildContext context) {
+    final post = widget.post;
     const side = EdgeInsets.symmetric(horizontal: AppSizes.m + 2);
 
     return Padding(
@@ -37,49 +48,50 @@ class PostCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          PostHeader(post: post, onUserTap: onOpenUser),
-          PostImages(images: post.images, onDoubleTap: onDoubleTapLike),
+          PostHeader(post: post, onUserTap: widget.onOpenUser),
+          PostImages(
+            images: post.images,
+            onDoubleTap: widget.onDoubleTapLike,
+            onPageChanged: (i) => setState(() => _page = i),
+          ),
           PostActions(
             post: post,
-            onLike: onLike,
-            onComment: onOpenComments,
-            onShare: onShare,
-            onSave: onSave,
+            onLike: widget.onLike,
+            onComment: widget.onOpenComments,
+            onShare: widget.onShare,
+            onSave: widget.onSave,
+            pageCount: post.images.length,
+            page: _page,
           ),
           if (post.likeCount > 0)
             Padding(
               padding: side,
               child: Text(
-                post.likeCount == 1 ? '1 like' : '${post.likeCount} likes',
+                '${formatCount(post.likeCount)} ${post.likeCount == 1 ? 'like' : 'likes'}',
                 style: AppTextStyles.username,
               ),
             ),
           if (post.content.isNotEmpty)
             Padding(
               padding: side.copyWith(top: AppSizes.xs),
-              child: Text.rich(
-                TextSpan(
-                  children: [
-                    TextSpan(
-                      text: '${post.userName} ',
-                      style: AppTextStyles.username,
-                    ),
-                    TextSpan(text: post.content, style: AppTextStyles.body),
-                  ],
+              child: GestureDetector(
+                onTap: () => setState(() => _expanded = !_expanded),
+                child: _Caption(
+                  userName: post.userName,
+                  text: post.content,
+                  expanded: _expanded,
                 ),
-                maxLines: 3,
-                overflow: TextOverflow.ellipsis,
               ),
             ),
           if (post.commentCount > 0)
             Padding(
               padding: side.copyWith(top: AppSizes.xs),
               child: GestureDetector(
-                onTap: onOpenComments,
+                onTap: widget.onOpenComments,
                 child: Text(
                   post.commentCount == 1
                       ? 'View 1 comment'
-                      : 'View all ${post.commentCount} comments',
+                      : 'View all ${formatCount(post.commentCount)} comments',
                   style: AppTextStyles.secondary,
                 ),
               ),
@@ -88,12 +100,54 @@ class PostCard extends StatelessWidget {
             Padding(
               padding: side.copyWith(top: AppSizes.xs),
               child: Text(
-                timeAgo(post.createdAt),
-                style: AppTextStyles.caption,
+                timeAgoLong(post.createdAt),
+                style: AppTextStyles.small,
               ),
             ),
         ],
       ),
+    );
+  }
+}
+
+/// «username матн... more» — то 2 сатр, зарба — пурра.
+class _Caption extends StatelessWidget {
+  const _Caption({
+    required this.userName,
+    required this.text,
+    required this.expanded,
+  });
+
+  final String userName;
+  final String text;
+  final bool expanded;
+
+  @override
+  Widget build(BuildContext context) {
+    final span = TextSpan(
+      children: [
+        TextSpan(text: '$userName ', style: AppTextStyles.username),
+        TextSpan(text: text, style: AppTextStyles.body),
+      ],
+    );
+    if (expanded) return Text.rich(span);
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final painter = TextPainter(
+          text: span,
+          maxLines: 2,
+          textDirection: TextDirection.ltr,
+        )..layout(maxWidth: constraints.maxWidth);
+        if (!painter.didExceedMaxLines) return Text.rich(span);
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text.rich(span, maxLines: 2, overflow: TextOverflow.ellipsis),
+            const Text('more', style: AppTextStyles.secondary),
+          ],
+        );
+      },
     );
   }
 }

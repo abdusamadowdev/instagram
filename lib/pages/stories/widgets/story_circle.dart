@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:team3/shared/design/app_colors.dart';
-import 'package:team3/shared/design/app_sizes.dart';
 import 'package:team3/shared/design/app_text_styles.dart';
 import 'package:team3/shared/widgets/avatar_view.dart';
 
@@ -17,6 +16,7 @@ class StoryCircle extends StatelessWidget {
     this.showAdd = false,
     this.onAdd,
     this.isLoading = false,
+    this.labelIsSecondary = false,
   });
 
   final String image;
@@ -27,65 +27,73 @@ class StoryCircle extends StatelessWidget {
   final bool showAdd;
   final VoidCallback? onAdd;
   final bool isLoading;
+  final bool labelIsSecondary;
 
-  static const double _size = AppSizes.avatarStory;
+  /// Андозаи пурра бо ҳалқа — мисли Instagram (~ 80px).
+  static const double _avatar = 62;
 
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      width: _size + AppSizes.m,
+      width: 78,
       child: Column(
         children: [
           GestureDetector(
             onTap: onTap,
-            child: Stack(
-              clipBehavior: Clip.none,
-              children: [
-                AvatarView(
-                  image: image,
-                  size: _size,
-                  hasStory: hasStory,
-                  storySeen: seen,
-                ),
-                if (isLoading)
-                  const Positioned.fill(
-                    child: Padding(
-                      padding: EdgeInsets.all(2),
-                      child: CircularProgressIndicator(strokeWidth: 2.5),
-                    ),
+            child: SizedBox.square(
+              dimension: _avatar + 10,
+              child: Stack(
+                alignment: Alignment.center,
+                clipBehavior: Clip.none,
+                children: [
+                  AvatarView(
+                    image: image,
+                    size: hasStory ? _avatar : _avatar + 6,
+                    hasStory: hasStory,
+                    storySeen: seen,
                   ),
-                if (showAdd)
-                  Positioned(
-                    right: 0,
-                    bottom: 0,
-                    child: GestureDetector(
-                      onTap: onAdd,
-                      child: Container(
-                        width: 22,
-                        height: 22,
-                        decoration: BoxDecoration(
-                          color: AppColors.primary,
-                          shape: BoxShape.circle,
-                          border: Border.all(
-                            color: AppColors.background,
-                            width: 2,
+                  if (isLoading)
+                    const SizedBox.square(
+                      dimension: _avatar + 10,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    ),
+                  if (showAdd)
+                    Positioned(
+                      right: 2,
+                      bottom: 2,
+                      child: GestureDetector(
+                        onTap: onAdd,
+                        child: Container(
+                          width: 24,
+                          height: 24,
+                          decoration: BoxDecoration(
+                            color: AppColors.primary,
+                            shape: BoxShape.circle,
+                            border: Border.all(
+                              color: AppColors.background,
+                              width: 2.5,
+                            ),
                           ),
-                        ),
-                        child: const Icon(
-                          Icons.add,
-                          size: 14,
-                          color: AppColors.onDark,
+                          child: const Icon(
+                            Icons.add_rounded,
+                            size: 16,
+                            color: AppColors.onDark,
+                          ),
                         ),
                       ),
                     ),
-                  ),
-              ],
+                ],
+              ),
             ),
           ),
-          const SizedBox(height: AppSizes.xs),
+          const SizedBox(height: 3),
           Text(
             label,
-            style: AppTextStyles.caption.copyWith(color: AppColors.textPrimary),
+            style: AppTextStyles.small.copyWith(
+              color: labelIsSecondary
+                  ? AppColors.textSecondary
+                  : AppColors.textPrimary,
+            ),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),

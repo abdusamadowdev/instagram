@@ -4,6 +4,7 @@ import 'package:team3/pages/home_page/models/post_model.dart';
 import 'package:team3/pages/home_page/services/home_service.dart';
 import 'package:team3/pages/home_page/view_models/home_view_model.dart';
 import 'package:team3/pages/home_page/widgets/post_card.dart';
+import 'package:team3/shared/design/app_icons.dart';
 import 'package:team3/shared/design/app_theme.dart';
 
 PostModel post(int id, {bool liked = false, int likes = 0}) =>
@@ -117,7 +118,7 @@ void main() {
     var comments = 0;
     await tester.pumpWidget(
       MaterialApp(
-        theme: AppTheme.light,
+        theme: AppTheme.main,
         home: Scaffold(
           body: SingleChildScrollView(
             child: PostCard(
@@ -139,9 +140,9 @@ void main() {
     expect(find.text('1/2'), findsOneWidget);
     expect(find.text('View all 3 comments'), findsOneWidget);
 
-    await tester.ensureVisible(find.byIcon(Icons.favorite_border));
+    await tester.ensureVisible(find.byIcon(AppIcons.like));
     await tester.pumpAndSettle();
-    await tester.tap(find.byIcon(Icons.favorite_border));
+    await tester.tap(find.byIcon(AppIcons.like));
     await tester.ensureVisible(find.text('View all 3 comments'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('View all 3 comments'));
