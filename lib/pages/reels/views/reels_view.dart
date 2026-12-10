@@ -268,6 +268,7 @@ class _ReelsPagerState extends State<_ReelsPager> {
               onSave: () => vm.addFavorite(reel),
               onFollow: () => vm.toggleFollow(reel),
               onShare: () => _share(reel),
+              onRepost: () => vm.toggleRepost(reel),
               onComments: () => showReelComments(
                 context,
                 reel: reel,

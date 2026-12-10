@@ -1,6 +1,7 @@
 import 'package:team3/pages/reels/models/reel_model.dart';
 import 'package:team3/pages/reels/services/reels_service.dart';
 import 'package:team3/shared/mvvm/base_view_model.dart';
+import 'package:team3/shared/storage/repost_storage.dart';
 
 class ReelsViewModel extends BaseViewModel {
   ReelsViewModel({ReelsService? service})
@@ -42,19 +43,47 @@ class ReelsViewModel extends BaseViewModel {
   Future<void> load() => run(() async {
     _page = 1;
     current = 0;
-    final items = await _service.getReels(page: _page, pageSize: pageSize);
-    reels = items.where((r) => r.video.isNotEmpty).toList();
+    final results = await Future.wait<Object>([
+      _service.getReels(page: _page, pageSize: pageSize),
+      RepostStorage.ids(),
+    ]);
+    final items = results[0] as List<ReelModel>;
+    _reposted = results[1] as Set<int>;
+    reels = _withReposts(items.where((r) => r.video.isNotEmpty));
     hasMore = items.length == pageSize;
     _page++;
     _markViewed(0);
   });
+
+  /// id-и reel-ҳое, ки ман repost кардаам.
+  Set<int> _reposted = {};
+
+  List<ReelModel> _withReposts(Iterable<ReelModel> items) => [
+    for (final r in items) r..isReposted = _reposted.contains(r.id),
+  ];
+
+  /// 🔁 — ҳар reel танҳо як бор; пахши дубора repost-ро бекор мекунад.
+  /// Дар таби 🔁-и профил нишон дода мешавад.
+  Future<void> toggleRepost(ReelModel reel) async {
+    reel.isReposted = !reel.isReposted;
+    update();
+    if (reel.isReposted) {
+      _reposted.add(reel.id);
+      await RepostStorage.add(
+        RepostEntry(postId: reel.id, files: [reel.video]),
+      );
+    } else {
+      _reposted.remove(reel.id);
+      await RepostStorage.remove(reel.id);
+    }
+  }
 
   Future<void> loadMore() async {
     if (!hasMore || _loadingMore || isLoading) return;
     _loadingMore = true;
     try {
       final items = await _service.getReels(page: _page, pageSize: pageSize);
-      reels = [...reels, ...items.where((r) => r.video.isNotEmpty)];
+      reels = [...reels, ..._withReposts(items.where((r) => r.video.isNotEmpty))];
       hasMore = items.length == pageSize;
       _page++;
       update();

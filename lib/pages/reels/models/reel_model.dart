@@ -39,6 +39,9 @@ class ReelModel {
   bool isLiked;
   bool isFavorite;
   bool isFollowing;
+
+  /// Ман ин reel-ро repost кардаам (дар дастгоҳ, ниг. RepostStorage).
+  bool isReposted = false;
   final List<ReelCommentModel> comments;
 
   factory ReelModel.fromJson(Map<String, dynamic> json) {

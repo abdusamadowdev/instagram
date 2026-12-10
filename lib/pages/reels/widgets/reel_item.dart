@@ -21,6 +21,7 @@ class ReelItem extends StatefulWidget {
     required this.onSave,
     required this.onFollow,
     required this.onShare,
+    required this.onRepost,
     required this.onOpenProfile,
   });
 
@@ -32,6 +33,7 @@ class ReelItem extends StatefulWidget {
   final VoidCallback onSave;
   final VoidCallback onFollow;
   final VoidCallback onShare;
+  final VoidCallback onRepost;
   final VoidCallback onOpenProfile;
 
   @override
@@ -72,6 +74,7 @@ class _ReelItemState extends State<ReelItem> {
             onLike: widget.onLike,
             onComments: widget.onComments,
             onShare: widget.onShare,
+            onRepost: widget.onRepost,
             onSave: widget.onSave,
           ),
         ),
@@ -99,6 +102,7 @@ class _Actions extends StatelessWidget {
     required this.onLike,
     required this.onComments,
     required this.onShare,
+    required this.onRepost,
     required this.onSave,
   });
 
@@ -106,6 +110,7 @@ class _Actions extends StatelessWidget {
   final VoidCallback onLike;
   final VoidCallback onComments;
   final VoidCallback onShare;
+  final VoidCallback onRepost;
   final VoidCallback onSave;
 
   @override
@@ -125,7 +130,12 @@ class _Actions extends StatelessWidget {
           onTap: onComments,
           mirror: true,
         ),
-        _ActionButton(icon: Icons.repeat_rounded, onTap: onShare),
+        _ActionButton(
+          icon: Icons.repeat_rounded,
+          color: reel.isReposted ? AppColors.success : AppColors.onDark,
+          label: reel.isReposted ? '1' : '',
+          onTap: onRepost,
+        ),
         _ActionButton(
           icon: Icons.send_outlined,
           onTap: onShare,
