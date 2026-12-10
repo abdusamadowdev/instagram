@@ -43,8 +43,9 @@ class _VoiceRecorderBarState extends State<VoiceRecorderBar> {
   bool _started = false;
   bool _busy = false;
 
-  /// Дар web m4a на ҳама ҷо кор мекунад — opus (webm).
-  String get _fileName => kIsWeb ? 'voice.webm' : 'voice.m4a';
+  /// Сервер видеои .mp4-ро ҳатман қабул мекунад (reels) — овоз (AAC) дар ҳамон
+  /// контейнер фиристода мешавад. Дар web — opus (webm).
+  String get _fileName => kIsWeb ? 'voice.webm' : 'voice.mp4';
 
   @override
   void initState() {
@@ -55,7 +56,7 @@ class _VoiceRecorderBarState extends State<VoiceRecorderBar> {
   Future<void> _start() async {
     try {
       if (!await _recorder.hasPermission()) {
-        widget.onError?.call('Ба микрофон иҷозат нест');
+        widget.onError?.call('Allow microphone access to send voice messages');
         widget.onCancel();
         return;
       }
@@ -78,7 +79,7 @@ class _VoiceRecorderBarState extends State<VoiceRecorderBar> {
       );
       setState(() => _started = true);
     } catch (_) {
-      widget.onError?.call('Сабти овоз сар нашуд');
+      widget.onError?.call("Couldn't start recording");
       widget.onCancel();
     }
   }
@@ -109,7 +110,7 @@ class _VoiceRecorderBarState extends State<VoiceRecorderBar> {
     try {
       final path = await _recorder.stop();
       if (path == null || seconds < 1) {
-        widget.onError?.call('Овоз хеле кӯтоҳ аст');
+        widget.onError?.call('Voice message is too short');
         widget.onCancel();
         return;
       }
@@ -119,7 +120,7 @@ class _VoiceRecorderBarState extends State<VoiceRecorderBar> {
         seconds,
       );
     } catch (_) {
-      widget.onError?.call('Овоз сабт нашуд');
+      widget.onError?.call("Couldn't record voice message");
       widget.onCancel();
     }
   }
@@ -144,7 +145,7 @@ class _VoiceRecorderBarState extends State<VoiceRecorderBar> {
         child: Row(
           children: [
             IconButton(
-              tooltip: 'Бекор',
+              tooltip: 'Delete',
               icon: const Icon(AppIcons.delete, color: AppColors.error),
               onPressed: _busy ? null : _cancel,
             ),
@@ -165,7 +166,7 @@ class _VoiceRecorderBarState extends State<VoiceRecorderBar> {
             const SizedBox(width: AppSizes.m),
             Expanded(
               child: Text(
-                _started ? 'Сабт мешавад…' : 'Микрофон…',
+                _started ? 'Recording…' : 'Microphone…',
                 style: AppTextStyles.secondary,
                 overflow: TextOverflow.ellipsis,
               ),

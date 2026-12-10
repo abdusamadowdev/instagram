@@ -9,8 +9,8 @@ import 'package:flutter/services.dart';
 class VideoSound {
   VideoSound._();
 
-  /// `true` — бе овоз. Аввал бе овоз (лентаи Home мисли Instagram).
-  static final ValueNotifier<bool> muted = ValueNotifier(true);
+  /// `true` — бе овоз. Аввал бо овоз (хоҳиши Team lead).
+  static final ValueNotifier<bool> muted = ValueNotifier(false);
 
   static bool _started = false;
 
