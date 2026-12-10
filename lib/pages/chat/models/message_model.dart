@@ -1,6 +1,7 @@
 // ===================== ХАРИТАИ ФАЙЛ =====================
 // Вазифа: ЯК ПАЁМ (/Chat/get-chat-by-id).
 // Реаксия = паёми махсуси «💟react:<id>:<emoji>» (isReaction, reactionTarget, reactionEmoji).
+// Овоз = «🎤voice:<сонияҳо>» + файли аудио (isVoice, voiceSeconds).
 // isImage — сурат аз рӯи васеъшавии файл; preview() — матн барои рӯйхати чатҳо.
 // Маркерҳои пинҳон: «⌨typing» (менависад), «👁seen:<id>» (дида шуд).
 // Reply: «↪ #<id> user: иқтибос\nматн»; Forward: «⏩fwd\nматн»; body — матни тоза.
@@ -123,6 +124,9 @@ class MessageModel {
   /// Instant ҳанӯз зинда аст (камтар аз 24 соат)?
   bool get instantAlive =>
       sentAt == null || DateTime.now().difference(sentAt!) < instantLife;
+
+  /// Матни паёми овозӣ: «🎤voice:<сонияҳо>» + файли аудио.
+  static String encodeVoice(int seconds) => '$voiceMark:$seconds';
 
   // ----- «МЕНАВИСАД…» ВА «ДИДА ШУД» -----
   // API инро надорад, бинобар ин паёмҳои пинҳон фиристода мешаванд

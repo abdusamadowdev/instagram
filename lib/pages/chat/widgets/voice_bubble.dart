@@ -1,154 +1,212 @@
 // ===================== ХАРИТАИ ФАЙЛ =====================
-// Вазифа: ПАЁМИ ОВОЗӢ дар чат: ▶/⏸ · хати пешравӣ · вақт (0:07).
-// Барои пахш video_player истифода мешавад (он аудиоро ҳам мехонад),
-// бинобар ин package-и нав лозим нест.
-// Давомнокӣ: аз нишонаи «🎤voice:<сония>» ё аз худи файл.
-// (Ҷустуҷӯ: "▶" — шарҳи ҳар қисм дар поён)
+// Вазифа: ҲУБОБИ ПАЁМИ ОВОЗӢ.
+// ▶/⏸ · мавҷҳо (қисми шунидашуда равшан) · вақт «0:07».
+// Файл аз сервер (ApiConfig.mediaCandidates) — суроғаҳо ба навбат санҷида мешаванд.
 // ==========================================================
+import 'dart:async';
+
+import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
 import 'package:team3/shared/api/api_config.dart';
 import 'package:team3/shared/design/app_colors.dart';
+import 'package:team3/shared/design/app_icons.dart';
 import 'package:team3/shared/design/app_sizes.dart';
 import 'package:team3/shared/design/app_text_styles.dart';
-import 'package:video_player/video_player.dart';
 
-// ▶ ҲУБОБИ ОВОЗ.
 class VoiceBubble extends StatefulWidget {
   const VoiceBubble({
     super.key,
     required this.file,
+    required this.seconds,
     required this.mine,
-    this.seconds,
+    this.onLongPress,
   });
 
   final String file;
+
+  /// Дарозӣ аз нишони паём (то файл бор шавад).
+  final int seconds;
   final bool mine;
-  final int? seconds;
+  final VoidCallback? onLongPress;
 
   @override
   State<VoiceBubble> createState() => _VoiceBubbleState();
 }
 
 class _VoiceBubbleState extends State<VoiceBubble> {
-  VideoPlayerController? _v;
-  bool _failed = false;
+  static const int _bars = 28;
+
+  final AudioPlayer _player = AudioPlayer();
+  final List<StreamSubscription<dynamic>> _subs = [];
+  PlayerState _state = PlayerState.stopped;
+  Duration _position = Duration.zero;
+  Duration? _duration;
   bool _loading = false;
+  bool _failed = false;
+
+  /// Баландии мавҷҳо — аз номи файл, то ҳар паём дигар хел бошад, вале ҳамеша якхела.
+  late final List<double> _heights = () {
+    var seed = widget.file.hashCode;
+    return List<double>.generate(_bars, (i) {
+      seed = (seed * 1103515245 + 12345) & 0x7fffffff;
+      return 0.25 + (seed % 1000) / 1000 * 0.75;
+    });
+  }();
+
+  @override
+  void initState() {
+    super.initState();
+    _subs
+      ..add(
+        _player.onPlayerStateChanged.listen((s) {
+          if (!mounted) return;
+          setState(() {
+            _state = s;
+            if (s == PlayerState.completed) _position = Duration.zero;
+          });
+        }),
+      )
+      ..add(
+        _player.onPositionChanged.listen((p) {
+          if (mounted) setState(() => _position = p);
+        }),
+      )
+      ..add(
+        _player.onDurationChanged.listen((d) {
+          if (mounted && d > Duration.zero) setState(() => _duration = d);
+        }),
+      );
+  }
 
   @override
   void dispose() {
-    _v?.removeListener(_tick);
-    _v?.dispose();
+    for (final s in _subs) {
+      s.cancel();
+    }
+    _player.dispose();
     super.dispose();
   }
 
-  void _tick() {
-    if (!mounted) return;
-    final v = _v!.value;
-    if (v.hasError && !_failed) _failed = true;
-    // Тамом шуд → ба аввал.
-    if (v.isInitialized &&
-        !v.isPlaying &&
-        v.position >= v.duration &&
-        v.duration > Duration.zero) {
-      _v!.seekTo(Duration.zero);
-    }
-    setState(() {});
-  }
+  bool get _playing => _state == PlayerState.playing;
 
-  // ▶ ▶ / ⏸ (бори аввал файл бор мешавад).
   Future<void> _toggle() async {
-    var v = _v;
-    if (v == null) {
-      setState(() {
-        _loading = true;
-        _failed = false;
-      });
-      v = VideoPlayerController.networkUrl(
-        Uri.parse(ApiConfig.imageUrl(widget.file)),
-      );
-      try {
-        await v.initialize();
-      } catch (_) {
-        await v.dispose();
-        if (mounted) {
-          setState(() {
-            _loading = false;
-            _failed = true;
-          });
-        }
-        return;
-      }
-      v.addListener(_tick);
-      _v = v;
-      if (mounted) setState(() => _loading = false);
+    if (_loading) return;
+    if (_playing) {
+      await _player.pause();
+      return;
     }
-    v.value.isPlaying ? await v.pause() : await v.play();
+    if (_state == PlayerState.paused) {
+      await _player.resume();
+      return;
+    }
+    // Бори аввал: суроғаҳоро ба навбат месанҷем.
+    setState(() {
+      _loading = true;
+      _failed = false;
+    });
+    var ok = false;
+    for (final url in ApiConfig.mediaCandidates(widget.file)) {
+      try {
+        await _player.play(UrlSource(url));
+        ApiConfig.rememberWorking(url);
+        ok = true;
+        break;
+      } catch (_) {
+        // Суроғаи навбатӣ.
+      }
+    }
+    if (mounted) {
+      setState(() {
+        _loading = false;
+        _failed = !ok;
+      });
+    }
   }
 
-  String _fmt(Duration d) =>
-      '${d.inMinutes}:${(d.inSeconds % 60).toString().padLeft(2, '0')}';
+  String _format(Duration d) {
+    final s = d.inSeconds;
+    return '${s ~/ 60}:${(s % 60).toString().padLeft(2, '0')}';
+  }
 
   @override
   Widget build(BuildContext context) {
     final fg = widget.mine ? AppColors.onDark : AppColors.textPrimary;
-    final v = _v?.value;
-    final dur = (v != null && v.duration > Duration.zero)
-        ? v.duration
-        : Duration(seconds: widget.seconds ?? 0);
-    final pos = v?.position ?? Duration.zero;
-    final playing = v?.isPlaying ?? false;
-    final progress = dur.inMilliseconds == 0
+    final total = _duration ?? Duration(seconds: widget.seconds);
+    final progress = total.inMilliseconds == 0
         ? 0.0
-        : (pos.inMilliseconds / dur.inMilliseconds).clamp(0.0, 1.0);
-    return Container(
-      width: 230,
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSizes.s,
-        vertical: AppSizes.xs,
-      ),
-      decoration: BoxDecoration(
-        color: widget.mine ? AppColors.bubbleMine : AppColors.bubbleOther,
-        borderRadius: BorderRadius.circular(AppSizes.radiusBubble),
-      ),
-      child: Row(
-        children: [
-          IconButton(
-            tooltip: playing ? 'Пауза' : 'Гӯш кардан',
-            onPressed: _loading ? null : _toggle,
-            icon: _loading
-                ? SizedBox(
-                    width: 18,
-                    height: 18,
-                    child: CircularProgressIndicator(strokeWidth: 2, color: fg),
-                  )
-                : Icon(
-                    playing ? Icons.pause_rounded : Icons.play_arrow_rounded,
-                    color: fg,
-                  ),
-          ),
-          Expanded(
-            child: _failed
-                ? Text(
-                    'Кушода нашуд — пахш кунед',
-                    style: AppTextStyles.caption.copyWith(color: fg),
-                  )
-                : ClipRRect(
-                    borderRadius: BorderRadius.circular(2),
-                    child: LinearProgressIndicator(
-                      value: progress,
-                      minHeight: 3,
-                      color: fg,
-                      backgroundColor: fg.withValues(alpha: 0.3),
-                    ),
-                  ),
-          ),
-          const SizedBox(width: AppSizes.s),
-          Text(
-            _fmt(playing || pos > Duration.zero ? pos : dur),
-            style: AppTextStyles.caption.copyWith(color: fg),
-          ),
-          const SizedBox(width: AppSizes.xs),
-        ],
+        : (_position.inMilliseconds / total.inMilliseconds).clamp(0.0, 1.0);
+    final shown = _playing || _state == PlayerState.paused ? _position : total;
+
+    return GestureDetector(
+      onLongPress: widget.onLongPress,
+      child: Container(
+        width: 230,
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSizes.s,
+          vertical: AppSizes.s,
+        ),
+        decoration: BoxDecoration(
+          color: widget.mine ? AppColors.bubbleMine : AppColors.bubbleOther,
+          borderRadius: BorderRadius.circular(AppSizes.radiusBubble),
+        ),
+        child: Row(
+          children: [
+            GestureDetector(
+              onTap: _toggle,
+              child: SizedBox.square(
+                dimension: 32,
+                child: _loading
+                    ? Padding(
+                        padding: const EdgeInsets.all(AppSizes.s),
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: fg,
+                        ),
+                      )
+                    : Icon(
+                        _failed
+                            ? Icons.error_outline
+                            : _playing
+                            ? AppIcons.pause
+                            : AppIcons.play,
+                        color: fg,
+                        size: 26,
+                      ),
+              ),
+            ),
+            const SizedBox(width: AppSizes.xs),
+            Expanded(
+              child: SizedBox(
+                height: 28,
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    for (var i = 0; i < _bars; i++)
+                      Expanded(
+                        child: Center(
+                          child: Container(
+                            width: 2.5,
+                            height: 28 * _heights[i],
+                            decoration: BoxDecoration(
+                              color: (i + 0.5) / _bars <= progress
+                                  ? fg
+                                  : fg.withValues(alpha: 0.4),
+                              borderRadius: BorderRadius.circular(2),
+                            ),
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(width: AppSizes.s),
+            Text(
+              _format(shown),
+              style: AppTextStyles.caption.copyWith(color: fg),
+            ),
+          ],
+        ),
       ),
     );
   }

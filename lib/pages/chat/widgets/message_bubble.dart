@@ -119,9 +119,13 @@ class MessageBubble extends StatelessWidget {
               chatId: chatId,
               onLongPress: onLongPress,
             )
-          // ▶ Паёми овозӣ → плеер (▶ · хат · 0:07).
           else if (m.isVoice)
-            VoiceBubble(file: m.file, mine: mine, seconds: m.voiceSeconds)
+            VoiceBubble(
+              file: m.file,
+              seconds: m.voiceSeconds ?? 0,
+              mine: mine,
+              onLongPress: onLongPress,
+            )
           // ▶ Видеои оддӣ (на reels): корт + ▶ → тамоми экран, заминаи сиёҳ.
           else if (m.isVideo)
             ChatVideoThumb(file: m.file)
