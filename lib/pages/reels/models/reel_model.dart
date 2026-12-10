@@ -1,5 +1,11 @@
 import 'package:team3/shared/helpers/json_reader.dart';
 
+/// Як reel аз `/Post/get-reels`.
+///
+/// Ҷавоби воқеӣ (санҷида шуд):
+/// `{ postId, userId, userName, userImage, isSubscriber,
+///    images: "x.mp4", postLike, postLikeCount, commentCount,
+///    comments: [...], postView, postFavorite, title, content, datePublished }`
 class ReelModel {
   ReelModel({
     required this.id,
@@ -10,7 +16,11 @@ class ReelModel {
     required this.video,
     required this.likeCount,
     required this.commentCount,
+    required this.viewCount,
     required this.isLiked,
+    required this.isFavorite,
+    required this.isFollowing,
+    required this.comments,
   });
 
   final int id;
@@ -19,27 +29,71 @@ class ReelModel {
   final String userImage;
   final String content;
 
-  /// Номи файли видео (бо [ApiConfig.imageUrl] суроға месозед).
+  /// Номи файли видео (бо [ApiConfig.mediaCandidates] суроға месозед).
   final String video;
+  final int viewCount;
+
+  // Тағйирёбанда — ViewModel онҳоро пас аз амал иваз мекунад.
   int likeCount;
-  final int commentCount;
+  int commentCount;
   bool isLiked;
+  bool isFavorite;
+  bool isFollowing;
+
+  /// Ман ин reel-ро repost кардаам (дар дастгоҳ, ниг. RepostStorage).
+  bool isReposted = false;
+  final List<ReelCommentModel> comments;
 
   factory ReelModel.fromJson(Map<String, dynamic> json) {
     final files = JsonReader.strings(json, const ['images', 'files']);
+    final comments = JsonReader.list(
+      json['comments'],
+    ).map(ReelCommentModel.fromJson).toList();
+    final content = JsonReader.string(json, const ['content']);
     return ReelModel(
       id: JsonReader.integer(json, const ['postId', 'id']),
       userId: JsonReader.string(json, const ['userId']),
       userName: JsonReader.string(json, const ['userName']),
       userImage: JsonReader.string(json, const ['userImage', 'userAvatar']),
-      content: JsonReader.string(json, const ['content', 'title']),
+      content: content.isNotEmpty
+          ? content
+          : JsonReader.string(json, const ['title']),
       video: files.isEmpty ? '' : files.first,
       likeCount: JsonReader.integer(json, const ['postLikeCount', 'likeCount']),
-      commentCount: JsonReader.integer(json, const [
-        'commentCount',
-        'comments',
-      ]),
+      commentCount: json['commentCount'] != null
+          ? JsonReader.integer(json, const ['commentCount'])
+          : comments.length,
+      viewCount: JsonReader.integer(json, const ['postView', 'viewCount']),
       isLiked: JsonReader.boolean(json, const ['postLike', 'isLiked']),
+      isFavorite: JsonReader.boolean(json, const ['postFavorite']),
+      isFollowing: JsonReader.boolean(json, const ['isSubscriber']),
+      comments: comments,
     );
   }
+}
+
+/// Шарҳ дар reel: `{ postCommentId, userId, userName, userImage, dateCommented, comment }`.
+class ReelCommentModel {
+  ReelCommentModel({
+    required this.id,
+    required this.userName,
+    required this.userImage,
+    required this.text,
+    required this.date,
+  });
+
+  final int id;
+  final String userName;
+  final String userImage;
+  final String text;
+  final DateTime? date;
+
+  factory ReelCommentModel.fromJson(Map<String, dynamic> json) =>
+      ReelCommentModel(
+        id: JsonReader.integer(json, const ['postCommentId', 'id']),
+        userName: JsonReader.string(json, const ['userName']),
+        userImage: JsonReader.string(json, const ['userImage']),
+        text: JsonReader.string(json, const ['comment', 'text']),
+        date: JsonReader.date(json, const ['dateCommented']),
+      );
 }

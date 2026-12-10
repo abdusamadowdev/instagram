@@ -1,15 +1,15 @@
 // ===================== ХАРИТАИ ФАЙЛ =====================
 // Вазифа: САҲИФАИ РӮЙХАТИ ЧАТҲО (Direct).
 // Боло: номи ман + ✎ «Паёми нав» → ҷустуҷӯ → «Паёмҳо» → рӯйхат.
-// Пахш → чат; пахши дароз → нест кардани чат.
+// Пахш → чат; пахши дароз → меню: 📌 pin, 🔕 mute, лақаб, 🚫 блок, нест кардан.
 // (Ҷустуҷӯ: "▶" — шарҳи ҳар қисм дар поён)
 // ==========================================================
 import 'package:flutter/material.dart';
 import 'package:team3/navigation/app_routes.dart';
-import 'package:team3/pages/chat/models/chat_model.dart';
 import 'package:team3/pages/chat/models/chat_user_model.dart';
 import 'package:team3/pages/chat/view_models/chats_view_model.dart';
 import 'package:team3/pages/chat/views/instants_view.dart';
+import 'package:team3/pages/chat/widgets/chat_actions_sheet.dart';
 import 'package:team3/pages/chat/widgets/chat_tile.dart';
 import 'package:team3/pages/chat/widgets/new_chat_sheet.dart';
 import 'package:team3/shared/design/app_colors.dart';
@@ -87,38 +87,6 @@ class ChatsView extends StatelessWidget {
           ),
       ],
     );
-  }
-
-  // ▶ Пурсиш пеш аз нест кардани чат.
-  Future<void> _confirmDelete(
-    BuildContext context,
-    ChatsViewModel vm,
-    ChatModel chat,
-  ) async {
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Чатро нест кунем?', style: AppTextStyles.title),
-        content: Text(
-          'Чат бо ${chat.userName} ва ҳамаи паёмҳо нест мешаванд.',
-          style: AppTextStyles.secondary,
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('Бекор'),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: Text(
-              'Нест кардан',
-              style: AppTextStyles.body.copyWith(color: AppColors.error),
-            ),
-          ),
-        ],
-      ),
-    );
-    if (ok == true) await vm.deleteChat(chat.chatId);
   }
 
   @override
@@ -221,6 +189,11 @@ class ChatsView extends StatelessWidget {
                             return ChatTile(
                               chat: chat,
                               myId: vm.myId,
+                              name: vm.nameFor(chat),
+                              unread: vm.unreadOf(chat.chatId),
+                              pinned: vm.isPinned(chat.chatId),
+                              muted: vm.isMuted(chat.chatId),
+                              blocked: vm.isBlocked(chat.chatId),
                               onTap: () async {
                                 await Navigator.pushNamed(
                                   context,
@@ -230,7 +203,7 @@ class ChatsView extends StatelessWidget {
                                 await vm.refresh();
                               },
                               onLongPress: () =>
-                                  _confirmDelete(context, vm, chat),
+                                  showChatActions(context, vm, chat),
                             );
                           },
                         ),

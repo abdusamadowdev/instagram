@@ -149,7 +149,15 @@ class ApiClient {
       final errors = decoded['errors'];
       final code = decoded['statusCode'];
       final bodyOk = code is! int || code < 400;
-      final hasErrors = errors is List && errors.isNotEmpty;
+      // Сервер баъзан муваффақиятро дар `errors` мефиристад, масалан follow:
+      // `{"data": false, "errors": ["success followed"], "statusCode": 200}`.
+      // Инро хато намешуморем.
+      final onlySuccess =
+          errors is List &&
+          errors.isNotEmpty &&
+          // Танҳо матне, ки бо «success» сар мешавад («Unsuccessful» — хато).
+          errors.every((e) => '$e'.trim().toLowerCase().startsWith('success'));
+      final hasErrors = errors is List && errors.isNotEmpty && !onlySuccess;
       if (!httpOk || !bodyOk || hasErrors) {
         throw ApiException(
           _message(decoded, response.statusCode),

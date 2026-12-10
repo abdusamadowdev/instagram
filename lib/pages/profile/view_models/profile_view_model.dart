@@ -6,6 +6,7 @@ import 'package:team3/pages/profile/services/profile_service.dart';
 import 'package:team3/pages/profile/services/profile_storage.dart';
 import 'package:team3/shared/api/api_file.dart';
 import 'package:team3/shared/mvvm/base_view_model.dart';
+import 'package:team3/shared/storage/repost_storage.dart';
 import 'package:team3/shared/token/token_storage.dart';
 
 /// Табҳои зери header: публикации · reels · репосты · отметки.
@@ -74,8 +75,22 @@ class ProfileViewModel extends BaseViewModel {
   List<ProfilePostModel> get visiblePosts => switch (tab) {
     ProfileTab.posts => orderedPosts,
     ProfileTab.reels => reels,
-    ProfileTab.reposts || ProfileTab.tagged => const [],
+    ProfileTab.reposts => reposts,
+    ProfileTab.tagged => const [],
   };
+
+  /// Repost-ҳои ман (аз 🔁 дар Reels). Сервер endpoint надорад —
+  /// дар дастгоҳ нигоҳ дошта мешаванд, бинобар ин танҳо дар профили худам.
+  List<ProfilePostModel> reposts = [];
+
+  Future<void> loadReposts() async {
+    if (!isMine) return;
+    reposts = [
+      for (final e in await RepostStorage.all())
+        ProfilePostModel(id: e.postId, files: e.files),
+    ];
+    update();
+  }
 
   /// Сервер баъзан postCount-ро намефиристад — он гоҳ аз рӯйхат мегирем.
   int get postCount {
@@ -112,12 +127,15 @@ class ProfileViewModel extends BaseViewModel {
     extras = await _storage.extras();
     highlights = await _storage.highlights();
     promotions = await _storage.promotions();
+    await loadReposts();
     update();
   }
 
   void selectTab(ProfileTab value) {
     tab = value;
     update();
+    // Repost дар Reels шуда бошад, ҳангоми кушодани таб нав мекунем.
+    if (value == ProfileTab.reposts) loadReposts();
   }
 
   void expandAbout() {
