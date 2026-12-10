@@ -292,6 +292,22 @@ class MessageModel {
   static const String voiceMark = '🎤voice';
 
   // ▶ Ин паём овоз аст?
+  // ▶ Ин паём видео аст? (нишонаи «🎬video» ё васеъшавии видео)
+  bool get isVideo {
+    if (!hasFile || isVoice) return false;
+    if (text.contains('🎬video')) return true;
+    final f = file.toLowerCase().split('?').first;
+    return const [
+      '.mp4',
+      '.mov',
+      '.m4v',
+      '.webm',
+      '.3gp',
+      '.avi',
+      '.mkv',
+    ].any(f.endsWith);
+  }
+
   bool get isVoice {
     if (!hasFile) return false;
     if (text.contains(voiceMark)) return true;
@@ -340,6 +356,7 @@ class MessageModel {
     }
     if (isInstant) return '${who}Instant 📸';
     if (isVoice) return '${who}Паёми овозӣ 🎤';
+    if (isVideo) return '${who}Видео 🎬';
     if (isShare) return shareIsReel ? '${who}Reel 🎬' : '$whoПост 🖼';
     if (hasFile && body.isEmpty) {
       return isImage ? '$whoСурат 📷' : '$whoФайл 📎';
