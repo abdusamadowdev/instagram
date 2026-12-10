@@ -20,6 +20,7 @@ class PostCard extends StatefulWidget {
     required this.onOpenComments,
     required this.onOpenUser,
     required this.onShare,
+    this.onOpenReel,
   });
 
   final PostModel post;
@@ -29,6 +30,9 @@ class PostCard extends StatefulWidget {
   final VoidCallback onOpenComments;
   final VoidCallback onOpenUser;
   final VoidCallback onShare;
+
+  /// Зарба ба видео — дар Reels кушода мешавад.
+  final VoidCallback? onOpenReel;
 
   @override
   State<PostCard> createState() => _PostCardState();
@@ -53,6 +57,7 @@ class _PostCardState extends State<PostCard> {
             images: post.images,
             onDoubleTap: widget.onDoubleTapLike,
             onPageChanged: (i) => setState(() => _page = i),
+            onVideoTap: widget.onOpenReel,
           ),
           PostActions(
             post: post,

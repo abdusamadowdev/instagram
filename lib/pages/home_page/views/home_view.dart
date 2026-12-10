@@ -134,6 +134,11 @@ class _HomeViewState extends State<HomeView> {
             onOpenComments: () => _openComments(post, vm),
             onOpenUser: () => _openUser(post),
             onShare: () => showShareSheet(context, postId: post.id),
+            onOpenReel: () => Navigator.pushNamed(
+              context,
+              AppRoutes.reels,
+              arguments: post.id,
+            ),
           );
         },
       ),
