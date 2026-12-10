@@ -30,6 +30,9 @@ class ChatRoomViewModel extends BaseViewModel {
   /// Ҳамсуҳбат (аз `get-chats`, чунки route танҳо chatId медиҳад).
   ChatModel? partner;
 
+  /// Корти болои чат: ном, followers, posts (агар сервер дод).
+  ({String fullName, int followers, int posts})? partnerInfo;
+
   /// Ҳамаи паёмҳо аз сервер (бо реаксияҳо).
   List<MessageModel> _all = [];
 
@@ -80,6 +83,10 @@ class ChatRoomViewModel extends BaseViewModel {
       final chats = await _service.getChats();
       for (final c in chats) {
         if (c.chatId == chatId) partner = c;
+      }
+      final p = partner;
+      if (p != null && p.userId.isNotEmpty) {
+        partnerInfo = await _service.getProfileSummary(p.userId);
       }
     } on ApiException {
       // Сарлавҳа бе ном мемонад — паёмҳо муҳимтаранд.
