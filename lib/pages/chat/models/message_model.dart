@@ -68,9 +68,11 @@ class MessageModel {
   //  «🔗reel:46:<соҳиб>\nматн» — барномаи шахсии Sino (ҳамон сервер).
   // Сатри аввал: [навъ, id].
   List<String>? get _share {
-    final line = text.split('\n').first;
-    if (!line.startsWith('🔗')) return null;
-    var p = line.substring('🔗'.length).split(':');
+    final line = text.split('\n').first.trim();
+    // Бе 🔗 ҳам («reel:32») — формати сеюм.
+    var p = (line.startsWith('🔗') ? line.substring('🔗'.length) : line).split(
+      ':',
+    );
     if (p.isNotEmpty && p.first == 'share') p = p.sublist(1);
     if (p.length < 2 || (p[0] != 'reel' && p[0] != 'post')) return null;
     return int.tryParse(p[1].trim()) == null ? null : p;
