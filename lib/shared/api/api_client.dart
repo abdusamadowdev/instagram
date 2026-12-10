@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:team3/shared/api/api_config.dart';
 import 'package:team3/shared/api/api_exception.dart';
@@ -107,7 +108,21 @@ class ApiClient {
       'Authorization': 'Bearer ${TokenStorage.token}',
   };
 
+  /// Танҳо дар debug: ҷавоби серверро дар терминал чоп мекунад,
+  /// то номи майдонҳоро бо Model муқоиса кунед. Дар release чизе чоп намешавад.
+  void _log(http.Response response) {
+    if (!kDebugMode) return;
+    final request = response.request;
+    final body = utf8.decode(response.bodyBytes, allowMalformed: true);
+    final short = body.length > 1500 ? '${body.substring(0, 1500)}…' : body;
+    debugPrint(
+      'API ${request?.method} ${request?.url} → ${response.statusCode}',
+    );
+    debugPrint(short);
+  }
+
   dynamic _handle(http.Response response) {
+    _log(response);
     dynamic decoded;
     if (response.body.isNotEmpty) {
       try {

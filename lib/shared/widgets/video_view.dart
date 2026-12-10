@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:team3/shared/api/api_config.dart';
 import 'package:team3/shared/design/app_colors.dart';
+import 'package:team3/shared/design/app_icons.dart';
 import 'package:team3/shared/design/app_sizes.dart';
 import 'package:video_player/video_player.dart';
 
@@ -123,11 +124,7 @@ class _VideoViewState extends State<VideoView> {
             ),
             if (widget.interactive && !c.value.isPlaying)
               const Center(
-                child: Icon(
-                  Icons.play_arrow_rounded,
-                  size: 72,
-                  color: AppColors.onDark,
-                ),
+                child: Icon(AppIcons.play, size: 64, color: AppColors.onDark),
               ),
             if (widget.interactive)
               Positioned(
@@ -142,7 +139,7 @@ class _VideoViewState extends State<VideoView> {
                       shape: BoxShape.circle,
                     ),
                     child: Icon(
-                      _muted ? Icons.volume_off : Icons.volume_up,
+                      _muted ? AppIcons.muted : AppIcons.unmuted,
                       size: 16,
                       color: AppColors.onDark,
                     ),

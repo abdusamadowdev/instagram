@@ -3,6 +3,7 @@ import 'package:team3/pages/stories/view_models/story_viewer_view_model.dart';
 import 'package:team3/pages/stories/widgets/story_progress_bars.dart';
 import 'package:team3/shared/api/api_config.dart';
 import 'package:team3/shared/design/app_colors.dart';
+import 'package:team3/shared/design/app_icons.dart';
 import 'package:team3/shared/design/app_sizes.dart';
 import 'package:team3/shared/design/app_text_styles.dart';
 import 'package:team3/shared/helpers/time_ago.dart';
@@ -233,7 +234,7 @@ class _StoryPlayerState extends State<_StoryPlayer>
                     ),
                     const Spacer(),
                     IconButton(
-                      icon: const Icon(Icons.close, color: AppColors.onDark),
+                      icon: const Icon(AppIcons.close, color: AppColors.onDark),
                       onPressed: _close,
                     ),
                   ],
@@ -255,12 +256,12 @@ class _StoryPlayerState extends State<_StoryPlayer>
   /// Story-и худам: шумораи тамошобинон ва нест кардан.
   Widget _mineFooter(int views) => Row(
     children: [
-      const Icon(Icons.visibility_outlined, color: AppColors.onDark, size: 20),
+      const Icon(AppIcons.views, color: AppColors.onDark, size: 20),
       const SizedBox(width: AppSizes.xs),
       Text('$views', style: AppTextStyles.onDark),
       const Spacer(),
       IconButton(
-        icon: const Icon(Icons.delete_outline, color: AppColors.onDark),
+        icon: const Icon(AppIcons.delete, color: AppColors.onDark),
         onPressed: _delete,
       ),
     ],
@@ -273,7 +274,7 @@ class _StoryPlayerState extends State<_StoryPlayer>
       IconButton(
         iconSize: 30,
         icon: Icon(
-          vm.isLiked ? Icons.favorite : Icons.favorite_border,
+          vm.isLiked ? AppIcons.liked : AppIcons.like,
           color: vm.isLiked ? AppColors.like : AppColors.onDark,
         ),
         onPressed: vm.toggleLike,

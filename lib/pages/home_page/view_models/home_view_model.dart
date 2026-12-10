@@ -86,6 +86,12 @@ class HomeViewModel extends BaseViewModel {
     if (_viewed.add(post.id)) _service.viewPost(post.id).ignore();
   }
 
+  void setCommentCount(PostModel post, int count) {
+    if (post.commentCount == count) return;
+    post.commentCount = count;
+    update();
+  }
+
   void _flipLike(PostModel post) {
     post.isLiked = !post.isLiked;
     post.likeCount += post.isLiked ? 1 : -1;

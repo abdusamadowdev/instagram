@@ -17,7 +17,7 @@ class InstagramApp extends StatelessWidget {
     return MaterialApp(
       title: 'Instagram',
       debugShowCheckedModeBanner: false,
-      theme: AppTheme.light,
+      theme: AppTheme.main,
       initialRoute: TokenStorage.isLoggedIn ? AppRoutes.shell : AppRoutes.login,
       onGenerateRoute: AppRoutes.onGenerateRoute,
     );

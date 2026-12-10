@@ -25,7 +25,7 @@ class PostModel {
   final String content;
   final List<String> images;
   int likeCount;
-  final int commentCount;
+  int commentCount;
   bool isLiked;
   bool isFavorite;
   final DateTime? createdAt;
