@@ -107,7 +107,8 @@ class ChatsViewModel extends BaseViewModel {
         try {
           final messages = await _service.getMessages(c.chatId);
           // Охирин паёми воқеӣ (бе маркерҳои «менависад»/«дида шуд»).
-          final real = messages.where((m) => !m.isSignal);
+          // Реаксия ҳамчун паём ҳисоб намешавад — танҳо зери худи паём.
+          final real = messages.where((m) => !m.isSignal && !m.isReaction);
           c.lastMessage = real.isEmpty ? null : real.last;
           _messages[c.chatId] = messages;
         } on ApiException {
