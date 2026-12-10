@@ -69,7 +69,8 @@ class ChatRoomViewModel extends BaseViewModel {
     });
     _computeSignals();
     unawaited(_sendSeen());
-    _timer ??= Timer.periodic(const Duration(seconds: 5), (_) => refresh());
+    // Ҳар 2 сония — паёмҳои нав қариб фавран меоянд.
+    _timer ??= Timer.periodic(const Duration(seconds: 2), (_) => refresh());
   }
 
   // ▶ Ҳамсуҳбатро аз get-chats меёбад.
@@ -132,6 +133,15 @@ class ChatRoomViewModel extends BaseViewModel {
     unawaited(stopTyping());
     return _send(() => _service.sendMessage(chatId, text: body));
   }
+
+  // ▶ ФИРИСТОДАНИ ОВОЗ: файли аудио + нишони «🎤voice:<сонияҳо>».
+  Future<bool> sendVoice(ApiFile file, int seconds) => _send(
+    () => _service.sendMessage(
+      chatId,
+      text: MessageModel.encodeVoice(seconds),
+      file: file,
+    ),
+  );
 
   // ▶ ФИРИСТОДАНИ СУРАТ.
   Future<bool> sendImage(ApiFile file, {String? caption}) => _send(

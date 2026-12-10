@@ -6,6 +6,7 @@ import 'package:team3/pages/profile/models/profile_model.dart';
 import 'package:team3/shared/design/app_colors.dart';
 import 'package:team3/shared/design/app_sizes.dart';
 import 'package:team3/shared/design/app_text_styles.dart';
+import 'package:team3/shared/helpers/count_format.dart';
 import 'package:team3/shared/widgets/avatar_view.dart';
 import 'package:team3/shared/widgets/network_image_view.dart';
 
@@ -67,7 +68,12 @@ class ProfileHeader extends StatelessWidget {
     final hasCategory = e.showCategory && e.category.isNotEmpty;
     final showContact = e.showContact && e.hasContact;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(AppSizes.l, AppSizes.s, AppSizes.l, 0),
+      padding: EdgeInsets.fromLTRB(
+        AppSizes.l,
+        isMine ? AppSizes.xxl : AppSizes.s,
+        AppSizes.l,
+        0,
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -82,6 +88,12 @@ class ProfileHeader extends StatelessWidget {
                       image: avatar ?? p.image,
                       size: AppSizes.avatarProfile,
                     ),
+                    if (isMine)
+                      const Positioned(
+                        top: -26,
+                        left: -4,
+                        child: _NoteBubble(),
+                      ),
                     if (isMine)
                       Positioned(
                         right: -2,
@@ -102,7 +114,7 @@ class ProfileHeader extends StatelessWidget {
                             child: const Icon(
                               Icons.add,
                               size: 16,
-                              color: AppColors.onDark,
+                              color: AppColors.background,
                             ),
                           ),
                         ),
@@ -140,15 +152,15 @@ class ProfileHeader extends StatelessWidget {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        _Counter(value: postCount, label: 'публикации'),
+                        _Counter(value: postCount, label: 'posts'),
                         _Counter(
                           value: p.subscribersCount,
-                          label: 'подписчики',
+                          label: 'followers',
                           onTap: onFollowers,
                         ),
                         _Counter(
                           value: p.subscriptionsCount,
-                          label: 'подписки',
+                          label: 'following',
                           onTap: onFollowing,
                         ),
                       ],
@@ -183,7 +195,7 @@ class ProfileHeader extends StatelessWidget {
                   ),
                   const SizedBox(width: AppSizes.xs),
                   Text(
-                    'Профиль, сгенерированный ИИ',
+                    'AI-generated profile',
                     style: AppTextStyles.secondary.copyWith(fontSize: 13),
                   ),
                 ],
@@ -200,15 +212,11 @@ class ProfileHeader extends StatelessWidget {
                   if (showContact)
                     _Chip(
                       icon: Icons.phone_outlined,
-                      text: 'Контактная информация',
+                      text: 'Contact',
                       onTap: onContact,
                     ),
                   if (isMine)
-                    _Chip(
-                      icon: Icons.add,
-                      text: 'Добавить',
-                      onTap: onAddBanner,
-                    ),
+                    _Chip(icon: Icons.add, text: 'Add', onTap: onAddBanner),
                 ],
               ),
             ),
@@ -227,7 +235,7 @@ class ProfileHeader extends StatelessWidget {
                       onLongPress: () => onHighlightLongPress?.call(h),
                     ),
                   if (onNewHighlight != null)
-                    _HighlightCircle(title: 'Новое', onTap: onNewHighlight!),
+                    _HighlightCircle(title: 'New', onTap: onNewHighlight!),
                 ],
               ),
             ),
@@ -245,16 +253,15 @@ class _LinkLine extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final first = links.first.replaceFirst(RegExp(r'^https?://'), '');
-    final more = links.length > 1 ? ' и ещё ${links.length - 1}' : '';
+    final more = links.length > 1 ? ' and ${links.length - 1} more' : '';
     return Padding(
       padding: const EdgeInsets.only(top: AppSizes.xs),
       child: GestureDetector(
         onTap: () async {
           await Clipboard.setData(ClipboardData(text: links.first));
           if (context.mounted) {
-            ScaffoldMessenger.of(
-              context,
-            ).showSnackBar(const SnackBar(content: Text('Ссылка скопирована')));
+            ScaffoldMessenger.of(context)
+                .showSnackBar(const SnackBar(content: Text('Link copied')));
           }
         },
         child: Row(
@@ -386,19 +393,25 @@ class _Counter extends StatelessWidget {
     ),
   );
 
-  /// 1234 → «1 234», 12500 → «12,5 тыс.», 1200000 → «1,2 млн» — мисли Instagram.
-  static String _format(int n) {
-    if (n >= 1000000) return '${_short(n / 1000000)} млн';
-    if (n >= 10000) return '${_short(n / 1000)} тыс.';
-    final s = '$n';
-    if (s.length <= 3) return s;
-    return '${s.substring(0, s.length - 3)} ${s.substring(s.length - 3)}';
-  }
+  static String _format(int n) => formatCount(n, compact: true);
+}
 
-  static String _short(double v) {
-    final text = v.toStringAsFixed(1).replaceAll('.', ',');
-    return text.endsWith(',0') ? text.substring(0, text.length - 2) : text;
-  }
+/// Пуфаки «Note...» болои аватар — мисли Instagram.
+class _NoteBubble extends StatelessWidget {
+  const _NoteBubble();
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+    decoration: BoxDecoration(
+      color: AppColors.inputFill,
+      borderRadius: BorderRadius.circular(16),
+    ),
+    child: Text(
+      'Note...',
+      style: AppTextStyles.caption.copyWith(color: AppColors.textSecondary),
+    ),
+  );
 }
 
 /// Биография: 3 сатр ва «... ещё».
@@ -437,7 +450,7 @@ class _About extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 style: AppTextStyles.body,
               ),
-              Text('ещё', style: AppTextStyles.secondary),
+              Text('more', style: AppTextStyles.secondary),
             ],
           ),
         );
