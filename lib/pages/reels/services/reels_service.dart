@@ -1,10 +1,8 @@
 import 'package:team3/pages/reels/models/reel_model.dart';
-import 'package:team3/pages/reels/models/share_target_model.dart';
 import 'package:team3/shared/api/api_client.dart';
 import 'package:team3/shared/api/api_exception.dart';
 import 'package:team3/shared/api/api_file.dart';
 import 'package:team3/shared/helpers/json_reader.dart';
-import 'package:team3/shared/token/token_storage.dart';
 
 class ReelsService {
   final ApiClient _api = ApiClient.instance;
@@ -27,46 +25,6 @@ class ReelsService {
         fields: {'Content': content},
         files: [video],
       );
-
-  // Фиристодани reel ба одамон дар чат. Қоидаи 6: методҳои худи reels.
-
-  /// GET /Chat/get-chats — касоне, ки бо онҳо чат дорем.
-  Future<List<ShareTargetModel>> getChatPartners() async {
-    final data = await _api.get('/Chat/get-chats');
-    final me = TokenStorage.userId;
-    return JsonReader.list(data)
-        .map((j) => ShareTargetModel.fromChatJson(j, me))
-        .where((t) => t.userId.isNotEmpty && t.userId != me)
-        .toList();
-  }
-
-  /// GET /User/get-users?UserName=
-  Future<List<ShareTargetModel>> searchUsers(String userName) async {
-    final data = await _api.get(
-      '/User/get-users',
-      query: {'UserName': userName, 'PageSize': 20},
-    );
-    final me = TokenStorage.userId;
-    return JsonReader.list(data)
-        .map(ShareTargetModel.fromUserJson)
-        .where((t) => t.userId.isNotEmpty && t.userId != me)
-        .toList();
-  }
-
-  /// POST /Chat/create-chat?receiverUserId= (агар чат бошад, ҳамонро медиҳад),
-  /// баъд PUT /Chat/send-message (form-data: ChatId, MessageText).
-  Future<void> sendToUser(String userId, String text) async {
-    final data = await _api.post(
-      '/Chat/create-chat',
-      query: {'receiverUserId': userId},
-    );
-    final chatId = data is int ? data : int.tryParse('$data') ?? 0;
-    await _api.multipart(
-      'PUT',
-      '/Chat/send-message',
-      fields: {'ChatId': chatId, 'MessageText': text},
-    );
-  }
 
   /// POST /Post/like-post?postId=
   Future<void> like(int postId) =>

@@ -179,6 +179,27 @@ class _InstantsViewState extends State<InstantsView> {
       );
   }
 
+  bool _closing = false;
+
+  // ▶ БОЗГАШТ БА ЧАТ (як бор).
+  void _close() {
+    if (_closing || !mounted) return;
+    _closing = true;
+    Navigator.pop(context);
+  }
+
+  // ▶ АКСИ НАВБАТӢ; агар охирин бошад → бозгашт ба чат.
+  void _next(int k, int count) {
+    if (k >= count - 1) {
+      _close();
+    } else {
+      _page.nextPage(
+        duration: const Duration(milliseconds: 250),
+        curve: Curves.easeOut,
+      );
+    }
+  }
+
   // ▶ Ҷавоб → паём дар чат бо ҳамон шахс.
   Future<void> _sendReply(ReceivedInstant item) async {
     if (_reply.text.trim().isEmpty || _replying) return;
@@ -258,11 +279,24 @@ class _InstantsViewState extends State<InstantsView> {
                             style: TextStyle(color: AppColors.onDark),
                           ),
                         )
-                      : PageView.builder(
-                          controller: _page,
-                          itemCount: list.length,
-                          onPageChanged: (v) => setState(() => _index = v),
-                          itemBuilder: (context, k) => _InstantCard(list[k]),
+                      // ▶ Пахш ба акс → навбатӣ; пас аз охирин (пахш ё
+                      //   swipe) → бозгашт ба чат, мисли Instagram.
+                      : NotificationListener<OverscrollNotification>(
+                          onNotification: (n) {
+                            if (_index == list.length - 1 && n.overscroll > 8) {
+                              _close();
+                            }
+                            return false;
+                          },
+                          child: PageView.builder(
+                            controller: _page,
+                            itemCount: list.length,
+                            onPageChanged: (v) => setState(() => _index = v),
+                            itemBuilder: (context, k) => GestureDetector(
+                              onTap: () => _next(k, list.length),
+                              child: _InstantCard(list[k]),
+                            ),
+                          ),
                         ),
                 ),
                 if (list.isNotEmpty)

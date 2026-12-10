@@ -2,6 +2,7 @@
 // Вазифа: МАНТИҚИ РӮЙХАТИ ЧАТҲО.
 // chats — нав → кӯҳна бо филтри ҷустуҷӯ; load/refresh (ҳар 15 сония);
 // deleteChat; searchUsers + openChatWith — барои «Паёми нав».
+// unreadOf/totalUnread — нахондаҳо; 📌 pin, 🔕 mute, 🚫 block, лақаб (дар дастгоҳ).
 // (Ҷустуҷӯ: "▶" — шарҳи ҳар қисм дар поён)
 // ==========================================================
 import 'dart:async';
@@ -9,6 +10,7 @@ import 'dart:async';
 import 'package:team3/pages/chat/models/chat_model.dart';
 import 'package:team3/pages/chat/models/chat_user_model.dart';
 import 'package:team3/pages/chat/models/message_model.dart';
+import 'package:team3/pages/chat/services/chat_local_store.dart';
 import 'package:team3/pages/chat/services/chat_service.dart';
 import 'package:team3/shared/api/api_exception.dart';
 import 'package:team3/shared/api/api_file.dart';
@@ -41,11 +43,21 @@ class ChatsViewModel extends BaseViewModel {
         (a, b) => (b.lastMessage?.id ?? 0).compareTo(a.lastMessage?.id ?? 0),
       );
     // Агар бо як корбар якчанд чат бошад (аз пештара), танҳо навтаринаш.
+    // 📌 Часпонидашудаҳо — боло.
+    sorted.sort(
+      (a, b) => (isPinned(b.chatId) ? 1 : 0) - (isPinned(a.chatId) ? 1 : 0),
+    );
     final seen = <String>{};
     final list = sorted.where((c) => seen.add(c.userId)).toList();
     final q = query.trim().toLowerCase();
     if (q.isEmpty) return list;
-    return list.where((c) => c.userName.toLowerCase().contains(q)).toList();
+    return list
+        .where(
+          (c) =>
+              c.userName.toLowerCase().contains(q) ||
+              nameFor(c).toLowerCase().contains(q),
+        )
+        .toList();
   }
 
   /// Тавсияҳо — вақте чат нест, корбаронеро нишон медиҳем, ки ба онҳо
@@ -87,13 +99,16 @@ class ChatsViewModel extends BaseViewModel {
 
   // ▶ Чатҳо + охирин паёми ҳар чат.
   Future<void> _fetch() async {
+    await _store.ensureLoaded();
     final list = await _service.getChats();
     // get-chats охирин паёмро намедиҳад — барои ҳар чат алоҳида мегирем.
     await Future.wait(
       list.map((c) async {
         try {
           final messages = await _service.getMessages(c.chatId);
-          c.lastMessage = messages.isEmpty ? null : messages.last;
+          // Охирин паёми воқеӣ (бе маркерҳои «менависад»/«дида шуд»).
+          final real = messages.where((m) => !m.isSignal);
+          c.lastMessage = real.isEmpty ? null : real.last;
           _messages[c.chatId] = messages;
         } on ApiException {
           c.lastMessage = null;
@@ -337,6 +352,70 @@ class ChatsViewModel extends BaseViewModel {
       if (c.userId == userId) return c.chatId;
     }
     return null;
+  }
+
+  // =================== НАХОНДАҲО, PIN, MUTE, BLOCK, ЛАҚАБ ===================
+  final ChatLocalStore _store = ChatLocalStore.instance;
+
+  // ▶ ШУМОРАИ ПАЁМҲОИ НАХОНДА дар як чат.
+  //   «Дида шуд» = калонтарини: дар ҳамин дастгоҳ (lastSeen), маркери «👁seen»-и
+  //   ман (аз ҳар дастгоҳ) ва охирин паёми худам.
+  int unreadOf(int chatId) {
+    if (isBlocked(chatId)) return 0;
+    final list = _messages[chatId] ?? const <MessageModel>[];
+    var seen = _store.lastSeen[chatId] ?? 0;
+    for (final m in list) {
+      if (m.userId != myId) continue;
+      final id = m.isSeen ? (m.seenTarget ?? 0) : m.id;
+      if (id > seen) seen = id;
+    }
+    return list
+        .where(
+          (m) =>
+              m.userId != myId &&
+              m.id > seen &&
+              !m.isSignal &&
+              !m.isReaction &&
+              !m.isInstant,
+        )
+        .length;
+  }
+
+  // ▶ Ҳамаи нахондаҳо (бе чатҳои хомӯш) — барои badge.
+  int get totalUnread => [
+    for (final c in chats)
+      if (!isMuted(c.chatId)) unreadOf(c.chatId),
+  ].fold(0, (a, b) => a + b);
+
+  bool isPinned(int chatId) => _store.pinned.contains(chatId);
+  bool isMuted(int chatId) => _store.muted.contains(chatId);
+  bool isBlocked(int chatId) => _store.blocked.contains(chatId);
+
+  // ▶ Ном барои нишон додан: лақаб (агар бошад) ё username.
+  String nameFor(ChatModel c) => _store.nicknames[c.chatId] ?? c.userName;
+
+  String? nicknameOf(int chatId) => _store.nicknames[chatId];
+
+  // ▶ 📌 / 🔕 / 🚫 — гузоштан ё гирифтан.
+  Future<void> togglePin(int chatId) async {
+    await _store.togglePin(chatId);
+    update();
+  }
+
+  Future<void> toggleMute(int chatId) async {
+    await _store.toggleMute(chatId);
+    update();
+  }
+
+  Future<void> toggleBlock(int chatId) async {
+    await _store.toggleBlock(chatId);
+    update();
+  }
+
+  // ▶ ЛАҚАБ (холӣ → нест).
+  Future<void> setNickname(int chatId, String name) async {
+    await _store.setNickname(chatId, name);
+    update();
   }
 
   @override
