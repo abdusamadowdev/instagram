@@ -1,13 +1,15 @@
 // ===================== ХАРИТАИ ФАЙЛ =====================
 // Вазифа: САҲИФАИ РӮЙХАТИ ЧАТҲО (Direct).
 // Боло: номи ман + ✎ «Паёми нав» → ҷустуҷӯ → «Паёмҳо» → рӯйхат.
-// Пахш → чат; пахши дароз → нест кардани чат.
+// Пахш → чат; пахши дароз → меню: 📌 pin, 🔕 mute, лақаб, 🚫 блок, нест кардан.
 // (Ҷустуҷӯ: "▶" — шарҳи ҳар қисм дар поён)
 // ==========================================================
 import 'package:flutter/material.dart';
 import 'package:team3/navigation/app_routes.dart';
-import 'package:team3/pages/chat/models/chat_model.dart';
+import 'package:team3/pages/chat/models/chat_user_model.dart';
 import 'package:team3/pages/chat/view_models/chats_view_model.dart';
+import 'package:team3/pages/chat/views/instants_view.dart';
+import 'package:team3/pages/chat/widgets/chat_actions_sheet.dart';
 import 'package:team3/pages/chat/widgets/chat_tile.dart';
 import 'package:team3/pages/chat/widgets/new_chat_sheet.dart';
 import 'package:team3/shared/design/app_colors.dart';
@@ -15,6 +17,8 @@ import 'package:team3/shared/design/app_sizes.dart';
 import 'package:team3/shared/design/app_text_styles.dart';
 import 'package:team3/shared/mvvm/view_model_builder.dart';
 import 'package:team3/shared/token/token_storage.dart';
+import 'package:team3/pages/chat/widgets/accounts_sheet.dart';
+import 'package:team3/shared/widgets/avatar_view.dart';
 import 'package:team3/shared/widgets/state_view.dart';
 
 /// Рӯйхати чатҳо мисли Instagram Direct:
@@ -32,36 +36,57 @@ class ChatsView extends StatelessWidget {
     await vm.refresh();
   }
 
-  // ▶ Пурсиш пеш аз нест кардани чат.
-  Future<void> _confirmDelete(
+  // ▶ ТАВСИЯ: пахш → чат бо ҳамон корбар.
+  Future<void> _openWith(
     BuildContext context,
     ChatsViewModel vm,
-    ChatModel chat,
+    ChatUserModel user,
   ) async {
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Чатро нест кунем?', style: AppTextStyles.title),
-        content: Text(
-          'Чат бо ${chat.userName} ва ҳамаи паёмҳо нест мешаванд.',
-          style: AppTextStyles.secondary,
+    final chatId = await vm.openChatWith(user);
+    if (chatId == null || !context.mounted) return;
+    await Navigator.pushNamed(context, AppRoutes.chatRoom, arguments: chatId);
+    await vm.refresh();
+  }
+
+  // ▶ Рӯйхати тавсияҳо (вақте чат нест).
+  Widget _suggestions(BuildContext context, ChatsViewModel vm) {
+    return ListView(
+      children: [
+        const Padding(
+          padding: EdgeInsets.fromLTRB(
+            AppSizes.l,
+            AppSizes.l,
+            AppSizes.l,
+            AppSizes.xs,
+          ),
+          child: Text('Ҳоло чат нест', style: AppTextStyles.title),
         ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('Бекор'),
+        const Padding(
+          padding: EdgeInsets.fromLTRB(AppSizes.l, 0, AppSizes.l, AppSizes.m),
+          child: Text(
+            'Ба яке аз ин одамон аввалин паёмро нависед',
+            style: AppTextStyles.secondary,
           ),
-          TextButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: Text(
-              'Нест кардан',
-              style: AppTextStyles.body.copyWith(color: AppColors.error),
+        ),
+        const Padding(
+          padding: EdgeInsets.symmetric(horizontal: AppSizes.l),
+          child: Text('Тавсияҳо', style: AppTextStyles.username),
+        ),
+        for (final u in vm.suggested)
+          ListTile(
+            leading: AvatarView(image: u.image, size: 48),
+            title: Text(u.userName, style: AppTextStyles.username),
+            subtitle: u.fullName.isEmpty
+                ? null
+                : Text(u.fullName, style: AppTextStyles.secondary),
+            trailing: FilledButton(
+              onPressed: () => _openWith(context, vm, u),
+              child: const Text('Паём'),
             ),
+            onTap: () => _openWith(context, vm, u),
           ),
-        ],
-      ),
+      ],
     );
-    if (ok == true) await vm.deleteChat(chat.chatId);
   }
 
   @override
@@ -72,12 +97,33 @@ class ChatsView extends StatelessWidget {
       onReady: (vm) => vm.load(),
       builder: (context, vm) => Scaffold(
         backgroundColor: AppColors.background,
+        // ▶ INSTANTS — кунҷи рости поён.
+        floatingActionButton: Padding(
+          padding: const EdgeInsets.only(bottom: AppSizes.s),
+          child: InstantsButton(vm: vm),
+        ),
         appBar: AppBar(
           backgroundColor: AppColors.background,
           elevation: 0,
-          title: Text(
-            TokenStorage.userName.isEmpty ? 'Паёмҳо' : TokenStorage.userName,
-            style: AppTextStyles.title.copyWith(fontSize: 20),
+          // Номи ман + ⌄ → варақи аккаунтҳо (гузариш / илова кардан).
+          title: InkWell(
+            borderRadius: BorderRadius.circular(AppSizes.radius),
+            onTap: () => showAccountsSheet(context),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Flexible(
+                  child: Text(
+                    TokenStorage.userName.isEmpty
+                        ? 'Паёмҳо'
+                        : TokenStorage.userName,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTextStyles.title.copyWith(fontSize: 20),
+                  ),
+                ),
+                const Icon(Icons.keyboard_arrow_down),
+              ],
+            ),
           ),
           actions: [
             IconButton(
@@ -124,32 +170,43 @@ class ChatsView extends StatelessWidget {
             Expanded(
               child: StateView(
                 viewModel: vm,
-                isEmpty: vm.chats.isEmpty,
+                // Чат нест, вале тавсия ҳаст → тавсияҳоро нишон медиҳем.
+                isEmpty:
+                    vm.chats.isEmpty &&
+                    (vm.query.isNotEmpty || vm.suggested.isEmpty),
                 onRetry: vm.load,
                 emptyText: vm.query.isEmpty
                     ? 'Ҳоло чат нест. ✎ — паёми нав'
                     : 'Ёфт нашуд',
                 child: RefreshIndicator(
                   onRefresh: vm.refresh,
-                  child: ListView.builder(
-                    itemCount: vm.chats.length,
-                    itemBuilder: (context, i) {
-                      final chat = vm.chats[i];
-                      return ChatTile(
-                        chat: chat,
-                        myId: vm.myId,
-                        onTap: () async {
-                          await Navigator.pushNamed(
-                            context,
-                            AppRoutes.chatRoom,
-                            arguments: chat.chatId,
-                          );
-                          await vm.refresh();
-                        },
-                        onLongPress: () => _confirmDelete(context, vm, chat),
-                      );
-                    },
-                  ),
+                  child: vm.chats.isEmpty
+                      ? _suggestions(context, vm)
+                      : ListView.builder(
+                          itemCount: vm.chats.length,
+                          itemBuilder: (context, i) {
+                            final chat = vm.chats[i];
+                            return ChatTile(
+                              chat: chat,
+                              myId: vm.myId,
+                              name: vm.nameFor(chat),
+                              unread: vm.unreadOf(chat.chatId),
+                              pinned: vm.isPinned(chat.chatId),
+                              muted: vm.isMuted(chat.chatId),
+                              blocked: vm.isBlocked(chat.chatId),
+                              onTap: () async {
+                                await Navigator.pushNamed(
+                                  context,
+                                  AppRoutes.chatRoom,
+                                  arguments: chat.chatId,
+                                );
+                                await vm.refresh();
+                              },
+                              onLongPress: () =>
+                                  showChatActions(context, vm, chat),
+                            );
+                          },
+                        ),
                 ),
               ),
             ),
