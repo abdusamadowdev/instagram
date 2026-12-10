@@ -7,6 +7,7 @@ import 'package:team3/pages/reels/view_models/reels_view_model.dart';
 import 'package:team3/pages/reels/widgets/new_reel_sheet.dart';
 import 'package:team3/pages/reels/widgets/reel_comments_sheet.dart';
 import 'package:team3/pages/reels/widgets/reel_item.dart';
+import 'package:team3/pages/reels/widgets/share_reel_sheet.dart';
 import 'package:team3/shared/api/api_config.dart';
 import 'package:team3/shared/design/app_colors.dart';
 import 'package:team3/shared/design/app_sizes.dart';
@@ -226,12 +227,19 @@ class _ReelsPagerState extends State<_ReelsPager> {
     return KeyEventResult.ignored;
   }
 
-  void _share(ReelModel reel) {
-    Clipboard.setData(ClipboardData(text: ApiConfig.imageUrl(reel.video)));
+  /// ✈ — reel-ро ба одамон дар чат мефиристад (мисли Instagram).
+  Future<void> _share(ReelModel reel) async {
+    final sent = await showShareReelSheet(
+      context,
+      link: ApiConfig.imageUrl(reel.video),
+    );
+    if (sent == null || !mounted) return;
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(
-        const SnackBar(content: Text('Ссылка скопирована')),
+        SnackBar(
+          content: Text(sent ? 'Отправлено' : 'Не удалось отправить'),
+        ),
       );
   }
 
