@@ -274,12 +274,9 @@ class _ReelsPagerState extends State<_ReelsPager> {
           onPageChanged: vm.onPageChanged,
           itemBuilder: (context, i) {
             final reel = reels[i];
-            final item = ReelItem(
-              key: ValueKey(reel.id),
-              reel: reel,
-              isActive: i == vm.current,
+            // Ҳамин амалҳо ҳам дар reel, ҳам дар варақаи шарҳҳо.
+            final actions = ReelSheetActions(
               onLike: () => vm.toggleLike(reel),
-              onDoubleTapLike: () => vm.likeByDoubleTap(reel),
               onSave: () => vm.addFavorite(reel),
               onFollow: () async {
                 final error = await vm.toggleFollow(reel);
@@ -290,17 +287,30 @@ class _ReelsPagerState extends State<_ReelsPager> {
               },
               onShare: () => _share(reel),
               onRepost: () => vm.toggleRepost(reel),
-              onComments: () => showReelComments(
-                context,
-                reel: reel,
-                onSend: (text) => vm.addComment(reel, text),
-                onLike: vm.toggleCommentLike,
-              ),
               onOpenProfile: () => Navigator.pushNamed(
                 context,
                 AppRoutes.profile,
                 arguments: reel.userId,
               ),
+            );
+            final item = ReelItem(
+              key: ValueKey(reel.id),
+              reel: reel,
+              isActive: i == vm.current,
+              onLike: actions.onLike,
+              onDoubleTapLike: () => vm.likeByDoubleTap(reel),
+              onSave: actions.onSave,
+              onFollow: actions.onFollow,
+              onShare: actions.onShare,
+              onRepost: actions.onRepost,
+              onComments: () => showReelComments(
+                context,
+                reel: reel,
+                onSend: (text) => vm.addComment(reel, text),
+                onLike: vm.toggleCommentLike,
+                actions: actions,
+              ),
+              onOpenProfile: actions.onOpenProfile,
             );
             // Телефон (экрани амудӣ) — тамоми паҳно, мисли барномаи Instagram.
             // Компютер (экрани уфуқӣ) — сутуни 9:16 дар марказ, мисли instagram.com.
@@ -308,7 +318,9 @@ class _ReelsPagerState extends State<_ReelsPager> {
               builder: (context, box) {
                 if (box.maxWidth <= box.maxHeight) return item;
                 final width = box.maxHeight * 9 / 16;
-                return Center(child: SizedBox(width: width, child: item));
+                return Center(
+                  child: SizedBox(width: width, child: item),
+                );
               },
             );
           },

@@ -186,9 +186,7 @@ class _Actions extends StatelessWidget {
                 Navigator.pop(sheet);
                 ScaffoldMessenger.of(context)
                   ..hideCurrentSnackBar()
-                  ..showSnackBar(
-                    const SnackBar(content: Text('Link copied')),
-                  );
+                  ..showSnackBar(const SnackBar(content: Text('Link copied')));
               },
             ),
           ],
@@ -354,7 +352,9 @@ class _Info extends StatelessWidget {
     final n = reel.likeCount;
     if (n <= 0) return '';
     if (!reel.isLiked) return '${_spaced(n)} likes';
-    return n == 1 ? 'Liked by you' : 'Liked by you and ${_spaced(n - 1)} others';
+    return n == 1
+        ? 'Liked by you'
+        : 'Liked by you and ${_spaced(n - 1)} others';
   }
 
   /// 143794 → «143 794».

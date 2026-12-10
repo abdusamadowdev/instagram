@@ -21,9 +21,13 @@ class ReelModel {
     required this.isFavorite,
     required this.isFollowing,
     required this.comments,
+    this.date,
   });
 
   final int id;
+
+  /// Санаи нашр (`datePublished`) — «19 hours ago» дар варақаи шарҳҳо.
+  final DateTime? date;
   final String userId;
   final String userName;
   final String userImage;
@@ -68,6 +72,7 @@ class ReelModel {
       isFavorite: JsonReader.boolean(json, const ['postFavorite']),
       isFollowing: JsonReader.boolean(json, const ['isSubscriber']),
       comments: comments,
+      date: JsonReader.date(json, const ['datePublished']),
     );
   }
 }
@@ -96,6 +101,13 @@ class ReelCommentModel {
 
   /// Агар матн бо `@ном` сар шавад — ин ҷавоб ба он кас аст.
   bool get isReply => text.startsWith('@');
+
+  /// Номи касе, ки ба ӯ ҷавоб медиҳанд (`@ali салом` → `ali`).
+  String get mention {
+    if (!isReply) return '';
+    final end = text.indexOf(' ');
+    return text.substring(1, end < 0 ? text.length : end);
+  }
 
   factory ReelCommentModel.fromJson(Map<String, dynamic> json) =>
       ReelCommentModel(
