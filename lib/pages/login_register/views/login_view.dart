@@ -42,7 +42,8 @@ class _LoginViewState extends State<LoginView> {
     FocusScope.of(context).unfocus();
     if (!_formKey.currentState!.validate()) return;
     if (await vm.login(_userName.text, _password.text) && mounted) {
-      Navigator.pushReplacementNamed(context, AppRoutes.shell);
+      // Саҳифаҳои аккаунти пешина (агар «Илова кардани аккаунт» буд) тоза мешаванд.
+      Navigator.pushNamedAndRemoveUntil(context, AppRoutes.shell, (_) => false);
     }
   }
 
@@ -53,6 +54,10 @@ class _LoginViewState extends State<LoginView> {
       create: LoginViewModel.new,
       builder: (context, vm) => Scaffold(
         backgroundColor: AppColors.background,
+        // «Илова кардани аккаунт» → тугмаи ← барои баргаштан.
+        appBar: Navigator.canPop(context)
+            ? AppBar(backgroundColor: AppColors.background, elevation: 0)
+            : null,
         body: SafeArea(
           child: Column(
             children: [
