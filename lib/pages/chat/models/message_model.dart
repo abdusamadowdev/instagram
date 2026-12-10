@@ -63,14 +63,27 @@ class MessageModel {
   static String encodeShare({required bool reel, required int postId}) =>
       '$shareMark${reel ? 'reel' : 'post'}:$postId';
 
-  // ▶ Ин паём пост/reel-и фиристодашуда аст?
-  bool get isShare => text.startsWith(shareMark) && sharePostId != null;
+  // Ду формат фаҳмида мешавад:
+  //  «🔗share:reel:46»        — ҳамин барнома;
+  //  «🔗reel:46:<соҳиб>\nматн» — барномаи шахсии Sino (ҳамон сервер).
+  // Сатри аввал: [навъ, id].
+  List<String>? get _share {
+    final line = text.split('\n').first;
+    if (!line.startsWith('🔗')) return null;
+    var p = line.substring('🔗'.length).split(':');
+    if (p.isNotEmpty && p.first == 'share') p = p.sublist(1);
+    if (p.length < 2 || (p[0] != 'reel' && p[0] != 'post')) return null;
+    return int.tryParse(p[1].trim()) == null ? null : p;
+  }
 
-  bool get shareIsReel => text.startsWith('${shareMark}reel:');
+  // ▶ Ин паём пост/reel-и фиристодашуда аст?
+  bool get isShare => _share != null;
+
+  bool get shareIsReel => _share?.first == 'reel';
 
   int? get sharePostId {
-    if (!text.startsWith(shareMark)) return null;
-    return int.tryParse(text.split(':').last.trim());
+    final p = _share;
+    return p == null ? null : int.tryParse(p[1].trim());
   }
 
   // ----- INSTANT (сурати лаҳзаина, 24 соат) -----
