@@ -88,6 +88,12 @@ class ReelCommentModel {
   final String text;
   final DateTime? date;
 
+  /// Like-и ман (дар дастгоҳ, ниг. CommentLikeStorage).
+  bool isLiked = false;
+
+  /// Агар матн бо `@ном` сар шавад — ин ҷавоб ба он кас аст.
+  bool get isReply => text.startsWith('@');
+
   factory ReelCommentModel.fromJson(Map<String, dynamic> json) =>
       ReelCommentModel(
         id: JsonReader.integer(json, const ['postCommentId', 'id']),

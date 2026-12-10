@@ -11,6 +11,7 @@ Future<void> showReelComments(
   BuildContext context, {
   required ReelModel reel,
   required Future<void> Function(String text) onSend,
+  required Future<void> Function(ReelCommentModel comment) onLike,
 }) {
   return showModalBottomSheet(
     context: context,
@@ -21,7 +22,8 @@ Future<void> showReelComments(
         top: Radius.circular(AppSizes.radiusLarge),
       ),
     ),
-    builder: (_) => ReelCommentsSheet(reel: reel, onSend: onSend),
+    builder: (_) =>
+        ReelCommentsSheet(reel: reel, onSend: onSend, onLike: onLike),
   );
 }
 
@@ -30,10 +32,12 @@ class ReelCommentsSheet extends StatefulWidget {
     super.key,
     required this.reel,
     required this.onSend,
+    required this.onLike,
   });
 
   final ReelModel reel;
   final Future<void> Function(String text) onSend;
+  final Future<void> Function(ReelCommentModel comment) onLike;
 
   @override
   State<ReelCommentsSheet> createState() => _ReelCommentsSheetState();
@@ -41,13 +45,40 @@ class ReelCommentsSheet extends StatefulWidget {
 
 class _ReelCommentsSheetState extends State<ReelCommentsSheet> {
   final _controller = TextEditingController();
+  final _focus = FocusNode();
   bool _sending = false;
   String? _error;
+
+  /// Ба кӣ ҷавоб медиҳем (`null` — шарҳи оддӣ).
+  String? _replyTo;
 
   @override
   void dispose() {
     _controller.dispose();
+    _focus.dispose();
     super.dispose();
+  }
+
+  /// «Ответить»: майдон бо `@ном ` пур мешавад ва клавиатура мекушояд.
+  void _reply(ReelCommentModel c) {
+    final mention = '@${c.userName} ';
+    setState(() => _replyTo = c.userName);
+    _controller.value = TextEditingValue(
+      text: mention,
+      selection: TextSelection.collapsed(offset: mention.length),
+    );
+    _focus.requestFocus();
+  }
+
+  void _cancelReply() {
+    setState(() => _replyTo = null);
+    _controller.clear();
+  }
+
+  Future<void> _like(ReelCommentModel c) async {
+    final f = widget.onLike(c);
+    setState(() {}); // ❤ фавран иваз шавад
+    await f;
   }
 
   Future<void> _send() async {
@@ -60,6 +91,7 @@ class _ReelCommentsSheetState extends State<ReelCommentsSheet> {
     try {
       await widget.onSend(text);
       _controller.clear();
+      _replyTo = null;
     } catch (e) {
       _error = 'Шарҳ фиристода нашуд';
     } finally {
@@ -103,9 +135,33 @@ class _ReelCommentsSheetState extends State<ReelCommentsSheet> {
                   : ListView.builder(
                       padding: const EdgeInsets.symmetric(vertical: AppSizes.s),
                       itemCount: comments.length,
-                      itemBuilder: (_, i) => _CommentTile(comment: comments[i]),
+                      itemBuilder: (_, i) => _CommentTile(
+                        comment: comments[i],
+                        onLike: () => _like(comments[i]),
+                        onReply: () => _reply(comments[i]),
+                      ),
                     ),
             ),
+            if (_replyTo != null)
+              Container(
+                color: AppColors.surface,
+                padding: const EdgeInsets.only(left: AppSizes.l),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        'Ответ @$_replyTo',
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTextStyles.secondary,
+                      ),
+                    ),
+                    IconButton(
+                      onPressed: _cancelReply,
+                      icon: const Icon(Icons.close, size: 18),
+                    ),
+                  ],
+                ),
+              ),
             if (_error != null)
               Padding(
                 padding: const EdgeInsets.only(bottom: AppSizes.xs),
@@ -131,6 +187,7 @@ class _ReelCommentsSheetState extends State<ReelCommentsSheet> {
                     Expanded(
                       child: TextField(
                         controller: _controller,
+                        focusNode: _focus,
                         onSubmitted: (_) => _send(),
                         style: AppTextStyles.body,
                         decoration: InputDecoration(
@@ -170,16 +227,45 @@ class _ReelCommentsSheetState extends State<ReelCommentsSheet> {
 }
 
 class _CommentTile extends StatelessWidget {
-  const _CommentTile({required this.comment});
+  const _CommentTile({
+    required this.comment,
+    required this.onLike,
+    required this.onReply,
+  });
 
   final ReelCommentModel comment;
+  final VoidCallback onLike;
+  final VoidCallback onReply;
+
+  /// `@ном` дар аввали ҷавоб бо ранги кабуд.
+  InlineSpan _text() {
+    final text = comment.text;
+    if (!comment.isReply) return TextSpan(text: text, style: AppTextStyles.body);
+    final space = text.indexOf(' ');
+    final mention = space < 0 ? text : text.substring(0, space);
+    return TextSpan(
+      children: [
+        TextSpan(
+          text: mention,
+          style: AppTextStyles.body.copyWith(color: AppColors.accent),
+        ),
+        TextSpan(
+          text: space < 0 ? '' : text.substring(space),
+          style: AppTextStyles.body,
+        ),
+      ],
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSizes.l,
-        vertical: AppSizes.s,
+      padding: EdgeInsets.fromLTRB(
+        // Ҷавобҳо каме дарунтар, мисли Instagram.
+        comment.isReply ? AppSizes.l + AppSizes.xl : AppSizes.l,
+        AppSizes.s,
+        AppSizes.xs,
+        AppSizes.s,
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -205,8 +291,27 @@ class _CommentTile extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 2),
-                Text(comment.text, style: AppTextStyles.body),
+                Text.rich(_text()),
+                const SizedBox(height: AppSizes.xs),
+                GestureDetector(
+                  onTap: onReply,
+                  child: Text(
+                    'Ответить',
+                    style: AppTextStyles.caption.copyWith(
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
               ],
+            ),
+          ),
+          IconButton(
+            onPressed: onLike,
+            visualDensity: VisualDensity.compact,
+            icon: Icon(
+              comment.isLiked ? Icons.favorite : Icons.favorite_border,
+              size: 16,
+              color: comment.isLiked ? AppColors.like : AppColors.textSecondary,
             ),
           ),
         ],

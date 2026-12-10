@@ -1,4 +1,5 @@
 import 'package:team3/pages/reels/models/reel_model.dart';
+import 'package:team3/pages/reels/services/comment_like_storage.dart';
 import 'package:team3/pages/reels/services/reels_service.dart';
 import 'package:team3/shared/mvvm/base_view_model.dart';
 import 'package:team3/shared/storage/repost_storage.dart';
@@ -46,9 +47,11 @@ class ReelsViewModel extends BaseViewModel {
     final results = await Future.wait<Object>([
       _service.getReels(page: _page, pageSize: pageSize),
       RepostStorage.ids(),
+      _likes.likedIds(),
     ]);
     final items = results[0] as List<ReelModel>;
     _reposted = results[1] as Set<int>;
+    _likedComments = results[2] as Set<int>;
     reels = _withReposts(items.where((r) => r.video.isNotEmpty));
     hasMore = items.length == pageSize;
     _page++;
@@ -59,8 +62,26 @@ class ReelsViewModel extends BaseViewModel {
   Set<int> _reposted = {};
 
   List<ReelModel> _withReposts(Iterable<ReelModel> items) => [
-    for (final r in items) r..isReposted = _reposted.contains(r.id),
+    for (final r in items)
+      r
+        ..isReposted = _reposted.contains(r.id)
+        ..comments.forEach((c) => c.isLiked = _likedComments.contains(c.id)),
   ];
+
+  final CommentLikeStorage _likes = CommentLikeStorage();
+
+  /// id-и шарҳҳое, ки ман like кардаам.
+  Set<int> _likedComments = {};
+
+  /// ❤ дар шарҳ — пахши дубора бекор мекунад.
+  Future<void> toggleCommentLike(ReelCommentModel comment) async {
+    comment.isLiked = !comment.isLiked;
+    update();
+    // Шарҳи навам ҳанӯз id надорад (0) — танҳо дар экран.
+    if (comment.id != 0) {
+      await _likes.setLiked(comment.id, comment.isLiked);
+    }
+  }
 
   /// 🔁 — ҳар reel танҳо як бор; пахши дубора repost-ро бекор мекунад.
   /// Дар таби 🔁-и профил нишон дода мешавад.

@@ -261,6 +261,7 @@ class _ReelsPagerState extends State<_ReelsPager> {
                 context,
                 reel: reel,
                 onSend: (text) => vm.addComment(reel, text),
+                onLike: vm.toggleCommentLike,
               ),
               onOpenProfile: () => Navigator.pushNamed(
                 context,
