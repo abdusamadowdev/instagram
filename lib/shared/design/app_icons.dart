@@ -64,6 +64,7 @@ class AppIcons {
   static const IconData video = IconData(0xe4da, fontFamily: _regular);
   static const IconData music = IconData(0xe33e, fontFamily: _regular);
   static const IconData smile = IconData(0xe436, fontFamily: _regular);
+  static const IconData plusCircle = IconData(0xe3d6, fontFamily: _regular);
   static const IconData settings = IconData(0xe270, fontFamily: _regular);
   static const IconData pause = IconData(0xe39e, fontFamily: _fill);
   static const IconData verified = IconData(0xe184, fontFamily: _fill);

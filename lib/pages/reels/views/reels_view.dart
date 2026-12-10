@@ -18,7 +18,10 @@ import 'package:team3/shared/widgets/state_view.dart';
 
 /// Reels мисли Instagram: лентаи амудӣ дар тамоми экран, видео худ ба худ бозӣ мекунад.
 class ReelsView extends StatelessWidget {
-  const ReelsView({super.key, this.createViewModel});
+  const ReelsView({super.key, this.createViewModel, this.initialPostId});
+
+  /// Аз Home: аз ҳамин видео сар мекунем.
+  final int? initialPostId;
 
   /// Барои тестҳо/скриншотҳо.
   final ReelsViewModel Function()? createViewModel;
@@ -26,7 +29,8 @@ class ReelsView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ViewModelBuilder<ReelsViewModel>(
-      create: createViewModel ?? ReelsViewModel.new,
+      create:
+          createViewModel ?? () => ReelsViewModel(initialPostId: initialPostId),
       onReady: (vm) => vm.load(),
       builder: (context, vm) => Scaffold(
         // Заминаи тира мисли Instagram (на сиёҳи пурра).
@@ -85,12 +89,27 @@ class _ReelsHeader extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(AppSizes.s, AppSizes.s, AppSizes.s, 0),
       child: Row(
         children: [
-          IconButton(
-            onPressed: () async {
-              if (await showNewReelSheet(context)) vm.load();
-            },
-            icon: const Icon(AppIcons.plus, color: AppColors.onDark, size: 30),
-          ),
+          // Аз Home кушода шуда бошад — тирчаи «бозгашт», вагарна «＋».
+          if (Navigator.canPop(context))
+            IconButton(
+              onPressed: () => Navigator.pop(context),
+              icon: const Icon(
+                AppIcons.back,
+                color: AppColors.onDark,
+                size: 28,
+              ),
+            )
+          else
+            IconButton(
+              onPressed: () async {
+                if (await showNewReelSheet(context)) vm.load();
+              },
+              icon: const Icon(
+                AppIcons.plus,
+                color: AppColors.onDark,
+                size: 30,
+              ),
+            ),
           Expanded(
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
@@ -173,7 +192,7 @@ class _ReelsPager extends StatefulWidget {
 }
 
 class _ReelsPagerState extends State<_ReelsPager> {
-  final _pages = PageController();
+  late final _pages = PageController(initialPage: widget.vm.current);
   final _focus = FocusNode(debugLabel: 'reels');
   bool _animating = false;
   bool _visible = false;

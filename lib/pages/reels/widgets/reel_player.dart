@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:team3/shared/api/api_config.dart';
 import 'package:team3/shared/design/app_colors.dart';
 import 'package:team3/shared/design/app_sizes.dart';
+import 'package:team3/shared/helpers/video_sound.dart';
 import 'package:video_player/video_player.dart';
 
 /// Видеои як reel.
@@ -33,8 +34,11 @@ class _ReelPlayerState extends State<ReelPlayer>
   bool _opening = false;
   bool _tabVisible = true;
 
-  /// Овоз барои ҳамаи reel-ҳо якхела (мисли Instagram).
-  static bool _muted = false;
+  /// Овоз — ҳолати умумии app ([VideoSound]), мисли Instagram.
+  bool get _muted => VideoSound.muted.value;
+
+  /// Reels бори аввал кушода шуд — бо овоз (мисли Instagram).
+  static bool _firstOpen = true;
 
   IconData? _flash;
 
@@ -44,6 +48,14 @@ class _ReelPlayerState extends State<ReelPlayer>
   );
 
   bool get _shouldPlay => widget.isActive && _tabVisible;
+
+  @override
+  void initState() {
+    super.initState();
+    VideoSound.muted.addListener(_applySound);
+  }
+
+  void _applySound() => _controller?.setVolume(_muted ? 0 : 1);
 
   @override
   void didChangeDependencies() {
@@ -87,6 +99,10 @@ class _ReelPlayerState extends State<ReelPlayer>
           return;
         }
         ApiConfig.rememberWorking(url);
+        if (_firstOpen) {
+          _firstOpen = false;
+          VideoSound.muted.value = false;
+        }
         await controller.setLooping(true);
         await controller.setVolume(_muted ? 0 : 1);
         if (_shouldPlay) await controller.play();
@@ -109,6 +125,7 @@ class _ReelPlayerState extends State<ReelPlayer>
 
   @override
   void dispose() {
+    VideoSound.muted.removeListener(_applySound);
     _close();
     _heart.dispose();
     super.dispose();
@@ -122,8 +139,7 @@ class _ReelPlayerState extends State<ReelPlayer>
   }
 
   void _toggleMute() {
-    _muted = !_muted;
-    _controller?.setVolume(_muted ? 0 : 1);
+    VideoSound.toggle();
     _showFlash(_muted ? Icons.volume_off : Icons.volume_up);
   }
 

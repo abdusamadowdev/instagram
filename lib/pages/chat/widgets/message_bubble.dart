@@ -244,19 +244,21 @@ class TimeDivider extends StatelessWidget {
   final DateTime date;
 
   static const _months = [
-    'янв',
-    'фев',
-    'мар',
-    'апр',
-    'май',
-    'июн',
-    'июл',
-    'авг',
-    'сен',
-    'окт',
-    'ноя',
-    'дек',
+    'JAN',
+    'FEB',
+    'MAR',
+    'APR',
+    'MAY',
+    'JUN',
+    'JUL',
+    'AUG',
+    'SEPT',
+    'OCT',
+    'NOV',
+    'DEC',
   ];
+
+  static const _days = ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'];
 
   @override
   Widget build(BuildContext context) {
@@ -266,7 +268,13 @@ class TimeDivider extends StatelessWidget {
         '${date.minute.toString().padLeft(2, '0')}';
     final sameDay =
         now.year == date.year && now.month == date.month && now.day == date.day;
-    final text = sameDay ? hm : '${date.day} ${_months[date.month - 1]}, $hm';
+    // Мисли Instagram: «19:31», «SUN 19:31», «21 SEPT, 20:54».
+    final thisWeek = now.difference(date).inDays < 7;
+    final text = sameDay
+        ? hm
+        : thisWeek
+        ? '${_days[date.weekday - 1]} $hm'
+        : '${date.day} ${_months[date.month - 1]}, $hm';
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: AppSizes.m),
       child: Center(child: Text(text, style: AppTextStyles.caption)),

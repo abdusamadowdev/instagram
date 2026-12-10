@@ -11,6 +11,7 @@ import 'package:team3/pages/login_register/views/login_view.dart';
 import 'package:team3/pages/login_register/views/register_view.dart';
 import 'package:team3/pages/profile/views/new_post_view.dart';
 import 'package:team3/pages/profile/views/profile_view.dart';
+import 'package:team3/pages/reels/views/reels_view.dart';
 import 'package:team3/pages/settings/views/settings_view.dart';
 import 'package:team3/pages/stories/views/story_viewer_view.dart';
 
@@ -29,6 +30,7 @@ class AppRoutes {
   static const String chatRoom = '/chat'; // arguments: int chatId
   static const String profile = '/profile'; // arguments: String userId
   static const String newPost = '/new-post';
+  static const String reels = '/reels'; // arguments: int postId (аз Home)
   static const String settings = '/settings';
   static const String sharedPost =
       '/shared-post'; // arguments: (postId:, reel:, chatId:)
@@ -50,6 +52,7 @@ class AppRoutes {
       chatRoom => ChatRoomView(chatId: args as int),
       profile => ProfileView(userId: args as String?),
       newPost => const NewPostView(),
+      reels => ReelsView(initialPostId: args as int?),
       AppRoutes.settings => const SettingsView(),
       sharedPost => switch (args) {
         (:int postId, :bool reel, :int chatId) => SharedPostView(

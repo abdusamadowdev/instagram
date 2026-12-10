@@ -22,6 +22,7 @@ import 'package:team3/shared/design/app_colors.dart';
 import 'package:team3/shared/design/app_icons.dart';
 import 'package:team3/shared/design/app_sizes.dart';
 import 'package:team3/shared/design/app_text_styles.dart';
+import 'package:team3/shared/helpers/count_format.dart';
 import 'package:team3/shared/mvvm/view_model_builder.dart';
 import 'package:team3/shared/widgets/avatar_view.dart';
 import 'package:team3/shared/widgets/network_image_view.dart';
@@ -30,9 +31,12 @@ import 'package:team3/shared/widgets/state_view.dart';
 /// Як чат. Аргумент: `chatId` (int).
 /// Паёмҳо (нав — поён), сурат, реаксия, нусха, бекор кардан.
 class ChatRoomView extends StatefulWidget {
-  const ChatRoomView({super.key, required this.chatId});
+  const ChatRoomView({super.key, required this.chatId, this.createViewModel});
 
   final int chatId;
+
+  /// Барои тестҳо/скриншотҳо.
+  final ChatRoomViewModel Function()? createViewModel;
 
   @override
   State<ChatRoomView> createState() => _ChatRoomViewState();
@@ -161,7 +165,8 @@ class _ChatRoomViewState extends State<ChatRoomView> {
   // ▶ ТАРҲИ САҲИФА: сарлавҳа, паёмҳо, майдони навиштан.
   Widget build(BuildContext context) {
     return ViewModelBuilder<ChatRoomViewModel>(
-      create: () => ChatRoomViewModel(widget.chatId),
+      create:
+          widget.createViewModel ?? () => ChatRoomViewModel(widget.chatId),
       onReady: (vm) => vm.load(),
       builder: (context, vm) {
         final list = vm.messages;
@@ -173,44 +178,68 @@ class _ChatRoomViewState extends State<ChatRoomView> {
         final partner = vm.partner;
         return Scaffold(
           backgroundColor: AppColors.background,
+          // ▶ САРЛАВҲА мисли Instagram: ← · аватар · ном/username · 📞 · 🎥
           appBar: AppBar(
             backgroundColor: AppColors.background,
             elevation: 0,
             titleSpacing: 0,
+            leading: IconButton(
+              icon: const Icon(AppIcons.back, size: 28),
+              onPressed: () => Navigator.maybePop(context),
+            ),
             title: InkWell(
-              onTap: partner == null
-                  ? null
-                  : () => Navigator.pushNamed(
-                      context,
-                      AppRoutes.profile,
-                      arguments: partner.userId,
-                    ),
+              onTap: () => _openProfile(vm),
               child: Row(
                 children: [
-                  AvatarView(
-                    image: partner?.userImage,
-                    size: AppSizes.avatarSmall,
-                  ),
+                  AvatarView(image: partner?.userImage, size: 36),
                   const SizedBox(width: AppSizes.m),
                   Flexible(
-                    child: Text(
-                      partner?.userName ?? 'Чат',
-                      overflow: TextOverflow.ellipsis,
-                      style: AppTextStyles.title,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          _displayName(vm),
+                          overflow: TextOverflow.ellipsis,
+                          style: AppTextStyles.username.copyWith(fontSize: 16),
+                        ),
+                        if (partner != null)
+                          Text(
+                            partner.userName,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppTextStyles.secondary.copyWith(
+                              fontSize: 12,
+                            ),
+                          ),
+                      ],
                     ),
                   ),
                 ],
               ),
             ),
+            actions: [
+              IconButton(
+                tooltip: 'Audio call',
+                icon: const Icon(AppIcons.phone, size: 26),
+                onPressed: () => _call(context),
+              ),
+              IconButton(
+                tooltip: 'Video call',
+                icon: const Icon(AppIcons.video, size: 28),
+                onPressed: () => _call(context),
+              ),
+              const SizedBox(width: AppSizes.xs),
+            ],
           ),
           body: Column(
             children: [
               Expanded(
                 child: StateView(
                   viewModel: vm,
-                  isEmpty: list.isEmpty,
+                  // Чат холӣ бошад ҳам — корти профил нишон дода мешавад.
+                  isEmpty: list.isEmpty && partner == null,
                   onRetry: vm.load,
-                  emptyText: 'Салом гӯед 👋',
+                  emptyText: 'Say hi 👋',
                   // reverse: нав дар поён, ва рӯйхат худкор поён меравад.
                   child: ListView.builder(
                     reverse: true,
@@ -218,8 +247,16 @@ class _ChatRoomViewState extends State<ChatRoomView> {
                       horizontal: AppSizes.m,
                       vertical: AppSizes.s,
                     ),
-                    itemCount: list.length + (vm.theyTyping ? 1 : 0),
+                    // +1 — корти профил дар болотарин ҷо (охири рӯйхати reverse).
+                    itemCount: list.length + (vm.theyTyping ? 1 : 0) + 1,
                     itemBuilder: (context, index) {
+                      if (index == list.length + (vm.theyTyping ? 1 : 0)) {
+                        return _ProfileCard(
+                          vm: vm,
+                          name: _displayName(vm),
+                          onView: () => _openProfile(vm),
+                        );
+                      }
                       // ▶ «•••» — ҳамсуҳбат менависад (дар поёнтарин ҷо).
                       if (vm.theyTyping) {
                         if (index == 0) {
@@ -258,7 +295,7 @@ class _ChatRoomViewState extends State<ChatRoomView> {
                               child: Padding(
                                 padding: EdgeInsets.only(right: 4, top: 2),
                                 child: Text(
-                                  'Дида шуд',
+                                  'Seen',
                                   style: AppTextStyles.caption,
                                 ),
                               ),
@@ -321,8 +358,8 @@ class _ChatRoomViewState extends State<ChatRoomView> {
               children: [
                 Text(
                   vm.isMine(to)
-                      ? 'Ҷавоб ба худатон'
-                      : 'Ҷавоб ба ${to.userName}',
+                      ? 'Replying to yourself'
+                      : 'Replying to ${to.userName}',
                   style: AppTextStyles.username,
                 ),
                 Text(
@@ -335,8 +372,8 @@ class _ChatRoomViewState extends State<ChatRoomView> {
             ),
           ),
           IconButton(
-            tooltip: 'Бекор',
-            icon: const Icon(Icons.close, size: 18),
+            tooltip: 'Cancel',
+            icon: const Icon(AppIcons.close, size: 18),
             onPressed: () => vm.setReply(null),
           ),
         ],
@@ -344,80 +381,208 @@ class _ChatRoomViewState extends State<ChatRoomView> {
     );
   }
 
-  // ▶ Майдони навиштан: 📷 | «Паём...» | 🖼 ё «Фиристодан».
+  // ▶ Майдони навиштан мисли Instagram: 📷 | «Message...» | 🎤 🖼 😊 ⊕ ё «Send».
   Widget _composer(ChatRoomViewModel vm) {
+    Widget tool(IconData icon, String tip, VoidCallback onTap) => IconButton(
+      tooltip: tip,
+      visualDensity: VisualDensity.compact,
+      icon: Icon(icon, size: 26, color: AppColors.textPrimary),
+      onPressed: vm.sending ? null : onTap,
+    );
     return SafeArea(
       top: false,
       child: Container(
-        margin: const EdgeInsets.all(AppSizes.s),
-        padding: const EdgeInsets.symmetric(horizontal: AppSizes.xs),
+        margin: const EdgeInsets.fromLTRB(
+          AppSizes.s,
+          AppSizes.xs,
+          AppSizes.s,
+          AppSizes.s,
+        ),
+        padding: const EdgeInsets.all(AppSizes.xs),
+        constraints: const BoxConstraints(minHeight: 52),
         decoration: BoxDecoration(
           color: AppColors.inputFill,
-          borderRadius: BorderRadius.circular(AppSizes.radiusBubble),
+          borderRadius: BorderRadius.circular(26),
         ),
         child: Row(
+          crossAxisAlignment: CrossAxisAlignment.end,
           children: [
-            Padding(
-              padding: const EdgeInsets.all(AppSizes.xs),
-              child: InkWell(
-                customBorder: const CircleBorder(),
-                onTap: vm.sending
-                    ? null
-                    : () => _pickImage(vm, ImageSource.camera),
-                child: Container(
-                  padding: const EdgeInsets.all(AppSizes.s),
-                  decoration: const BoxDecoration(
-                    color: AppColors.primary,
-                    shape: BoxShape.circle,
-                  ),
-                  child: const Icon(
-                    Icons.photo_camera,
-                    size: 20,
-                    color: AppColors.onDark,
-                  ),
+            InkWell(
+              customBorder: const CircleBorder(),
+              onTap: vm.sending
+                  ? null
+                  : () => _pickImage(vm, ImageSource.camera),
+              child: Container(
+                width: 44,
+                height: 44,
+                decoration: const BoxDecoration(
+                  color: AppColors.primary,
+                  shape: BoxShape.circle,
+                ),
+                child: const Icon(
+                  AppIcons.camera,
+                  size: 24,
+                  color: AppColors.onDark,
                 ),
               ),
             ),
+            const SizedBox(width: AppSizes.s),
             Expanded(
-              child: TextField(
-                controller: _text,
-                minLines: 1,
-                maxLines: 5,
-                textInputAction: TextInputAction.send,
-                onChanged: vm.onTyping,
-                onSubmitted: (_) => _sendText(vm),
-                decoration: const InputDecoration(
-                  hintText: 'Паём...',
-                  border: InputBorder.none,
-                  enabledBorder: InputBorder.none,
-                  focusedBorder: InputBorder.none,
-                  filled: false,
+              child: Padding(
+                padding: const EdgeInsets.only(bottom: 2),
+                child: TextField(
+                  controller: _text,
+                  minLines: 1,
+                  maxLines: 5,
+                  textInputAction: TextInputAction.send,
+                  onChanged: vm.onTyping,
+                  onSubmitted: (_) => _sendText(vm),
+                  style: AppTextStyles.body.copyWith(fontSize: 16),
+                  decoration: InputDecoration(
+                    hintText: 'Message...',
+                    hintStyle: AppTextStyles.secondary.copyWith(fontSize: 16),
+                    border: InputBorder.none,
+                    enabledBorder: InputBorder.none,
+                    focusedBorder: InputBorder.none,
+                    filled: false,
+                    isDense: true,
+                    contentPadding: const EdgeInsets.symmetric(vertical: 12),
+                  ),
                 ),
               ),
             ),
             if (_hasText)
-              TextButton(
-                onPressed: vm.sending ? null : () => _sendText(vm),
-                child: const Text('Фиристодан', style: AppTextStyles.link),
+              Padding(
+                padding: const EdgeInsets.only(left: AppSizes.xs),
+                child: InkWell(
+                  customBorder: const CircleBorder(),
+                  onTap: vm.sending ? null : () => _sendText(vm),
+                  child: Container(
+                    width: 44,
+                    height: 44,
+                    decoration: const BoxDecoration(
+                      color: AppColors.primary,
+                      shape: BoxShape.circle,
+                    ),
+                    child: const Icon(
+                      AppIcons.share,
+                      size: 22,
+                      color: AppColors.onDark,
+                    ),
+                  ),
+                ),
               )
             else ...[
-              IconButton(
-                tooltip: 'Паёми овозӣ',
-                icon: const Icon(AppIcons.mic),
-                onPressed: vm.sending
-                    ? null
-                    : () => setState(() => _recording = true),
+              tool(
+                AppIcons.mic,
+                'Voice message',
+                () => setState(() => _recording = true),
               ),
-              IconButton(
-                tooltip: 'Сурат',
-                icon: const Icon(Icons.image_outlined),
-                onPressed: vm.sending
-                    ? null
-                    : () => _pickImage(vm, ImageSource.gallery),
+              tool(
+                AppIcons.image,
+                'Gallery',
+                () => _pickImage(vm, ImageSource.gallery),
               ),
+              tool(AppIcons.smile, 'Sticker', () => _sendQuick(vm, '😊')),
+              tool(AppIcons.plusCircle, 'More', () => _sendQuick(vm, '❤️')),
             ],
           ],
         ),
+      ),
+    );
+  }
+
+  /// Номи ҳамсуҳбат: ном (агар бошад), вагарна username.
+  String _displayName(ChatRoomViewModel vm) {
+    final name = vm.partnerInfo?.fullName ?? '';
+    if (name.trim().isNotEmpty) return name;
+    return vm.partner?.userName ?? 'Chat';
+  }
+
+  void _openProfile(ChatRoomViewModel vm) {
+    final p = vm.partner;
+    if (p == null) return;
+    Navigator.pushNamed(context, AppRoutes.profile, arguments: p.userId);
+  }
+
+  /// Як emoji-ро фавран мефиристад (😊 / ❤️), мисли Instagram.
+  void _sendQuick(ChatRoomViewModel vm, String emoji) {
+    _text.text = emoji;
+    _sendText(vm);
+  }
+
+  /// Сервер ҳоло занг надорад — мегӯем, на ин ки тугма «кор накунад».
+  void _call(BuildContext context) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Calls are not available yet')),
+    );
+  }
+}
+
+/// Корти болои чат мисли Instagram: аватари калон, ном, username,
+/// «191 followers · 0 posts» ва тугмаи «View profile».
+class _ProfileCard extends StatelessWidget {
+  const _ProfileCard({
+    required this.vm,
+    required this.name,
+    required this.onView,
+  });
+
+  final ChatRoomViewModel vm;
+  final String name;
+  final VoidCallback onView;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = vm.partner;
+    if (p == null) return const SizedBox(height: AppSizes.l);
+    final info = vm.partnerInfo;
+    return Padding(
+      padding: const EdgeInsets.only(top: AppSizes.l, bottom: AppSizes.xxl),
+      child: Column(
+        children: [
+          AvatarView(image: p.userImage, size: 96),
+          const SizedBox(height: AppSizes.m),
+          Text(
+            name,
+            style: AppTextStyles.title.copyWith(
+              fontSize: 20,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            p.userName,
+            style: AppTextStyles.secondary.copyWith(fontSize: 15),
+          ),
+          if (info != null) ...[
+            const SizedBox(height: 2),
+            Text(
+              '${formatCount(info.followers)} followers · '
+              '${formatCount(info.posts)} posts',
+              style: AppTextStyles.secondary.copyWith(fontSize: 15),
+            ),
+          ],
+          const SizedBox(height: AppSizes.m),
+          Material(
+            color: AppColors.inputFill,
+            borderRadius: BorderRadius.circular(AppSizes.radius),
+            child: InkWell(
+              borderRadius: BorderRadius.circular(AppSizes.radius),
+              onTap: onView,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSizes.l,
+                  vertical: AppSizes.s,
+                ),
+                child: Text(
+                  'View profile',
+                  style: AppTextStyles.username.copyWith(fontSize: 15),
+                ),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

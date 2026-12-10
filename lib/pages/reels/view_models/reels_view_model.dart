@@ -5,8 +5,11 @@ import 'package:team3/shared/mvvm/base_view_model.dart';
 import 'package:team3/shared/storage/repost_storage.dart';
 
 class ReelsViewModel extends BaseViewModel {
-  ReelsViewModel({ReelsService? service})
+  ReelsViewModel({ReelsService? service, this.initialPostId})
     : _service = service ?? ReelsService();
+
+  /// Аз Home омада бошем — аз ҳамин видео сар мекунем.
+  final int? initialPostId;
 
   final ReelsService _service;
 
@@ -55,8 +58,27 @@ class ReelsViewModel extends BaseViewModel {
     reels = _withReposts(items.where((r) => r.video.isNotEmpty));
     hasMore = items.length == pageSize;
     _page++;
-    _markViewed(0);
+    await _jumpToInitial();
+    _markViewed(current);
   });
+
+  /// Видеои Home-ро меёбем; дар рӯйхат набошад — аз сервер гирифта, аввал мегузорем.
+  Future<void> _jumpToInitial() async {
+    final id = initialPostId;
+    if (id == null) return;
+    final index = reels.indexWhere((r) => r.id == id);
+    if (index >= 0) {
+      current = index;
+      return;
+    }
+    try {
+      final post = await _service.getPost(id);
+      if (post.video.isNotEmpty) reels = [post, ...reels];
+    } catch (_) {
+      // Наёфт — аз аввали Reels.
+    }
+    current = 0;
+  }
 
   /// id-и reel-ҳое, ки ман repost кардаам.
   Set<int> _reposted = {};

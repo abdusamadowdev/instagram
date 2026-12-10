@@ -58,6 +58,24 @@ class ChatService {
     return data is int ? data : int.tryParse('$data') ?? 0;
   }
 
+  /// GET /UserProfile/get-user-profile-by-id?id= — барои корти болои чат
+  /// (ном, followers, posts) мисли Instagram.
+  Future<({String fullName, int followers, int posts})> getProfileSummary(
+    String userId,
+  ) async {
+    final json = JsonReader.map(
+      await _api.get(
+        '/UserProfile/get-user-profile-by-id',
+        query: {'id': userId},
+      ),
+    );
+    return (
+      fullName: JsonReader.string(json, const ['fullName', 'firstName']),
+      followers: JsonReader.integer(json, const ['subscribersCount']),
+      posts: JsonReader.integer(json, const ['postCount']),
+    );
+  }
+
   /// PUT /Chat/send-message — form-data: ChatId (ҳатмӣ), MessageText, File.
   Future<void> sendMessage(int chatId, {String? text, ApiFile? file}) =>
       _api.multipart(
