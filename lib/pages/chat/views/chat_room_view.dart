@@ -214,6 +214,7 @@ class _ChatRoomViewState extends State<ChatRoomView> {
                             ],
                             onLongPress: () => _onLongPress(vm, m),
                             onImageTap: () => _openImage(m),
+                            chatId: vm.chatId,
                           ),
                         ],
                       );
