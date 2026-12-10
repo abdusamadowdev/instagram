@@ -149,12 +149,15 @@ class MessageModel {
   List<String> get _callParts =>
       _plain.split('\n').first.substring(callMark.length).split(':');
   bool get isCallLog =>
-      isCall && _callParts.length > 1 && _callParts[1] == 'log';
+      isCall &&
+      _callParts.length > 1 &&
+      (_callParts[1] == 'log' || _callParts[1] == 'start');
 
   // ▶ «📞 Видеозанг · 2:15» / «бепосух».
   String get callLogText {
     final p = _callParts;
     final name = p.length > 2 && p[2] == 'v' ? 'Видеозанг' : 'Занги овозӣ';
+    if (p.length > 1 && p[1] == 'start') return '📞 $name сар шуд';
     final secs = p.length > 3 ? int.tryParse(p[3]) ?? 0 : 0;
     if (secs <= 0) return '📞 $name · бепосух';
     return '📞 $name · ${secs ~/ 60}:${(secs % 60).toString().padLeft(2, '0')}';
@@ -214,9 +217,15 @@ class MessageModel {
   // ▶ МАТНИ ТОЗА (бе аломатҳои reply / forward).
   String get body {
     if (isCallLog) return callLogText;
-    if (isForwarded) return _afterFirstLine;
-    if (isReply) return _afterFirstLine;
-    return text;
+    var b = text;
+    if (isForwarded || isReply) b = _afterFirstLine;
+    // Нишонаҳои «🎤voice» / «🎬video» (аз барномаи шахсӣ) нишон дода намешаванд.
+    if (!b.contains(voiceMark) && !b.contains('🎬video')) return b;
+    return b
+        .split('\n')
+        .where((l) => !l.startsWith(voiceMark) && !l.startsWith('🎬video'))
+        .join('\n')
+        .trim();
   }
 
   /// Ба кадом паём реаксия гузошта шуд.
@@ -238,8 +247,37 @@ class MessageModel {
   /// Дар чат танҳо сурат фиристода мешавад, вале сервер номро ба GUID иваз
   /// мекунад (баъзан бе `.jpg`). Бинобар ин ҳар файл сурат ҳисоб мешавад,
   /// магар он ки васеъшавиаш аниқ видео/ҳуҷҷат бошад.
+  // ----- ПАЁМИ ОВОЗӢ -----
+  // Барномаи шахсӣ нишонаи «🎤voice:<сония>» мегузорад (сервер номи файлро
+  // бе васеъшавӣ нигоҳ медорад). Ё васеъшавии аудио: wav/m4a/aac/ogg/mp3/opus.
+  static const String voiceMark = '🎤voice';
+
+  // ▶ Ин паём овоз аст?
+  bool get isVoice {
+    if (!hasFile) return false;
+    if (text.contains(voiceMark)) return true;
+    final f = file.toLowerCase().split('?').first;
+    return const [
+      '.wav',
+      '.m4a',
+      '.aac',
+      '.ogg',
+      '.mp3',
+      '.opus',
+    ].any(f.endsWith);
+  }
+
+  /// Давомнокӣ аз нишона (сония).
+  int? get voiceSeconds {
+    final i = text.indexOf('$voiceMark:');
+    if (i < 0) return null;
+    final rest = text.substring(i + voiceMark.length + 1).split('\n').first;
+    return int.tryParse(rest.trim());
+  }
+
   // ▶ Файл сурат аст?
   bool get isImage {
+    if (isVoice) return false;
     final f = file.toLowerCase().split('?').first;
     final slash = f.lastIndexOf('/');
     final name = slash < 0 ? f : f.substring(slash + 1);
@@ -262,6 +300,7 @@ class MessageModel {
           : 'Ба паёми шумо $reactionEmoji гузошт';
     }
     if (isInstant) return '${who}Instant 📸';
+    if (isVoice) return '${who}Паёми овозӣ 🎤';
     if (isShare) return shareIsReel ? '${who}Reel 🎬' : '$whoПост 🖼';
     if (hasFile && body.isEmpty) {
       return isImage ? '$whoСурат 📷' : '$whoФайл 📎';

@@ -8,6 +8,7 @@
 import 'package:flutter/material.dart';
 import 'package:team3/pages/chat/models/message_model.dart';
 import 'package:team3/pages/chat/widgets/shared_post_card.dart';
+import 'package:team3/pages/chat/widgets/voice_bubble.dart';
 import 'package:team3/shared/design/app_colors.dart';
 import 'package:team3/shared/design/app_sizes.dart';
 import 'package:team3/shared/design/app_text_styles.dart';
@@ -117,6 +118,9 @@ class MessageBubble extends StatelessWidget {
               chatId: chatId,
               onLongPress: onLongPress,
             )
+          // ▶ Паёми овозӣ → плеер (▶ · хат · 0:07).
+          else if (m.isVoice)
+            VoiceBubble(file: m.file, mine: mine, seconds: m.voiceSeconds)
           else if (m.hasFile && m.isImage)
             GestureDetector(
               onTap: onImageTap,
