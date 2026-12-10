@@ -48,6 +48,7 @@ class ApiClient {
     Map<String, Object?>? query,
     Map<String, Object?> fields = const {},
     List<ApiFile> files = const [],
+    Duration? timeout,
   }) async {
     final request = http.MultipartRequest(method, _uri(path, query));
     request.headers.addAll(_headers());
@@ -63,7 +64,7 @@ class ApiClient {
         ),
       );
     }
-    return _execute(request);
+    return _execute(request, timeout: timeout);
   }
 
   Future<dynamic> _send(
@@ -81,9 +82,15 @@ class ApiClient {
     return _execute(request);
   }
 
-  Future<dynamic> _execute(http.BaseRequest request) async {
+  /// `timeout` — барои файлҳои калон (видео) метавонад аз [ApiConfig.timeout] зиёд бошад.
+  Future<dynamic> _execute(
+    http.BaseRequest request, {
+    Duration? timeout,
+  }) async {
     try {
-      final streamed = await _http.send(request).timeout(ApiConfig.timeout);
+      final streamed = await _http
+          .send(request)
+          .timeout(timeout ?? ApiConfig.timeout);
       return _handle(await http.Response.fromStream(streamed));
     } on TimeoutException {
       throw const ApiException('Сервер ҷавоб надод. Боз кӯшиш кунед.');
