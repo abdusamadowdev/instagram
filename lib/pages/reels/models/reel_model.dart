@@ -91,6 +91,9 @@ class ReelCommentModel {
   /// Like-и ман (дар дастгоҳ, ниг. CommentLikeStorage).
   bool isLiked = false;
 
+  /// Сервер шумораи like-и шарҳро намедиҳад — танҳо like-и худам (0 ё 1).
+  int get likeCount => isLiked ? 1 : 0;
+
   /// Агар матн бо `@ном` сар шавад — ин ҷавоб ба он кас аст.
   bool get isReply => text.startsWith('@');
 

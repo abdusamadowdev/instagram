@@ -305,13 +305,29 @@ class _CommentTile extends StatelessWidget {
               ],
             ),
           ),
-          IconButton(
-            onPressed: onLike,
-            visualDensity: VisualDensity.compact,
-            icon: Icon(
-              comment.isLiked ? Icons.favorite : Icons.favorite_border,
-              size: 16,
-              color: comment.isLiked ? AppColors.like : AppColors.textSecondary,
+          // ❤ ва шумораи like зераш (мисли Instagram).
+          GestureDetector(
+            onTap: onLike,
+            behavior: HitTestBehavior.opaque,
+            child: SizedBox(
+              width: 40,
+              child: Column(
+                children: [
+                  const SizedBox(height: AppSizes.xs),
+                  Icon(
+                    comment.isLiked ? Icons.favorite : Icons.favorite_border,
+                    size: 16,
+                    color: comment.isLiked
+                        ? AppColors.like
+                        : AppColors.textSecondary,
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    comment.likeCount > 0 ? '${comment.likeCount}' : '',
+                    style: AppTextStyles.caption,
+                  ),
+                ],
+              ),
             ),
           ),
         ],
