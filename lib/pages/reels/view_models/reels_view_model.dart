@@ -145,8 +145,9 @@ class ReelsViewModel extends BaseViewModel {
     }
   }
 
-  Future<void> toggleFollow(ReelModel reel) async {
-    if (reel.userId.isEmpty) return;
+  /// Хато бошад — матни хаторо бармегардонад (барои SnackBar), вагарна null.
+  Future<String?> toggleFollow(ReelModel reel) async {
+    if (reel.userId.isEmpty) return 'Follow: userId is empty';
     final was = reel.isFollowing;
     _setFollowing(reel.userId, !was);
     try {
@@ -155,9 +156,11 @@ class ReelsViewModel extends BaseViewModel {
       } else {
         await _service.follow(reel.userId);
       }
-    } catch (_) {
+    } catch (e) {
       _setFollowing(reel.userId, was);
+      return 'Follow: $e';
     }
+    return null;
   }
 
   /// Ҳамаи reel-ҳои ҳамин муаллиф якбора иваз мешаванд.

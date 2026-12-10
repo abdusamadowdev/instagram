@@ -255,7 +255,13 @@ class _ReelsPagerState extends State<_ReelsPager> {
               onLike: () => vm.toggleLike(reel),
               onDoubleTapLike: () => vm.likeByDoubleTap(reel),
               onSave: () => vm.addFavorite(reel),
-              onFollow: () => vm.toggleFollow(reel),
+              onFollow: () async {
+                final error = await vm.toggleFollow(reel);
+                if (error != null && context.mounted) {
+                  ScaffoldMessenger.of(context)
+                      .showSnackBar(SnackBar(content: Text(error)));
+                }
+              },
               onShare: () => _share(reel),
               onRepost: () => vm.toggleRepost(reel),
               onComments: () => showReelComments(
