@@ -1,9 +1,11 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:team3/pages/reels/models/reel_model.dart';
 import 'package:team3/pages/reels/widgets/format_count.dart';
 import 'package:team3/pages/reels/widgets/reel_player.dart';
+import 'package:team3/shared/api/api_config.dart';
 import 'package:team3/shared/design/app_colors.dart';
 import 'package:team3/shared/design/app_sizes.dart';
 import 'package:team3/shared/design/app_text_styles.dart';
@@ -145,18 +147,60 @@ class _Actions extends StatelessWidget {
           icon: reel.isFavorite ? Icons.bookmark : Icons.bookmark_border,
           onTap: onSave,
         ),
-        // Муқоваи аудио: квадрати хурд бо акси муаллиф.
-        Container(
-          width: 28,
-          height: 28,
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(6),
-            border: Border.all(color: AppColors.onDark, width: 1.5),
-          ),
-          clipBehavior: Clip.antiAlias,
-          child: AvatarView(image: reel.userImage, size: 26),
+        // «≡» — менюи иловагӣ, мисли Instagram.
+        _ActionButton(
+          icon: Icons.short_text_rounded,
+          mirror: true,
+          onTap: () => _showMore(context),
         ),
       ],
+    );
+  }
+
+  void _showMore(BuildContext context) {
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: AppColors.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(AppSizes.radiusLarge),
+        ),
+      ),
+      builder: (sheet) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: Icon(
+                reel.isFavorite ? Icons.bookmark : Icons.bookmark_border,
+              ),
+              title: Text(
+                reel.isFavorite ? 'Убрать из сохранённого' : 'Сохранить',
+                style: AppTextStyles.body,
+              ),
+              onTap: () {
+                Navigator.pop(sheet);
+                onSave();
+              },
+            ),
+            ListTile(
+              leading: const Icon(Icons.link),
+              title: Text('Копировать ссылку', style: AppTextStyles.body),
+              onTap: () {
+                Clipboard.setData(
+                  ClipboardData(text: ApiConfig.imageUrl(reel.video)),
+                );
+                Navigator.pop(sheet);
+                ScaffoldMessenger.of(context)
+                  ..hideCurrentSnackBar()
+                  ..showSnackBar(
+                    const SnackBar(content: Text('Ссылка скопирована')),
+                  );
+              },
+            ),
+          ],
+        ),
+      ),
     );
   }
 }
@@ -180,7 +224,7 @@ class _ActionButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    Widget iconWidget = Icon(icon, color: color, size: 30);
+    Widget iconWidget = Icon(icon, color: color, size: 28);
     if (rotate != 0) {
       iconWidget = Transform.rotate(angle: rotate, child: iconWidget);
     }
@@ -195,19 +239,19 @@ class _ActionButton extends StatelessWidget {
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
       child: Padding(
-        padding: const EdgeInsets.only(bottom: 20),
+        padding: const EdgeInsets.only(bottom: 18),
         child: SizedBox(
-          width: 56,
+          width: 60,
           child: Column(
             children: [
               iconWidget,
               if (label.isNotEmpty) ...[
-                const SizedBox(height: 6),
+                const SizedBox(height: 5),
                 Text(
                   label,
                   maxLines: 1,
                   style: AppTextStyles.onDark.copyWith(
-                    fontSize: 13,
+                    fontSize: 12.5,
                     fontWeight: FontWeight.w500,
                   ),
                 ),
@@ -301,7 +345,47 @@ class _Info extends StatelessWidget {
             ),
           ),
         ],
+        if (_likesLine.isNotEmpty) ...[
+          const SizedBox(height: AppSizes.s),
+          Row(
+            children: [
+              const Icon(Icons.favorite, size: 14, color: AppColors.onDark),
+              const SizedBox(width: AppSizes.xs + 2),
+              Flexible(
+                child: Text(
+                  _likesLine,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTextStyles.onDark.copyWith(
+                    fontSize: 13,
+                    color: AppColors.onDark.withValues(alpha: 0.85),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ],
       ],
     );
+  }
+
+  /// «Нравится вам и ещё 143 794». Сервер номи дигаронро намедиҳад —
+  /// бинобар ин танҳо «вам» ва шумора.
+  String get _likesLine {
+    final n = reel.likeCount;
+    if (n <= 0) return '';
+    if (!reel.isLiked) return 'Нравится: ${_spaced(n)}';
+    return n == 1 ? 'Нравится вам' : 'Нравится вам и ещё ${_spaced(n - 1)}';
+  }
+
+  /// 143794 → «143 794».
+  static String _spaced(int n) {
+    final s = '$n';
+    final buf = StringBuffer();
+    for (var i = 0; i < s.length; i++) {
+      if (i > 0 && (s.length - i) % 3 == 0) buf.write(' ');
+      buf.write(s[i]);
+    }
+    return buf.toString();
   }
 }
