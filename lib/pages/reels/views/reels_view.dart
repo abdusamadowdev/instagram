@@ -7,6 +7,7 @@ import 'package:team3/shared/design/app_text_styles.dart';
 import 'package:team3/shared/mvvm/view_model_builder.dart';
 import 'package:team3/shared/widgets/avatar_view.dart';
 import 'package:team3/shared/widgets/network_image_view.dart';
+import 'package:team3/shared/widgets/share_sheet.dart';
 import 'package:team3/shared/widgets/state_view.dart';
 import 'package:team3/shared/widgets/video_view.dart';
 
@@ -151,6 +152,20 @@ class _ReelPage extends StatelessWidget {
               ),
               const SizedBox(height: AppSizes.xs),
               Text('${reel.commentCount}', style: AppTextStyles.onDark),
+              const SizedBox(height: AppSizes.s),
+              // ➤ ФИРИСТОДАН ба чат
+              IconButton(
+                icon: Transform.rotate(
+                  angle: -0.5,
+                  child: const Icon(
+                    Icons.send_outlined,
+                    color: AppColors.onDark,
+                    size: 28,
+                  ),
+                ),
+                onPressed: () =>
+                    showShareSheet(context, postId: reel.id, reel: true),
+              ),
             ],
           ),
         ),

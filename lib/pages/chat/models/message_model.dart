@@ -54,6 +54,23 @@ class MessageModel {
   // ▶ Ин паём реаксия аст?
   bool get isReaction => text.startsWith(reactionMark);
 
+  // ----- ПОСТ / REEL, КИ БА ЧАТ ФИРИСТОДА ШУД -----
+  // Матн: «🔗share:<post|reel>:<postId>» — дар чат ҳамчун корт нишон дода мешавад.
+  static const String shareMark = '🔗share:';
+
+  static String encodeShare({required bool reel, required int postId}) =>
+      '$shareMark${reel ? 'reel' : 'post'}:$postId';
+
+  // ▶ Ин паём пост/reel-и фиристодашуда аст?
+  bool get isShare => text.startsWith(shareMark) && sharePostId != null;
+
+  bool get shareIsReel => text.startsWith('${shareMark}reel:');
+
+  int? get sharePostId {
+    if (!text.startsWith(shareMark)) return null;
+    return int.tryParse(text.split(':').last.trim());
+  }
+
   // ----- INSTANT (сурати лаҳзаина, 24 соат) -----
   // Матн: «📸instant:<groupId>:<caption>» + файл. Як instant ба ҳамаи
   // ҳамсуҳбатон фиристода мешавад; groupId онҳоро дар архив якҷоя мекунад.
@@ -127,6 +144,7 @@ class MessageModel {
           : 'Ба паёми шумо $reactionEmoji гузошт';
     }
     if (isInstant) return '${who}Instant 📸';
+    if (isShare) return shareIsReel ? '${who}Reel 🎬' : '$whoПост 🖼';
     if (hasFile && text.isEmpty) {
       return isImage ? '$whoСурат 📷' : '$whoФайл 📎';
     }

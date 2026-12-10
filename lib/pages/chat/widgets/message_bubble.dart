@@ -5,6 +5,7 @@
 // ==========================================================
 import 'package:flutter/material.dart';
 import 'package:team3/pages/chat/models/message_model.dart';
+import 'package:team3/pages/chat/widgets/shared_post_card.dart';
 import 'package:team3/shared/design/app_colors.dart';
 import 'package:team3/shared/design/app_sizes.dart';
 import 'package:team3/shared/design/app_text_styles.dart';
@@ -23,7 +24,11 @@ class MessageBubble extends StatelessWidget {
     required this.reactions,
     required this.onLongPress,
     required this.onImageTap,
+    this.chatId = 0,
   });
+
+  /// Барои корти пост/reel (ҷавоб аз саҳифаи пурра ба ҳамин чат).
+  final int chatId;
 
   final MessageModel message;
   final bool mine;
@@ -48,7 +53,15 @@ class MessageBubble extends StatelessWidget {
             ? CrossAxisAlignment.end
             : CrossAxisAlignment.start,
         children: [
-          if (m.hasFile && m.isImage)
+          // ▶ Пост / reel-и фиристодашуда → корт.
+          if (m.isShare)
+            SharedPostCard(
+              postId: m.sharePostId!,
+              reel: m.shareIsReel,
+              chatId: chatId,
+              onLongPress: onLongPress,
+            )
+          else if (m.hasFile && m.isImage)
             GestureDetector(
               onTap: onImageTap,
               child: ClipRRect(
@@ -85,7 +98,7 @@ class MessageBubble extends StatelessWidget {
                 ],
               ),
             ),
-          if (m.text.isNotEmpty) ...[
+          if (m.text.isNotEmpty && !m.isShare) ...[
             if (m.hasFile) const SizedBox(height: AppSizes.xs),
             _box(
               maxW,
