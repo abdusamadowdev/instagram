@@ -96,10 +96,13 @@ class MessageModel {
       '$instantMark$groupId:${caption.trim()}';
 
   // ▶ Ин паём instant аст?
-  bool get isInstant => text.startsWith(instantMark);
+  // Акси фаврии барномаи шахсӣ: «⚡instant» + имзо дар сатри дуюм.
+  bool get isInstant =>
+      text.startsWith(instantMark) || text.startsWith('⚡instant');
 
   String get instantGroup {
     if (!isInstant) return '';
+    if (text.startsWith('⚡instant')) return 'p$id';
     final rest = text.substring(instantMark.length);
     final i = rest.indexOf(':');
     return i < 0 ? rest : rest.substring(0, i);
@@ -107,6 +110,9 @@ class MessageModel {
 
   String get instantCaption {
     if (!isInstant) return '';
+    if (text.startsWith('⚡instant')) {
+      return text.contains('\n') ? text.substring(text.indexOf('\n') + 1) : '';
+    }
     final rest = text.substring(instantMark.length);
     final i = rest.indexOf(':');
     return i < 0 ? '' : rest.substring(i + 1);
@@ -141,7 +147,29 @@ class MessageModel {
 
   /// Паёми хизматии пинҳон (typing / seen / занг).
   /// «📞call:…» — пайвастшавии зангҳои барномаи шахсӣ (SDP) — дар чат намоён нест.
-  bool get isSignal => isTyping || isSeen || (isCall && !isCallLog);
+  bool get isSignal => isTyping || isSeen || isNote || (isCall && !isCallLog);
+
+  // ----- НИШОНАҲОИ БАРНОМАИ ШАХСӢ (то ҳамчун «код» намоён нашаванд) -----
+  // «📝note:{…}»  — заметка (пинҳон);
+  // «🎨theme:<ном>», «🖼bg:<ном>» — мавзӯъ/фони чат → сатри системавӣ;
+  // «📍loc:lat,lng\nном» — ҷойгиршавӣ.
+  bool get isNote => _plain.startsWith('📝note:');
+  bool get isThemeChange => _plain.startsWith('🎨theme:');
+  bool get isBackgroundChange => _plain.startsWith('🖼bg:');
+  bool get isLocation => text.startsWith('📍loc:');
+
+  /// Сатри системавӣ (бе ҳубоб): «… мавзӯи чатро иваз кард».
+  bool get isSystem => isThemeChange || isBackgroundChange;
+
+  /// Координатҳо аз «📍loc:lat,lng».
+  (double, double)? get location {
+    if (!isLocation) return null;
+    final p = _firstLine.substring('📍loc:'.length).split(',');
+    if (p.length != 2) return null;
+    final lat = double.tryParse(p[0]);
+    final lng = double.tryParse(p[1]);
+    return lat == null || lng == null ? null : (lat, lng);
+  }
 
   // ▶ ЗАНГ (аз барномаи дигар): «📞call:<id>:offer|answer|end|decline|log:…».
   static const String callMark = '📞call:';
@@ -217,6 +245,15 @@ class MessageModel {
   // ▶ МАТНИ ТОЗА (бе аломатҳои reply / forward).
   String get body {
     if (isCallLog) return callLogText;
+    if (isThemeChange) return '🎨 Мавзӯи чат иваз шуд';
+    if (isBackgroundChange) return '🖼 Фони чат иваз шуд';
+    if (isLocation) {
+      final l = location;
+      final name = _afterFirstLine.trim();
+      return '📍 ${name.isEmpty ? 'Ҷойгиршавӣ' : name}'
+          '${l == null ? '' : '\n${l.$1.toStringAsFixed(5)}, ${l.$2.toStringAsFixed(5)}'}';
+    }
+    if (isInstant) return instantCaption;
     var b = text;
     if (isForwarded || isReply) b = _afterFirstLine;
     // Нишонаҳои «🎤voice» / «🎬video» (аз барномаи шахсӣ) нишон дода намешаванд.

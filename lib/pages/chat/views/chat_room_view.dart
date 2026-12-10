@@ -231,6 +231,22 @@ class _ChatRoomViewState extends State<ChatRoomView> {
                           (prev?.sentAt == null ||
                               m.sentAt!.difference(prev!.sentAt!).inMinutes >
                                   15);
+                      // ▶ Сатри системавӣ (мавзӯъ/фон иваз шуд) — хурд, дар мобайн.
+                      if (m.isSystem) {
+                        return Padding(
+                          padding: const EdgeInsets.symmetric(
+                            vertical: AppSizes.s,
+                          ),
+                          child: Center(
+                            child: Text(
+                              mine
+                                  ? 'Шумо: ${m.body}'
+                                  : '${m.userName}: ${m.body}',
+                              style: AppTextStyles.caption,
+                            ),
+                          ),
+                        );
+                      }
                       return Column(
                         children: [
                           if (showTime) TimeDivider(m.sentAt!),
