@@ -19,6 +19,7 @@ import 'package:team3/pages/chat/widgets/message_bubble.dart';
 import 'package:team3/pages/chat/widgets/voice_recorder_bar.dart';
 import 'package:team3/shared/api/api_file.dart';
 import 'package:team3/shared/design/app_colors.dart';
+import 'package:team3/shared/design/app_icons.dart';
 import 'package:team3/shared/design/app_sizes.dart';
 import 'package:team3/shared/design/app_text_styles.dart';
 import 'package:team3/shared/mvvm/view_model_builder.dart';
@@ -402,7 +403,7 @@ class _ChatRoomViewState extends State<ChatRoomView> {
             else ...[
               IconButton(
                 tooltip: 'Паёми овозӣ',
-                icon: const Icon(Icons.mic_none_rounded),
+                icon: const Icon(AppIcons.mic),
                 onPressed: vm.sending
                     ? null
                     : () => setState(() => _recording = true),

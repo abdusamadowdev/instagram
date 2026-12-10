@@ -8,6 +8,7 @@ import 'package:team3/pages/reels/widgets/new_reel_sheet.dart';
 import 'package:team3/pages/reels/widgets/reel_comments_sheet.dart';
 import 'package:team3/pages/reels/widgets/reel_item.dart';
 import 'package:team3/shared/design/app_colors.dart';
+import 'package:team3/shared/design/app_icons.dart';
 import 'package:team3/shared/design/app_sizes.dart';
 import 'package:team3/shared/design/app_text_styles.dart';
 import 'package:team3/shared/mvvm/view_model_builder.dart';
@@ -17,12 +18,15 @@ import 'package:team3/shared/widgets/state_view.dart';
 
 /// Reels мисли Instagram: лентаи амудӣ дар тамоми экран, видео худ ба худ бозӣ мекунад.
 class ReelsView extends StatelessWidget {
-  const ReelsView({super.key});
+  const ReelsView({super.key, this.createViewModel});
+
+  /// Барои тестҳо/скриншотҳо.
+  final ReelsViewModel Function()? createViewModel;
 
   @override
   Widget build(BuildContext context) {
     return ViewModelBuilder<ReelsViewModel>(
-      create: ReelsViewModel.new,
+      create: createViewModel ?? ReelsViewModel.new,
       onReady: (vm) => vm.load(),
       builder: (context, vm) => Scaffold(
         // Заминаи тира мисли Instagram (на сиёҳи пурра).
@@ -46,8 +50,8 @@ class ReelsView extends StatelessWidget {
                 isEmpty: vm.shown.isEmpty,
                 onRetry: vm.load,
                 emptyText: vm.friendsOnly
-                    ? 'У друзей пока нет Reels'
-                    : 'Reels пока нет',
+                    ? 'No reels from friends yet'
+                    : 'No reels yet',
                 // Иваз шудани «Reels / Друзья» лентаро аз аввал сар мекунад.
                 child: _ReelsPager(key: ValueKey(vm.friendsOnly), vm: vm),
               ),
@@ -85,7 +89,7 @@ class _ReelsHeader extends StatelessWidget {
             onPressed: () async {
               if (await showNewReelSheet(context)) vm.load();
             },
-            icon: const Icon(Icons.add, color: AppColors.onDark, size: 32),
+            icon: const Icon(AppIcons.plus, color: AppColors.onDark, size: 30),
           ),
           Expanded(
             child: Row(
@@ -93,24 +97,14 @@ class _ReelsHeader extends StatelessWidget {
               children: [
                 GestureDetector(
                   onTap: () => vm.setFriendsOnly(false),
-                  child: Row(
-                    children: [
-                      Text('Reels', style: tab(!vm.friendsOnly)),
-                      Icon(
-                        Icons.keyboard_arrow_down,
-                        color: vm.friendsOnly
-                            ? AppColors.storySeen
-                            : AppColors.onDark,
-                      ),
-                    ],
-                  ),
+                  child: Text('Reels', style: tab(!vm.friendsOnly)),
                 ),
                 const SizedBox(width: AppSizes.l),
                 GestureDetector(
                   onTap: () => vm.setFriendsOnly(true),
                   child: Row(
                     children: [
-                      Text('Друзья', style: tab(vm.friendsOnly)),
+                      Text('Friends', style: tab(vm.friendsOnly)),
                       const SizedBox(width: AppSizes.s),
                       _StackedAvatars(images: avatars),
                     ],
@@ -119,8 +113,15 @@ class _ReelsHeader extends StatelessWidget {
               ],
             ),
           ),
-          // Ҷои баробар бо «+», то сарлавҳа дар марказ бошад.
-          const SizedBox(width: 48),
+          // Филтр: «Reels» ↔ «Friends» (мисли тугмаи ⚙ дар Instagram).
+          IconButton(
+            onPressed: () => vm.setFriendsOnly(!vm.friendsOnly),
+            icon: const Icon(
+              AppIcons.filter,
+              color: AppColors.onDark,
+              size: 30,
+            ),
+          ),
         ],
       ),
     );
@@ -261,7 +262,13 @@ class _ReelsPagerState extends State<_ReelsPager> {
               onLike: () => vm.toggleLike(reel),
               onDoubleTapLike: () => vm.likeByDoubleTap(reel),
               onSave: () => vm.addFavorite(reel),
-              onFollow: () => vm.toggleFollow(reel),
+              onFollow: () async {
+                final error = await vm.toggleFollow(reel);
+                if (error != null && context.mounted) {
+                  ScaffoldMessenger.of(context)
+                      .showSnackBar(SnackBar(content: Text(error)));
+                }
+              },
               onShare: () => _share(reel),
               onRepost: () => vm.toggleRepost(reel),
               onComments: () => showReelComments(

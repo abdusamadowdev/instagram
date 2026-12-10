@@ -67,7 +67,7 @@ class _NewReelSheetState extends State<NewReelSheet> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
-              'Новое видео Reels',
+              'New reel',
               style: AppTextStyles.title,
               textAlign: TextAlign.center,
             ),
@@ -76,7 +76,7 @@ class _NewReelSheetState extends State<NewReelSheet> {
               OutlinedButton.icon(
                 onPressed: vm.isLoading ? null : () => _pick(vm),
                 icon: const Icon(Icons.video_library_outlined),
-                label: const Text('Выбрать видео'),
+                label: const Text('Choose video'),
               )
             else
               ListTile(
@@ -98,7 +98,7 @@ class _NewReelSheetState extends State<NewReelSheet> {
               controller: _caption,
               enabled: !vm.isLoading,
               maxLines: 3,
-              decoration: const InputDecoration(hintText: 'Добавьте подпись...'),
+              decoration: const InputDecoration(hintText: 'Write a caption...'),
             ),
             if (vm.error != null) ...[
               const SizedBox(height: AppSizes.s),
@@ -116,7 +116,7 @@ class _NewReelSheetState extends State<NewReelSheet> {
                       height: 20,
                       child: CircularProgressIndicator(strokeWidth: 2),
                     )
-                  : const Text('Поделиться'),
+                  : const Text('Share'),
             ),
           ],
         ),

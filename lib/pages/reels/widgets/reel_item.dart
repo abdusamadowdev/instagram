@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:team3/pages/reels/models/reel_model.dart';
@@ -7,6 +5,7 @@ import 'package:team3/pages/reels/widgets/format_count.dart';
 import 'package:team3/pages/reels/widgets/reel_player.dart';
 import 'package:team3/shared/api/api_config.dart';
 import 'package:team3/shared/design/app_colors.dart';
+import 'package:team3/shared/design/app_icons.dart';
 import 'package:team3/shared/design/app_sizes.dart';
 import 'package:team3/shared/design/app_text_styles.dart';
 import 'package:team3/shared/widgets/avatar_view.dart';
@@ -121,36 +120,30 @@ class _Actions extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         _ActionButton(
-          icon: reel.isLiked ? Icons.favorite : Icons.favorite_border,
+          icon: reel.isLiked ? AppIcons.liked : AppIcons.like,
           color: reel.isLiked ? AppColors.like : AppColors.onDark,
           label: formatCount(reel.likeCount),
           onTap: onLike,
         ),
         _ActionButton(
-          icon: Icons.chat_bubble_outline,
+          icon: AppIcons.comment,
           label: formatCount(reel.commentCount),
           onTap: onComments,
-          mirror: true,
         ),
         _ActionButton(
-          icon: Icons.repeat_rounded,
+          icon: AppIcons.repost,
           color: reel.isReposted ? AppColors.success : AppColors.onDark,
           label: reel.isReposted ? '1' : '',
           onTap: onRepost,
         ),
+        _ActionButton(icon: AppIcons.share, onTap: onShare),
         _ActionButton(
-          icon: Icons.send_outlined,
-          onTap: onShare,
-          rotate: -0.45,
-        ),
-        _ActionButton(
-          icon: reel.isFavorite ? Icons.bookmark : Icons.bookmark_border,
+          icon: reel.isFavorite ? AppIcons.saved : AppIcons.save,
           onTap: onSave,
         ),
-        // «≡» — менюи иловагӣ, мисли Instagram.
+        // «=» — менюи reel, мисли Instagram.
         _ActionButton(
-          icon: Icons.short_text_rounded,
-          mirror: true,
+          icon: AppIcons.moreLines,
           onTap: () => _showMore(context),
         ),
       ],
@@ -175,7 +168,7 @@ class _Actions extends StatelessWidget {
                 reel.isFavorite ? Icons.bookmark : Icons.bookmark_border,
               ),
               title: Text(
-                reel.isFavorite ? 'Убрать из сохранённого' : 'Сохранить',
+                reel.isFavorite ? 'Remove from saved' : 'Save',
                 style: AppTextStyles.body,
               ),
               onTap: () {
@@ -185,7 +178,7 @@ class _Actions extends StatelessWidget {
             ),
             ListTile(
               leading: const Icon(Icons.link),
-              title: Text('Копировать ссылку', style: AppTextStyles.body),
+              title: Text('Copy link', style: AppTextStyles.body),
               onTap: () {
                 Clipboard.setData(
                   ClipboardData(text: ApiConfig.imageUrl(reel.video)),
@@ -194,7 +187,7 @@ class _Actions extends StatelessWidget {
                 ScaffoldMessenger.of(context)
                   ..hideCurrentSnackBar()
                   ..showSnackBar(
-                    const SnackBar(content: Text('Ссылка скопирована')),
+                    const SnackBar(content: Text('Link copied')),
                   );
               },
             ),
@@ -211,30 +204,16 @@ class _ActionButton extends StatelessWidget {
     required this.onTap,
     this.label = '',
     this.color = AppColors.onDark,
-    this.rotate = 0,
-    this.mirror = false,
   });
 
   final IconData icon;
   final VoidCallback onTap;
   final String label;
   final Color color;
-  final double rotate;
-  final bool mirror;
 
   @override
   Widget build(BuildContext context) {
-    Widget iconWidget = Icon(icon, color: color, size: 28);
-    if (rotate != 0) {
-      iconWidget = Transform.rotate(angle: rotate, child: iconWidget);
-    }
-    if (mirror) {
-      iconWidget = Transform(
-        alignment: Alignment.center,
-        transform: Matrix4.rotationY(math.pi),
-        child: iconWidget,
-      );
-    }
+    final iconWidget = Icon(icon, color: color, size: 31);
     return GestureDetector(
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
@@ -321,11 +300,11 @@ class _Info extends StatelessWidget {
                     vertical: 6,
                   ),
                   decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: AppColors.onDark),
+                    borderRadius: BorderRadius.circular(10),
+                    border: Border.all(color: AppColors.onDark, width: 1.2),
                   ),
                   child: Text(
-                    reel.isFollowing ? 'Вы подписаны' : 'Подписаться',
+                    reel.isFollowing ? 'Following' : 'Follow',
                     style: userStyle.copyWith(fontSize: 14),
                   ),
                 ),
@@ -374,8 +353,8 @@ class _Info extends StatelessWidget {
   String get _likesLine {
     final n = reel.likeCount;
     if (n <= 0) return '';
-    if (!reel.isLiked) return 'Нравится: ${_spaced(n)}';
-    return n == 1 ? 'Нравится вам' : 'Нравится вам и ещё ${_spaced(n - 1)}';
+    if (!reel.isLiked) return '${_spaced(n)} likes';
+    return n == 1 ? 'Liked by you' : 'Liked by you and ${_spaced(n - 1)} others';
   }
 
   /// 143794 → «143 794».

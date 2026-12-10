@@ -93,7 +93,7 @@ class _ReelCommentsSheetState extends State<ReelCommentsSheet> {
       _controller.clear();
       _replyTo = null;
     } catch (e) {
-      _error = 'Шарҳ фиристода нашуд';
+      _error = 'Comment was not sent';
     } finally {
       if (mounted) setState(() => _sending = false);
     }
@@ -120,14 +120,14 @@ class _ReelCommentsSheetState extends State<ReelCommentsSheet> {
             ),
             Padding(
               padding: const EdgeInsets.symmetric(vertical: AppSizes.m),
-              child: Text('Комментарии', style: AppTextStyles.title),
+              child: Text('Comments', style: AppTextStyles.title),
             ),
             const Divider(height: 1, color: AppColors.divider),
             Expanded(
               child: comments.isEmpty
                   ? Center(
                       child: Text(
-                        'Комментариев пока нет.\nНачните переписку.',
+                        'No comments yet.\nStart the conversation.',
                         textAlign: TextAlign.center,
                         style: AppTextStyles.secondary,
                       ),
@@ -150,7 +150,7 @@ class _ReelCommentsSheetState extends State<ReelCommentsSheet> {
                   children: [
                     Expanded(
                       child: Text(
-                        'Ответ @$_replyTo',
+                        'Replying to @$_replyTo',
                         overflow: TextOverflow.ellipsis,
                         style: AppTextStyles.secondary,
                       ),
@@ -191,7 +191,7 @@ class _ReelCommentsSheetState extends State<ReelCommentsSheet> {
                         onSubmitted: (_) => _send(),
                         style: AppTextStyles.body,
                         decoration: InputDecoration(
-                          hintText: 'Добавьте комментарий...',
+                          hintText: 'Add a comment...',
                           hintStyle: AppTextStyles.secondary,
                           border: InputBorder.none,
                           enabledBorder: InputBorder.none,
@@ -210,10 +210,7 @@ class _ReelCommentsSheetState extends State<ReelCommentsSheet> {
                           )
                         : TextButton(
                             onPressed: _send,
-                            child: Text(
-                              'Опубликовать',
-                              style: AppTextStyles.link,
-                            ),
+                            child: Text('Post', style: AppTextStyles.link),
                           ),
                   ],
                 ),
@@ -296,7 +293,7 @@ class _CommentTile extends StatelessWidget {
                 GestureDetector(
                   onTap: onReply,
                   child: Text(
-                    'Ответить',
+                    'Reply',
                     style: AppTextStyles.caption.copyWith(
                       fontWeight: FontWeight.w600,
                     ),

@@ -46,9 +46,9 @@ class ReelModel {
 
   factory ReelModel.fromJson(Map<String, dynamic> json) {
     final files = JsonReader.strings(json, const ['images', 'files']);
-    final comments = JsonReader.list(
-      json['comments'],
-    ).map(ReelCommentModel.fromJson).toList();
+    final comments = JsonReader.list(json['comments'])
+        .map(ReelCommentModel.fromJson)
+        .toList();
     final content = JsonReader.string(json, const ['content']);
     return ReelModel(
       id: JsonReader.integer(json, const ['postId', 'id']),
