@@ -1,24 +1,35 @@
+// Соҳиб: Sino.
+//
 // ===================== ХАРИТАИ ФАЙЛ =====================
-// Вазифа: ВИДЕОИ ОДДӢ ДАР ЧАТ (на reels — бе нишони reels).
-//  ChatVideoThumb — дар ҳубоб: кадри аввал (220×360), ▶ дар мобайн, вақт.
+// Вазифа: ВИДЕОИ ОДДӢ ДАР ЧАТ (на reels — бе нишони 🎬).
+//  ChatVideoThumb — дар ҳубоб: кадри аввал + ▶ дар мобайн + давомнокӣ.
 //  openChatVideo  — пахш → тамоми экран, заминаи сиёҳ:
-//    ✕ пӯшидан · видео (пахш → pause/play) · вақт · хати пешрафт · 🔊.
+//    ✕ пӯшидан · ⬇ сабт · видео (пахш → pause/play) · хати пешрафт · 🔊.
 // (Ҷустуҷӯ: "▶" — шарҳи ҳар қисм дар поён)
 // ==========================================================
 import 'package:flutter/material.dart';
-import 'package:team3/shared/api/api_config.dart';
-import 'package:team3/shared/design/app_colors.dart';
-import 'package:team3/shared/design/app_text_styles.dart';
 import 'package:video_player/video_player.dart';
 
-String _fmt(Duration d) =>
-    '${d.inMinutes}:${(d.inSeconds % 60).toString().padLeft(2, '0')}';
+import 'package:team3/pages/chat/services/api_endpoints.dart';
+import 'package:team3/shared/design/chat_colors.dart';
 
-// ▶ ВИДЕО ДАР ҲУБОБ.
+// ▶ ВИДЕО ДАР ҲУБОБ: кадри аввал + ▶; пахш → тамоми экран.
 class ChatVideoThumb extends StatefulWidget {
-  const ChatVideoThumb({super.key, required this.file});
+  final String fileName;
+  final VoidCallback? onSave;
 
-  final String file;
+  /// ✈ дар паҳлӯ — фиристодан ба чати дигар.
+  final VoidCallback? onForward;
+
+  /// Паёми ман? (тугмаи ✈ — чап; вагарна рост)
+  final bool mine;
+  const ChatVideoThumb({
+    super.key,
+    required this.fileName,
+    this.onSave,
+    this.onForward,
+    this.mine = false,
+  });
 
   @override
   State<ChatVideoThumb> createState() => _ChatVideoThumbState();
@@ -26,7 +37,7 @@ class ChatVideoThumb extends StatefulWidget {
 
 class _ChatVideoThumbState extends State<ChatVideoThumb> {
   late final VideoPlayerController _v = VideoPlayerController.networkUrl(
-    Uri.parse(ApiConfig.imageUrl(widget.file)),
+    Uri.parse(ApiEndpoints.file(widget.fileName)),
   );
   bool _ready = false;
   bool _failed = false;
@@ -51,65 +62,118 @@ class _ChatVideoThumbState extends State<ChatVideoThumb> {
     super.dispose();
   }
 
+  String _fmt(Duration d) =>
+      '${d.inMinutes}:${(d.inSeconds % 60).toString().padLeft(2, '0')}';
+
+  // ▶ ТАРҲ (мисли корти reels, вале бе нишони reels):
+  //   видео тамоми кортро мегирад (220×360), ▶ дар мобайн, вақт дар поён-чап;
+  //   дар паҳлӯ (✈) — фиристодан ба чати дигар.
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: () => openChatVideo(context, widget.file),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(18),
-        child: SizedBox(
-          width: 220,
-          height: 360,
-          child: Stack(
-            fit: StackFit.expand,
-            children: [
-              Container(color: AppColors.dark),
-              if (_ready)
-                FittedBox(
-                  fit: BoxFit.cover,
-                  clipBehavior: Clip.hardEdge,
-                  child: SizedBox(
-                    width: _v.value.size.width,
-                    height: _v.value.size.height,
-                    child: VideoPlayer(_v),
-                  ),
-                ),
-              Center(
-                child: Icon(
-                  _failed
-                      ? Icons.videocam_off_outlined
-                      : Icons.play_arrow_rounded,
-                  size: _failed ? 32 : 64,
-                  color: AppColors.onDark,
-                ),
-              ),
-              if (_ready)
-                Positioned(
-                  left: 10,
-                  bottom: 8,
-                  child: Text(
-                    _fmt(_v.value.duration),
-                    style: AppTextStyles.caption.copyWith(
-                      color: AppColors.onDark,
-                      fontWeight: FontWeight.w600,
+    final card = MouseRegion(
+      cursor: SystemMouseCursors.click,
+      child: GestureDetector(
+        onTap: () =>
+            openChatVideo(context, widget.fileName, onSave: widget.onSave),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(18),
+          child: SizedBox(
+            width: 220,
+            height: 360,
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                Container(color: ChatColors.splashBackground),
+                if (_ready)
+                  FittedBox(
+                    fit: BoxFit.cover,
+                    clipBehavior: Clip.hardEdge,
+                    child: SizedBox(
+                      width: _v.value.size.width,
+                      height: _v.value.size.height,
+                      child: VideoPlayer(_v),
                     ),
                   ),
-                ),
-            ],
+                if (_failed)
+                  const Center(
+                    child: Icon(
+                      Icons.videocam_off_outlined,
+                      color: ChatColors.hint,
+                    ),
+                  )
+                else
+                  const Center(
+                    child: Icon(
+                      Icons.play_arrow_rounded,
+                      size: 64,
+                      color: ChatColors.white,
+                      shadows: [Shadow(blurRadius: 8)],
+                    ),
+                  ),
+                if (_ready)
+                  Positioned(
+                    left: 10,
+                    bottom: 8,
+                    child: Text(
+                      _fmt(_v.value.duration),
+                      style: const TextStyle(
+                        color: ChatColors.white,
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w600,
+                        shadows: [Shadow(blurRadius: 4)],
+                      ),
+                    ),
+                  ),
+              ],
+            ),
           ),
         ),
       ),
+    );
+    if (widget.onForward == null) return card;
+    final send = Material(
+      color: ChatColors.tonalButton,
+      shape: const CircleBorder(),
+      child: InkWell(
+        customBorder: const CircleBorder(),
+        onTap: widget.onForward,
+        child: const Tooltip(
+          message: 'Фиристодан',
+          child: SizedBox(
+            width: 40,
+            height: 40,
+            child: Icon(
+              Icons.send_outlined,
+              color: ChatColors.textPrimary,
+              size: 20,
+            ),
+          ),
+        ),
+      ),
+    );
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: widget.mine
+          // Flexible — дар экрани танг корт хурд мешавад (бе overflow).
+          ? [send, const SizedBox(width: 8), Flexible(child: card)]
+          : [Flexible(child: card), const SizedBox(width: 8), send],
     );
   }
 }
 
 // ▶ ТАМОМИ ЭКРАН (заминаи сиёҳ).
-Future<void> openChatVideo(BuildContext context, String file) {
+Future<void> openChatVideo(
+  BuildContext context,
+  String fileName, {
+  VoidCallback? onSave,
+}) {
   return Navigator.of(context, rootNavigator: true).push(
     PageRouteBuilder(
       opaque: true,
+      barrierColor: ChatColors.splashBackground,
       transitionDuration: const Duration(milliseconds: 200),
-      pageBuilder: (_, _, _) => _ChatVideoPage(file: file),
+      pageBuilder: (_, _, _) =>
+          _ChatVideoPage(fileName: fileName, onSave: onSave),
       transitionsBuilder: (_, a, _, child) =>
           FadeTransition(opacity: a, child: child),
     ),
@@ -117,9 +181,9 @@ Future<void> openChatVideo(BuildContext context, String file) {
 }
 
 class _ChatVideoPage extends StatefulWidget {
-  const _ChatVideoPage({required this.file});
-
-  final String file;
+  final String fileName;
+  final VoidCallback? onSave;
+  const _ChatVideoPage({required this.fileName, this.onSave});
 
   @override
   State<_ChatVideoPage> createState() => _ChatVideoPageState();
@@ -127,7 +191,7 @@ class _ChatVideoPage extends StatefulWidget {
 
 class _ChatVideoPageState extends State<_ChatVideoPage> {
   late final VideoPlayerController _v = VideoPlayerController.networkUrl(
-    Uri.parse(ApiConfig.imageUrl(widget.file)),
+    Uri.parse(ApiEndpoints.file(widget.fileName)),
   );
   bool _ready = false;
   bool _failed = false;
@@ -159,7 +223,7 @@ class _ChatVideoPageState extends State<_ChatVideoPage> {
     super.dispose();
   }
 
-  // ▶ Pause / play (дар охир → аз аввал).
+  // ▶ Pause / play (охирин → аз аввал).
   void _toggle() {
     if (!_ready) return;
     final v = _v.value;
@@ -171,23 +235,29 @@ class _ChatVideoPageState extends State<_ChatVideoPage> {
     }
   }
 
+  String _fmt(Duration d) =>
+      '${d.inMinutes}:${(d.inSeconds % 60).toString().padLeft(2, '0')}';
+
   @override
   Widget build(BuildContext context) {
     final v = _v.value;
-    final white = AppTextStyles.caption.copyWith(color: AppColors.onDark);
     return Scaffold(
-      backgroundColor: AppColors.dark,
+      backgroundColor: ChatColors.splashBackground,
       body: SafeArea(
         child: Stack(
           children: [
+            // Видео дар мобайн
             Positioned.fill(
               child: GestureDetector(
                 onTap: _toggle,
                 child: Container(
-                  color: AppColors.dark,
+                  color: ChatColors.splashBackground,
                   alignment: Alignment.center,
                   child: _failed
-                      ? Text('Видео кушода нашуд', style: white)
+                      ? const Text(
+                          'Видео кушода нашуд',
+                          style: TextStyle(color: ChatColors.textSecondary),
+                        )
                       : !_ready
                       ? const CircularProgressIndicator(strokeWidth: 2)
                       : AspectRatio(
@@ -202,20 +272,37 @@ class _ChatVideoPageState extends State<_ChatVideoPage> {
                 child: Center(
                   child: Icon(
                     Icons.play_arrow_rounded,
-                    color: AppColors.onDark,
+                    color: ChatColors.white,
                     size: 84,
                   ),
                 ),
               ),
+            // Боло: ✕ ва ⬇
             Positioned(
               left: 4,
+              right: 4,
               top: 4,
-              child: IconButton(
-                tooltip: 'Пӯшидан',
-                icon: const Icon(Icons.close, color: AppColors.onDark),
-                onPressed: () => Navigator.pop(context),
+              child: Row(
+                children: [
+                  IconButton(
+                    tooltip: 'Пӯшидан',
+                    icon: const Icon(Icons.close, color: ChatColors.white),
+                    onPressed: () => Navigator.pop(context),
+                  ),
+                  const Spacer(),
+                  if (widget.onSave != null)
+                    IconButton(
+                      tooltip: 'Сабт кардан',
+                      icon: const Icon(
+                        Icons.download_rounded,
+                        color: ChatColors.white,
+                      ),
+                      onPressed: widget.onSave,
+                    ),
+                ],
               ),
             ),
+            // Поён: вақт · хати пешрафт · 🔊
             if (_ready)
               Positioned(
                 left: 12,
@@ -223,7 +310,13 @@ class _ChatVideoPageState extends State<_ChatVideoPage> {
                 bottom: 8,
                 child: Row(
                   children: [
-                    Text(_fmt(v.position), style: white),
+                    Text(
+                      _fmt(v.position),
+                      style: const TextStyle(
+                        color: ChatColors.white,
+                        fontSize: 12,
+                      ),
+                    ),
                     const SizedBox(width: 8),
                     Expanded(
                       child: VideoProgressIndicator(
@@ -231,25 +324,31 @@ class _ChatVideoPageState extends State<_ChatVideoPage> {
                         allowScrubbing: true,
                         padding: const EdgeInsets.symmetric(vertical: 10),
                         colors: VideoProgressColors(
-                          playedColor: AppColors.onDark,
-                          bufferedColor: AppColors.onDark.withValues(
+                          playedColor: ChatColors.white,
+                          bufferedColor: ChatColors.white.withValues(
                             alpha: 0.35,
                           ),
-                          backgroundColor: AppColors.onDark.withValues(
+                          backgroundColor: ChatColors.white.withValues(
                             alpha: 0.15,
                           ),
                         ),
                       ),
                     ),
                     const SizedBox(width: 8),
-                    Text(_fmt(v.duration), style: white),
+                    Text(
+                      _fmt(v.duration),
+                      style: const TextStyle(
+                        color: ChatColors.white,
+                        fontSize: 12,
+                      ),
+                    ),
                     IconButton(
                       tooltip: _muted ? 'Бо овоз' : 'Бе овоз',
                       icon: Icon(
                         _muted
                             ? Icons.volume_off_rounded
                             : Icons.volume_up_rounded,
-                        color: AppColors.onDark,
+                        color: ChatColors.white,
                       ),
                       onPressed: () {
                         setState(() => _muted = !_muted);

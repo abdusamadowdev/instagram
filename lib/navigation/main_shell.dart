@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:team3/pages/chat/views/chats_view.dart';
+import 'package:team3/pages/chat/views/chat_page.dart';
 import 'package:team3/pages/explore/views/explore_view.dart';
 import 'package:team3/pages/home_page/views/home_view.dart';
 import 'package:team3/pages/profile/views/profile_view.dart';
@@ -37,7 +37,7 @@ class _MainShellState extends State<MainShell> {
   static const List<Widget> _tabs = [
     HomeView(header: StoriesBarView()),
     ReelsView(),
-    ChatsView(),
+    ChatPage(),
     ExploreView(),
     ProfileView(),
   ];
