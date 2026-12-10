@@ -17,6 +17,24 @@ class ExploreViewModel extends BaseViewModel {
 
   // ---- Grid ----
   List<ExplorePostModel> posts = [];
+
+  /// Chips-и боло: «For you» (ҳама), «Photos», «Videos».
+  static const List<String> filters = ['For you', 'Photos', 'Videos'];
+  int filter = 0;
+
+  /// Постҳое, ки бо филтри интихобшуда нишон дода мешаванд.
+  List<ExplorePostModel> get shownPosts => switch (filter) {
+    1 => posts.where((p) => !p.isVideo).toList(),
+    2 => posts.where((p) => p.isVideo).toList(),
+    _ => posts,
+  };
+
+  void setFilter(int value) {
+    if (filter == value) return;
+    filter = value;
+    update();
+  }
+
   int _page = 1;
   bool hasMore = true;
   bool isLoadingMore = false;

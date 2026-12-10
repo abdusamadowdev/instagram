@@ -167,7 +167,7 @@ class _VoiceBubbleState extends State<VoiceBubble> {
                         _failed
                             ? Icons.error_outline
                             : _playing
-                            ? Icons.pause_rounded
+                            ? AppIcons.pause
                             : AppIcons.play,
                         color: fg,
                         size: 26,

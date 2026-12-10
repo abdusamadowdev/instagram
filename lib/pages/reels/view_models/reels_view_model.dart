@@ -83,7 +83,10 @@ class ReelsViewModel extends BaseViewModel {
     _loadingMore = true;
     try {
       final items = await _service.getReels(page: _page, pageSize: pageSize);
-      reels = [...reels, ..._withReposts(items.where((r) => r.video.isNotEmpty))];
+      reels = [
+        ...reels,
+        ..._withReposts(items.where((r) => r.video.isNotEmpty)),
+      ];
       hasMore = items.length == pageSize;
       _page++;
       update();
@@ -176,7 +179,7 @@ class ReelsViewModel extends BaseViewModel {
       0,
       ReelCommentModel(
         id: 0,
-        userName: 'Вы',
+        userName: 'You',
         userImage: '',
         text: value,
         date: DateTime.now(),

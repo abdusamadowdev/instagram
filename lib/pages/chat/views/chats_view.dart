@@ -1,6 +1,7 @@
 // ===================== ХАРИТАИ ФАЙЛ =====================
 // Вазифа: САҲИФАИ РӮЙХАТИ ЧАТҲО (Direct).
-// Боло: номи ман + ✎ «Паёми нав» → ҷустуҷӯ → «Паёмҳо» → рӯйхат.
+// Мисли Instagram: номи ман ⌄ + ✎ · Search · қатори «Your note» ва дӯстон ·
+// «Messages · Requests» · рӯйхат.
 // Пахш → чат; пахши дароз → меню: 📌 pin, 🔕 mute, лақаб, 🚫 блок, нест кардан.
 // (Ҷустуҷӯ: "▶" — шарҳи ҳар қисм дар поён)
 // ==========================================================
@@ -13,6 +14,7 @@ import 'package:team3/pages/chat/widgets/chat_actions_sheet.dart';
 import 'package:team3/pages/chat/widgets/chat_tile.dart';
 import 'package:team3/pages/chat/widgets/new_chat_sheet.dart';
 import 'package:team3/shared/design/app_colors.dart';
+import 'package:team3/shared/design/app_icons.dart';
 import 'package:team3/shared/design/app_sizes.dart';
 import 'package:team3/shared/design/app_text_styles.dart';
 import 'package:team3/shared/mvvm/view_model_builder.dart';
@@ -24,7 +26,10 @@ import 'package:team3/shared/widgets/state_view.dart';
 /// Рӯйхати чатҳо мисли Instagram Direct:
 /// сарлавҳа (username + ✎ паёми нав) · ҷустуҷӯ · «Паёмҳо» · чатҳо.
 class ChatsView extends StatelessWidget {
-  const ChatsView({super.key});
+  const ChatsView({super.key, this.createViewModel});
+
+  /// Барои тестҳо/скриншотҳо.
+  final ChatsViewModel Function()? createViewModel;
 
   // ▶ ✎ ПАЁМИ НАВ: интихоби корбар → чат.
   Future<void> _newChat(BuildContext context, ChatsViewModel vm) async {
@@ -89,11 +94,21 @@ class ChatsView extends StatelessWidget {
     );
   }
 
+  // ▶ Ба чат гузаштан ва баъд навсозӣ.
+  Future<void> _open(
+    BuildContext context,
+    ChatsViewModel vm,
+    int chatId,
+  ) async {
+    await Navigator.pushNamed(context, AppRoutes.chatRoom, arguments: chatId);
+    await vm.refresh();
+  }
+
   @override
   // ▶ ТАРҲИ САҲИФА.
   Widget build(BuildContext context) {
     return ViewModelBuilder<ChatsViewModel>(
-      create: ChatsViewModel.new,
+      create: createViewModel ?? ChatsViewModel.new,
       onReady: (vm) => vm.load(),
       builder: (context, vm) => Scaffold(
         backgroundColor: AppColors.background,
@@ -105,9 +120,10 @@ class ChatsView extends StatelessWidget {
         appBar: AppBar(
           backgroundColor: AppColors.background,
           elevation: 0,
+          centerTitle: true,
+          automaticallyImplyLeading: false,
           // Номи ман + ⌄ → варақи аккаунтҳо (гузариш / илова кардан).
-          title: InkWell(
-            borderRadius: BorderRadius.circular(AppSizes.radius),
+          title: GestureDetector(
             onTap: () => showAccountsSheet(context),
             child: Row(
               mainAxisSize: MainAxisSize.min,
@@ -115,58 +131,29 @@ class ChatsView extends StatelessWidget {
                 Flexible(
                   child: Text(
                     TokenStorage.userName.isEmpty
-                        ? 'Паёмҳо'
+                        ? 'Messages'
                         : TokenStorage.userName,
                     overflow: TextOverflow.ellipsis,
-                    style: AppTextStyles.title.copyWith(fontSize: 20),
+                    style: AppTextStyles.title.copyWith(fontSize: 21),
                   ),
                 ),
-                const Icon(Icons.keyboard_arrow_down),
+                const SizedBox(width: AppSizes.xs),
+                const Icon(AppIcons.chevronDown, size: 16),
               ],
             ),
           ),
           actions: [
             IconButton(
-              tooltip: 'Паёми нав',
-              icon: const Icon(Icons.edit_square),
+              tooltip: 'New message',
+              icon: const Icon(AppIcons.newMessage, size: 28),
               onPressed: () => _newChat(context, vm),
             ),
+            const SizedBox(width: AppSizes.xs),
           ],
         ),
         body: Column(
           children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(
-                AppSizes.l,
-                AppSizes.xs,
-                AppSizes.l,
-                AppSizes.s,
-              ),
-              child: TextField(
-                onChanged: vm.setQuery,
-                decoration: InputDecoration(
-                  hintText: 'Ҷустуҷӯ',
-                  prefixIcon: const Icon(Icons.search),
-                  isDense: true,
-                  filled: true,
-                  fillColor: AppColors.inputFill,
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(AppSizes.radius),
-                    borderSide: BorderSide.none,
-                  ),
-                ),
-              ),
-            ),
-            const Padding(
-              padding: EdgeInsets.symmetric(
-                horizontal: AppSizes.l,
-                vertical: AppSizes.s,
-              ),
-              child: Align(
-                alignment: Alignment.centerLeft,
-                child: Text('Паёмҳо', style: AppTextStyles.title),
-              ),
-            ),
+            _SearchPill(onChanged: vm.setQuery),
             Expanded(
               child: StateView(
                 viewModel: vm,
@@ -176,42 +163,210 @@ class ChatsView extends StatelessWidget {
                     (vm.query.isNotEmpty || vm.suggested.isEmpty),
                 onRetry: vm.load,
                 emptyText: vm.query.isEmpty
-                    ? 'Ҳоло чат нест. ✎ — паёми нав'
-                    : 'Ёфт нашуд',
+                    ? 'No messages yet. Tap ✎ to start a chat'
+                    : 'No results',
                 child: RefreshIndicator(
+                  color: AppColors.textPrimary,
                   onRefresh: vm.refresh,
                   child: vm.chats.isEmpty
                       ? _suggestions(context, vm)
-                      : ListView.builder(
-                          itemCount: vm.chats.length,
-                          itemBuilder: (context, i) {
-                            final chat = vm.chats[i];
-                            return ChatTile(
-                              chat: chat,
-                              myId: vm.myId,
-                              name: vm.nameFor(chat),
-                              unread: vm.unreadOf(chat.chatId),
-                              pinned: vm.isPinned(chat.chatId),
-                              muted: vm.isMuted(chat.chatId),
-                              blocked: vm.isBlocked(chat.chatId),
-                              onTap: () async {
-                                await Navigator.pushNamed(
-                                  context,
-                                  AppRoutes.chatRoom,
-                                  arguments: chat.chatId,
-                                );
-                                await vm.refresh();
-                              },
-                              onLongPress: () =>
-                                  showChatActions(context, vm, chat),
-                            );
-                          },
+                      : ListView(
+                          padding: const EdgeInsets.only(bottom: 96),
+                          children: [
+                            if (vm.query.isEmpty)
+                              _NotesRow(
+                                vm: vm,
+                                onOpen: (id) => _open(context, vm, id),
+                              ),
+                            const _MessagesHeader(),
+                            for (final chat in vm.chats)
+                              ChatTile(
+                                chat: chat,
+                                myId: vm.myId,
+                                name: vm.nameFor(chat),
+                                unread: vm.unreadOf(chat.chatId),
+                                pinned: vm.isPinned(chat.chatId),
+                                muted: vm.isMuted(chat.chatId),
+                                blocked: vm.isBlocked(chat.chatId),
+                                onTap: () => _open(context, vm, chat.chatId),
+                                onLongPress: () =>
+                                    showChatActions(context, vm, chat),
+                              ),
+                          ],
                         ),
                 ),
               ),
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// Майдони ҷустуҷӯ — «капсула» мисли Instagram.
+class _SearchPill extends StatelessWidget {
+  const _SearchPill({required this.onChanged});
+
+  final ValueChanged<String> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        AppSizes.l,
+        AppSizes.xs,
+        AppSizes.l,
+        AppSizes.s,
+      ),
+      child: Container(
+        height: 44,
+        padding: const EdgeInsets.symmetric(horizontal: AppSizes.m),
+        decoration: BoxDecoration(
+          color: AppColors.inputFill,
+          borderRadius: BorderRadius.circular(22),
+        ),
+        child: Row(
+          children: [
+            const Icon(
+              AppIcons.search,
+              size: 20,
+              color: AppColors.textSecondary,
+            ),
+            const SizedBox(width: AppSizes.s),
+            Expanded(
+              child: TextField(
+                onChanged: onChanged,
+                style: AppTextStyles.body,
+                decoration: const InputDecoration(
+                  hintText: 'Search',
+                  hintStyle: AppTextStyles.secondary,
+                  isDense: true,
+                  filled: false,
+                  border: InputBorder.none,
+                  enabledBorder: InputBorder.none,
+                  focusedBorder: InputBorder.none,
+                  contentPadding: EdgeInsets.zero,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Қатори боло: «Your note» ва дӯстоне, ки бо онҳо чат ҳаст.
+class _NotesRow extends StatelessWidget {
+  const _NotesRow({required this.vm, required this.onOpen});
+
+  final ChatsViewModel vm;
+  final ValueChanged<int> onOpen;
+
+  @override
+  Widget build(BuildContext context) {
+    final friends = vm.chats.take(12).toList();
+    return SizedBox(
+      height: 132,
+      child: ListView(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(horizontal: AppSizes.s),
+        children: [
+          const _NoteAvatar(
+            image: null,
+            label: 'Your note',
+            bubble: 'Note...',
+            secondary: true,
+          ),
+          for (final c in friends)
+            GestureDetector(
+              onTap: () => onOpen(c.chatId),
+              child: _NoteAvatar(image: c.userImage, label: vm.nameFor(c)),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _NoteAvatar extends StatelessWidget {
+  const _NoteAvatar({
+    required this.image,
+    required this.label,
+    this.bubble,
+    this.secondary = false,
+  });
+
+  final String? image;
+  final String label;
+  final String? bubble;
+  final bool secondary;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: 92,
+      child: Column(
+        children: [
+          const SizedBox(height: AppSizes.l),
+          Stack(
+            clipBehavior: Clip.none,
+            children: [
+              AvatarView(image: image, size: 76),
+              if (bubble != null)
+                Positioned(
+                  top: -14,
+                  left: -4,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSizes.s,
+                      vertical: 6,
+                    ),
+                    decoration: BoxDecoration(
+                      color: AppColors.inputFill,
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                    child: Text(bubble!, style: AppTextStyles.small),
+                  ),
+                ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: secondary ? AppTextStyles.small : AppTextStyles.caption,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// «Messages» ······ «Requests».
+class _MessagesHeader extends StatelessWidget {
+  const _MessagesHeader();
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        AppSizes.l,
+        AppSizes.s,
+        AppSizes.l,
+        AppSizes.xs,
+      ),
+      child: Row(
+        children: [
+          const Text('Messages', style: AppTextStyles.title),
+          const Spacer(),
+          Text(
+            'Requests',
+            style: AppTextStyles.title.copyWith(color: AppColors.accent),
+          ),
+        ],
       ),
     );
   }

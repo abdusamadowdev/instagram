@@ -19,6 +19,7 @@ import 'package:team3/pages/profile/widgets/profile_grid.dart';
 import 'package:team3/pages/profile/widgets/profile_header.dart';
 import 'package:team3/pages/profile/widgets/profile_tabs.dart';
 import 'package:team3/shared/design/app_colors.dart';
+import 'package:team3/shared/design/app_icons.dart';
 import 'package:team3/shared/design/app_sizes.dart';
 import 'package:team3/shared/design/app_text_styles.dart';
 import 'package:team3/shared/mvvm/view_model_builder.dart';
@@ -27,14 +28,17 @@ import 'package:team3/shared/widgets/state_view.dart';
 
 /// Аргумент: `userId` (String) ё null — профили худам.
 class ProfileView extends StatelessWidget {
-  const ProfileView({super.key, this.userId});
+  const ProfileView({super.key, this.userId, this.createViewModel});
 
   final String? userId;
+
+  /// Барои тестҳо/скриншотҳо.
+  final ProfileViewModel Function()? createViewModel;
 
   @override
   Widget build(BuildContext context) {
     return ViewModelBuilder<ProfileViewModel>(
-      create: () => ProfileViewModel(userId),
+      create: createViewModel ?? () => ProfileViewModel(userId),
       onReady: (vm) => vm.load(),
       builder: (context, vm) => _ProfileScaffold(vm: vm),
     );
@@ -53,17 +57,17 @@ class _ProfileScaffold extends StatelessWidget {
   Future<void> _openCreate(BuildContext context) async {
     final item = await showInstaSheet<String>(
       context,
-      title: 'Создать',
+      title: 'Create',
       items: const [
         SheetItem(
           value: 'reel',
-          title: 'Видео Reels',
+          title: 'Reels',
           icon: Icons.slow_motion_video_outlined,
         ),
-        SheetItem(value: 'post', title: 'Публикация', icon: Icons.grid_on),
+        SheetItem(value: 'post', title: 'Post', icon: Icons.grid_on),
         SheetItem(
           value: 'story',
-          title: 'История',
+          title: 'Story',
           icon: Icons.add_circle_outline,
         ),
         SheetItem(
@@ -73,13 +77,14 @@ class _ProfileScaffold extends StatelessWidget {
         ),
         SheetItem(
           value: 'highlight',
-          title: 'Актуальное',
+          title: 'Highlights',
           icon: Icons.favorite_border,
         ),
+        SheetItem(value: 'ad', title: 'Ad', icon: Icons.campaign_outlined),
         SheetItem(
-          value: 'ad',
-          title: 'Объявление',
-          icon: Icons.campaign_outlined,
+          value: 'dashboard',
+          title: 'Professional dashboard',
+          icon: Icons.insights_outlined,
         ),
       ],
     );
@@ -101,6 +106,21 @@ class _ProfileScaffold extends StatelessWidget {
           MaterialPageRoute(builder: (_) => const PromoteView()),
         );
         if (done == true) vm.loadLocal();
+      case 'dashboard':
+        final p = vm.profile;
+        if (p == null) return;
+        await Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (_) => DashboardView(
+              followers: p.subscribersCount,
+              following: p.subscriptionsCount,
+              posts: vm.postCount,
+              reels: vm.reels.length,
+              promotions: vm.promotions,
+            ),
+          ),
+        );
     }
   }
 
@@ -108,12 +128,12 @@ class _ProfileScaffold extends StatelessWidget {
   Future<void> _instants(BuildContext context) async {
     final file = await MediaPicker.image('Image', camera: true);
     if (file == null || !context.mounted) return;
-    showToast(context, 'Публикация…');
+    showToast(context, 'Sharing…');
     final ok = await vm.addStory(file);
     if (context.mounted) {
       showToast(
         context,
-        ok ? 'Instants опубликован' : (vm.error ?? 'Не удалось опубликовать'),
+        ok ? 'Instants shared' : (vm.error ?? 'Couldn\'t share'),
       );
     }
   }
@@ -133,7 +153,7 @@ class _ProfileScaffold extends StatelessWidget {
       items: const [
         SheetItem(
           value: true,
-          title: 'Удалить из актуального',
+          title: 'Remove from highlights',
           icon: Icons.delete_outline,
           danger: true,
         ),
@@ -146,7 +166,7 @@ class _ProfileScaffold extends StatelessWidget {
     final e = vm.extras;
     final value = await showInstaSheet<String>(
       context,
-      title: 'Контактная информация',
+      title: 'Contact info',
       items: [
         if (e.phone.isNotEmpty)
           SheetItem(value: e.phone, title: e.phone, icon: Icons.phone_outlined),
@@ -156,7 +176,7 @@ class _ProfileScaffold extends StatelessWidget {
     );
     if (value == null) return;
     await Clipboard.setData(ClipboardData(text: value));
-    if (context.mounted) showToast(context, 'Скопировано');
+    if (context.mounted) showToast(context, 'Copied');
   }
 
   Future<void> _openNewPost(BuildContext context, CreateMode mode) async {
@@ -168,9 +188,9 @@ class _ProfileScaffold extends StatelessWidget {
       vm.load();
       if (context.mounted) {
         showToast(context, switch (mode) {
-          CreateMode.reel => 'Видео Reels опубликовано',
-          CreateMode.post => 'Публикация опубликована',
-          CreateMode.story => 'История опубликована',
+          CreateMode.reel => 'Reel shared',
+          CreateMode.post => 'Post shared',
+          CreateMode.story => 'Story shared',
         });
       }
     }
@@ -183,7 +203,7 @@ class _ProfileScaffold extends StatelessWidget {
         SheetItem(value: false, title: p.userName, icon: Icons.check_circle),
         const SheetItem(
           value: true,
-          title: 'Добавить аккаунт Instagram',
+          title: 'Add Instagram account',
           icon: Icons.add,
         ),
       ],
@@ -197,16 +217,12 @@ class _ProfileScaffold extends StatelessWidget {
     final copy = await showInstaSheet<bool>(
       context,
       items: const [
-        SheetItem(
-          value: true,
-          title: 'Копировать имя пользователя',
-          icon: Icons.link,
-        ),
+        SheetItem(value: true, title: 'Copy username', icon: Icons.link),
       ],
     );
     if (copy == true) {
       await Clipboard.setData(ClipboardData(text: '@${p.userName}'));
-      if (context.mounted) showToast(context, 'Скопировано');
+      if (context.mounted) showToast(context, 'Copied');
     }
   }
 
@@ -253,15 +269,9 @@ class _ProfileScaffold extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         automaticallyImplyLeading: false,
-        leading: canPop
-            ? const BackButton()
-            : (vm.isMine
-                  ? IconButton(
-                      icon: const Icon(Icons.add, size: 30),
-                      onPressed: () => _openCreate(context),
-                    )
-                  : null),
-        centerTitle: vm.isMine && !canPop,
+        leading: canPop ? const BackButton() : null,
+        titleSpacing: canPop ? 0 : AppSizes.l,
+        centerTitle: false,
         title: GestureDetector(
           onTap: p == null || !vm.isMine
               ? null
@@ -269,30 +279,47 @@ class _ProfileScaffold extends StatelessWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
+              if (vm.isMine) ...[
+                const Icon(AppIcons.lock, size: 18),
+                const SizedBox(width: 6),
+              ],
               Flexible(
                 child: Text(
                   vm.displayUserName,
                   overflow: TextOverflow.ellipsis,
-                  style: AppTextStyles.title.copyWith(fontSize: 20),
+                  style: AppTextStyles.title.copyWith(
+                    fontSize: 22,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
               ),
-              if (vm.isMine && p != null)
-                const Icon(Icons.keyboard_arrow_down, size: 22),
+              if (vm.isMine && p != null) ...[
+                const SizedBox(width: 4),
+                const Icon(AppIcons.chevronDown, size: 18),
+              ],
             ],
           ),
         ),
         actions: [
-          if (vm.isMine)
+          if (vm.isMine) ...[
             IconButton(
-              icon: const Icon(Icons.menu, size: 28),
+              icon: const Icon(AppIcons.threads, size: 26),
+              onPressed: () => showToast(context, 'Threads'),
+            ),
+            IconButton(
+              icon: const Icon(AppIcons.plus, size: 28),
+              onPressed: () => _openCreate(context),
+            ),
+            IconButton(
+              icon: const Icon(AppIcons.menu, size: 28),
               onPressed: () async {
                 await Navigator.pushNamed(context, AppRoutes.settings);
                 vm.load();
               },
-            )
-          else if (p != null)
+            ),
+          ] else if (p != null)
             IconButton(
-              icon: const Icon(Icons.more_horiz),
+              icon: const Icon(AppIcons.more),
               onPressed: () => _openOtherMenu(context, p),
             ),
         ],
@@ -340,8 +367,6 @@ class _ProfileScaffold extends StatelessWidget {
                         onAddBanner: () => _openEdit(context),
                       ),
                     ),
-                    if (vm.isMine)
-                      SliverToBoxAdapter(child: _dashboardCard(context, p)),
                     SliverToBoxAdapter(child: _buttons(context, p)),
                     const SliverToBoxAdapter(
                       child: SizedBox(height: AppSizes.s),
@@ -366,14 +391,14 @@ class _ProfileScaffold extends StatelessWidget {
         ? [
             Expanded(
               child: ProfileButton(
-                label: 'Редактировать профиль',
+                label: 'Edit profile',
                 onTap: () => _openEdit(context),
               ),
             ),
             const SizedBox(width: 6),
             Expanded(
               child: ProfileButton(
-                label: 'Поделиться профилем',
+                label: 'Share profile',
                 onTap: () => Navigator.push(
                   context,
                   MaterialPageRoute(
@@ -383,11 +408,16 @@ class _ProfileScaffold extends StatelessWidget {
                 ),
               ),
             ),
+            const SizedBox(width: 6),
+            _SquareButton(
+              icon: AppIcons.addPerson,
+              onTap: () => _openFollowList(context, 1),
+            ),
           ]
         : [
             Expanded(
               child: ProfileButton(
-                label: vm.isFollowing ? 'Подписки' : 'Подписаться',
+                label: vm.isFollowing ? 'Following' : 'Follow',
                 icon: vm.isFollowing ? Icons.keyboard_arrow_down : null,
                 primary: !vm.isFollowing,
                 loading: vm.isLoading,
@@ -397,69 +427,16 @@ class _ProfileScaffold extends StatelessWidget {
             const SizedBox(width: 6),
             Expanded(
               child: ProfileButton(
-                label: 'Сообщение',
+                label: 'Message',
                 onTap: () => Navigator.pushNamed(context, AppRoutes.chats),
               ),
             ),
           ];
     return Padding(
-      padding: const EdgeInsets.fromLTRB(AppSizes.l, AppSizes.s, AppSizes.l, 0),
+      padding: const EdgeInsets.fromLTRB(AppSizes.l, AppSizes.m, AppSizes.l, 0),
       child: Row(children: children),
     );
   }
-
-  Widget _dashboardCard(BuildContext context, ProfileModel p) => Padding(
-    padding: const EdgeInsets.fromLTRB(AppSizes.l, AppSizes.m, AppSizes.l, 0),
-    child: Material(
-      color: AppColors.inputFill,
-      borderRadius: BorderRadius.circular(AppSizes.radius),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(AppSizes.radius),
-        onTap: () => Navigator.push(
-          context,
-          MaterialPageRoute(
-            builder: (_) => DashboardView(
-              followers: p.subscribersCount,
-              following: p.subscriptionsCount,
-              posts: vm.postCount,
-              reels: vm.reels.length,
-              promotions: vm.promotions,
-            ),
-          ),
-        ),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSizes.l,
-            vertical: AppSizes.m,
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'Ваша панель',
-                style: AppTextStyles.username.copyWith(fontSize: 15),
-              ),
-              const SizedBox(height: 2),
-              Row(
-                children: [
-                  const Icon(
-                    Icons.north_east,
-                    size: 14,
-                    color: AppColors.success,
-                  ),
-                  const SizedBox(width: AppSizes.xs),
-                  Text(
-                    '${p.subscribersCount} подписчиков · ${vm.postCount} публикаций',
-                    style: AppTextStyles.caption.copyWith(fontSize: 13),
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ),
-      ),
-    ),
-  );
 
   List<Widget> _content(BuildContext context) {
     final posts = vm.visiblePosts;
@@ -484,28 +461,27 @@ class _ProfileScaffold extends StatelessWidget {
     final mine = vm.isMine;
     final empty = switch (vm.tab) {
       ProfileTab.posts => ProfileEmptyTab(
-        icon: Icons.camera_alt_outlined,
-        title: mine ? 'Поделитесь фото и видео' : 'Публикаций пока нет',
-        subtitle: mine
-            ? 'Когда вы поделитесь фото и видео, они появятся в вашем профиле.'
-            : null,
+        icon: AppIcons.camera,
+        title: mine ? 'Create your first post' : 'No posts yet',
+        subtitle: mine ? 'Give this space some love.' : null,
       ),
       ProfileTab.reels => ProfileEmptyTab(
-        icon: Icons.slow_motion_video_outlined,
-        title: mine ? 'Создайте первое видео Reels' : 'Видео Reels пока нет',
+        icon: AppIcons.reels,
+        title: mine ? 'Create your first reel' : 'No reels yet',
+        subtitle: mine ? 'Give this space some love.' : null,
       ),
       ProfileTab.reposts => ProfileEmptyTab(
-        icon: Icons.repeat,
-        title: 'Репостов пока нет',
+        icon: AppIcons.repost,
+        title: 'No reposts yet',
         subtitle: mine
-            ? 'Здесь будут публикации и видео Reels, которыми вы поделились.'
+            ? 'Posts and reels that you repost will appear here.'
             : null,
       ),
       ProfileTab.tagged => ProfileEmptyTab(
-        icon: Icons.assignment_ind_outlined,
-        title: mine ? 'Фото и видео с вами' : 'Отметок пока нет',
+        icon: AppIcons.tagged,
+        title: mine ? 'Photos and videos of you' : 'No tagged posts yet',
         subtitle: mine
-            ? 'Здесь появятся фото и видео, на которых вас отметили.'
+            ? 'When people tag you in photos and videos, they will appear here.'
             : null,
       ),
     };
@@ -517,17 +493,18 @@ class _ProfileScaffold extends StatelessWidget {
             if (mine &&
                 vm.tab != ProfileTab.tagged &&
                 vm.tab != ProfileTab.reposts)
-              TextButton(
-                onPressed: () => _openNewPost(
-                  context,
-                  vm.tab == ProfileTab.reels
-                      ? CreateMode.reel
-                      : CreateMode.post,
-                ),
-                child: Text(
-                  vm.tab == ProfileTab.reels
-                      ? 'Создать видео Reels'
-                      : 'Поделитесь первым фото',
+              SizedBox(
+                width: 120,
+                child: ProfileButton(
+                  label: 'Create',
+                  primary: true,
+                  height: 40,
+                  onTap: () => _openNewPost(
+                    context,
+                    vm.tab == ProfileTab.reels
+                        ? CreateMode.reel
+                        : CreateMode.post,
+                  ),
                 ),
               ),
           ],
@@ -535,4 +512,27 @@ class _ProfileScaffold extends StatelessWidget {
       ),
     ];
   }
+}
+
+/// Тугмаи хурди чоркунҷа (👤+) — мисли Instagram.
+class _SquareButton extends StatelessWidget {
+  const _SquareButton({required this.icon, required this.onTap});
+
+  final IconData icon;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Material(
+    color: AppColors.inputFill,
+    borderRadius: BorderRadius.circular(AppSizes.radius),
+    child: InkWell(
+      borderRadius: BorderRadius.circular(AppSizes.radius),
+      onTap: onTap,
+      child: SizedBox(
+        width: 40,
+        height: 34,
+        child: Icon(icon, size: 18, color: AppColors.textPrimary),
+      ),
+    ),
+  );
 }
