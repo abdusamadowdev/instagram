@@ -4,6 +4,7 @@ import 'package:team3/pages/settings/view_models/settings_view_model.dart';
 import 'package:team3/shared/design/app_colors.dart';
 import 'package:team3/shared/design/app_text_styles.dart';
 import 'package:team3/shared/mvvm/view_model_builder.dart';
+import 'package:team3/shared/token/token_storage.dart';
 
 /// TODO(settings): экранҳои Edit profile ва Change password дар views/ созед.
 class SettingsView extends StatelessWidget {
@@ -42,9 +43,10 @@ class SettingsView extends StatelessWidget {
               ),
               onTap: () async {
                 if (await vm.logout() && context.mounted) {
+                  // Агар аккаунти дигар монда бошад — ба он мегузарем.
                   Navigator.pushNamedAndRemoveUntil(
                     context,
-                    AppRoutes.login,
+                    TokenStorage.isLoggedIn ? AppRoutes.shell : AppRoutes.login,
                     (_) => false,
                   );
                 }

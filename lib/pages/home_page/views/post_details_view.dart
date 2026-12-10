@@ -13,6 +13,7 @@ import 'package:team3/shared/design/app_sizes.dart';
 import 'package:team3/shared/design/app_text_styles.dart';
 import 'package:team3/shared/helpers/time_ago.dart';
 import 'package:team3/shared/mvvm/view_model_builder.dart';
+import 'package:team3/shared/widgets/share_sheet.dart';
 import 'package:team3/shared/widgets/state_view.dart';
 
 /// Пост + шарҳҳо. Аргумент: `postId` (int).
@@ -61,10 +62,8 @@ class PostDetailsView extends StatelessWidget {
                                 post: post,
                                 onLike: vm.toggleLike,
                                 onComment: () {},
-                                onShare: () => Navigator.pushNamed(
-                                  context,
-                                  AppRoutes.chats,
-                                ),
+                                onShare: () =>
+                                    showShareSheet(context, postId: post.id),
                                 onSave: vm.toggleFavorite,
                               ),
                               _Info(vm: vm),

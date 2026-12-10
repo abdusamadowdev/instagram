@@ -54,6 +54,53 @@ class MessageModel {
   // ▶ Ин паём реаксия аст?
   bool get isReaction => text.startsWith(reactionMark);
 
+  // ----- ПОСТ / REEL, КИ БА ЧАТ ФИРИСТОДА ШУД -----
+  // Матн: «🔗share:<post|reel>:<postId>» — дар чат ҳамчун корт нишон дода мешавад.
+  static const String shareMark = '🔗share:';
+
+  static String encodeShare({required bool reel, required int postId}) =>
+      '$shareMark${reel ? 'reel' : 'post'}:$postId';
+
+  // ▶ Ин паём пост/reel-и фиристодашуда аст?
+  bool get isShare => text.startsWith(shareMark) && sharePostId != null;
+
+  bool get shareIsReel => text.startsWith('${shareMark}reel:');
+
+  int? get sharePostId {
+    if (!text.startsWith(shareMark)) return null;
+    return int.tryParse(text.split(':').last.trim());
+  }
+
+  // ----- INSTANT (сурати лаҳзаина, 24 соат) -----
+  // Матн: «📸instant:<groupId>:<caption>» + файл. Як instant ба ҳамаи
+  // ҳамсуҳбатон фиристода мешавад; groupId онҳоро дар архив якҷоя мекунад.
+  static const String instantMark = '📸instant:';
+  static const Duration instantLife = Duration(hours: 24);
+
+  static String encodeInstant(String groupId, String caption) =>
+      '$instantMark$groupId:${caption.trim()}';
+
+  // ▶ Ин паём instant аст?
+  bool get isInstant => text.startsWith(instantMark);
+
+  String get instantGroup {
+    if (!isInstant) return '';
+    final rest = text.substring(instantMark.length);
+    final i = rest.indexOf(':');
+    return i < 0 ? rest : rest.substring(0, i);
+  }
+
+  String get instantCaption {
+    if (!isInstant) return '';
+    final rest = text.substring(instantMark.length);
+    final i = rest.indexOf(':');
+    return i < 0 ? '' : rest.substring(i + 1);
+  }
+
+  /// Instant ҳанӯз зинда аст (камтар аз 24 соат)?
+  bool get instantAlive =>
+      sentAt == null || DateTime.now().difference(sentAt!) < instantLife;
+
   /// Ба кадом паём реаксия гузошта шуд.
   int? get reactionTarget {
     if (!isReaction) return null;
@@ -70,18 +117,21 @@ class MessageModel {
 
   bool get hasFile => file.isNotEmpty;
 
-  /// Сурат аз рӯи васеъшавии файл.
+  /// Дар чат танҳо сурат фиристода мешавад, вале сервер номро ба GUID иваз
+  /// мекунад (баъзан бе `.jpg`). Бинобар ин ҳар файл сурат ҳисоб мешавад,
+  /// магар он ки васеъшавиаш аниқ видео/ҳуҷҷат бошад.
   // ▶ Файл сурат аст?
   bool get isImage {
-    final f = file.toLowerCase();
-    return const [
-      '.jpg',
-      '.jpeg',
-      '.png',
-      '.gif',
-      '.webp',
-      '.bmp',
-    ].any(f.endsWith);
+    final f = file.toLowerCase().split('?').first;
+    final slash = f.lastIndexOf('/');
+    final name = slash < 0 ? f : f.substring(slash + 1);
+    final dot = name.lastIndexOf('.');
+    if (dot < 0) return true;
+    return !const {
+      'mp4', 'mov', 'm4v', 'webm', '3gp', 'avi', 'mkv', //
+      'pdf', 'doc', 'docx', 'xls', 'xlsx', 'ppt', 'pptx',
+      'txt', 'zip', 'rar', '7z', 'apk', 'mp3', 'wav', 'ogg', 'm4a',
+    }.contains(name.substring(dot + 1));
   }
 
   /// Матн барои рӯйхати чатҳо.
@@ -93,6 +143,8 @@ class MessageModel {
           ? 'Шумо $reactionEmoji гузоштед'
           : 'Ба паёми шумо $reactionEmoji гузошт';
     }
+    if (isInstant) return '${who}Instant 📸';
+    if (isShare) return shareIsReel ? '${who}Reel 🎬' : '$whoПост 🖼';
     if (hasFile && text.isEmpty) {
       return isImage ? '$whoСурат 📷' : '$whoФайл 📎';
     }

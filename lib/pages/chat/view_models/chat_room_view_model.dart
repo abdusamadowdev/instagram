@@ -42,7 +42,9 @@ class ChatRoomViewModel extends BaseViewModel {
 
   /// Паёмҳое, ки ҳамчун ҳубоб нишон дода мешаванд (кӯҳна → нав).
   // ▶ ПАЁМҲОИ НАМОЁН (бе реаксияҳо).
-  List<MessageModel> get messages => _all.where((m) => !m.isReaction).toList();
+  // Instant-ҳо дар чат нестанд — онҳо дар тугмаи Instants (рӯйхати чатҳо).
+  List<MessageModel> get messages =>
+      _all.where((m) => !m.isReaction && !m.isInstant).toList();
 
   /// Реаксияҳо ба паём: userId → (emoji, id-и паёми реаксия).
   // ▶ РЕАКСИЯҲО ба як паём.
