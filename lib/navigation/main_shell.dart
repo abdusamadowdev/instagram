@@ -37,38 +37,62 @@ class _MainShellState extends State<MainShell> {
   @override
   Widget build(BuildContext context) {
     final tabs = widget.tabs ?? _tabs;
+    // Дар Reels — сатри ҳамвор дар тамоми паҳно (мисли Instagram),
+    // дар дигар саҳифаҳо — ҳаби мудаввари шинокунанда.
+    final flat = _tab == 1;
+    final items = Row(
+      children: [
+        for (var i = 0; i < tabs.length; i++)
+          Expanded(child: _tabButton(i, selected: i == _tab)),
+      ],
+    );
     return Scaffold(
       // Саҳифа то поёни экран меравад, меню болои он «шино мекунад».
-      extendBody: true,
+      extendBody: !flat,
       body: IndexedStack(index: _tab, children: tabs),
-      bottomNavigationBar: SafeArea(
-        minimum: const EdgeInsets.only(bottom: AppSizes.m),
-        child: Center(
-          heightFactor: 1,
-          child: ConstrainedBox(
-            // Дар экрани васеъ (компютер) меню дар марказ мемонад.
-            constraints: const BoxConstraints(maxWidth: 520),
-            child: Container(
-              height: 64,
-              margin: const EdgeInsets.symmetric(horizontal: AppSizes.l),
-              padding: const EdgeInsets.all(AppSizes.s - 2),
-              decoration: BoxDecoration(
-                color: AppColors.surface,
-                borderRadius: BorderRadius.circular(32),
-                boxShadow: const [
-                  BoxShadow(color: AppColors.overlay, blurRadius: 16),
-                ],
+      bottomNavigationBar: flat
+          ? ColoredBox(
+              color: AppColors.background,
+              child: SafeArea(
+                child: Center(
+                  heightFactor: 1,
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 520),
+                    child: Container(
+                      height: 60,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: AppSizes.s,
+                        vertical: AppSizes.s - 2,
+                      ),
+                      child: items,
+                    ),
+                  ),
+                ),
               ),
-              child: Row(
-                children: [
-                  for (var i = 0; i < tabs.length; i++)
-                    Expanded(child: _tabButton(i, selected: i == _tab)),
-                ],
+            )
+          : SafeArea(
+              minimum: const EdgeInsets.only(bottom: AppSizes.m),
+              child: Center(
+                heightFactor: 1,
+                child: ConstrainedBox(
+                  // Дар экрани васеъ (компютер) меню дар марказ мемонад.
+                  constraints: const BoxConstraints(maxWidth: 520),
+                  child: Container(
+                    height: 64,
+                    margin: const EdgeInsets.symmetric(horizontal: AppSizes.l),
+                    padding: const EdgeInsets.all(AppSizes.s - 2),
+                    decoration: BoxDecoration(
+                      color: AppColors.surface,
+                      borderRadius: BorderRadius.circular(32),
+                      boxShadow: const [
+                        BoxShadow(color: AppColors.overlay, blurRadius: 16),
+                      ],
+                    ),
+                    child: items,
+                  ),
+                ),
               ),
             ),
-          ),
-        ),
-      ),
     );
   }
 
