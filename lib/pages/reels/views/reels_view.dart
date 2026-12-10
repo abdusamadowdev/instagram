@@ -25,7 +25,8 @@ class ReelsView extends StatelessWidget {
       create: ReelsViewModel.new,
       onReady: (vm) => vm.load(),
       builder: (context, vm) => Scaffold(
-        backgroundColor: AppColors.dark,
+        // Заминаи тира мисли Instagram (на сиёҳи пурра).
+        backgroundColor: AppColors.background,
         // Дар Reels майдони матн нест — клавиатура набояд видеоро фишурд.
         resizeToAvoidBottomInset: false,
         // StackFit.expand: Stack тамоми экранро мегирад, на баландии сарлавҳаро
@@ -33,7 +34,13 @@ class ReelsView extends StatelessWidget {
         body: Stack(
           fit: StackFit.expand,
           children: [
-            Positioned.fill(
+            // Reel болои менюи поён тамом мешавад, на дар зери он
+            // (менюи шинокунанда баландии худро ба padding.bottom илова мекунад).
+            Positioned(
+              left: 0,
+              right: 0,
+              top: 0,
+              bottom: MediaQuery.paddingOf(context).bottom,
               child: StateView(
                 viewModel: vm,
                 isEmpty: vm.shown.isEmpty,
@@ -269,12 +276,13 @@ class _ReelsPagerState extends State<_ReelsPager> {
                 arguments: reel.userId,
               ),
             );
-            // Дар экрани васеъ (компютер) — сутуни 9:16 дар марказ, мисли instagram.com.
+            // Телефон (экрани амудӣ) — тамоми паҳно, мисли барномаи Instagram.
+            // Компютер (экрани уфуқӣ) — сутуни 9:16 дар марказ, мисли instagram.com.
             return LayoutBuilder(
               builder: (context, box) {
-                final maxWidth = box.maxHeight * 9 / 16;
-                if (box.maxWidth <= maxWidth) return item;
-                return Center(child: SizedBox(width: maxWidth, child: item));
+                if (box.maxWidth <= box.maxHeight) return item;
+                final width = box.maxHeight * 9 / 16;
+                return Center(child: SizedBox(width: width, child: item));
               },
             );
           },

@@ -147,7 +147,8 @@ class _ReelPlayerState extends State<ReelPlayer>
         fit: StackFit.expand,
         children: [
           ColoredBox(
-            color: AppColors.dark,
+            // Атрофи видеои уфуқӣ — ҳамон ранги заминаи Reels.
+            color: AppColors.background,
             child: c == null
                 ? Center(
                     child: _failed
