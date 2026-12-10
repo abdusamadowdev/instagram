@@ -139,8 +139,26 @@ class MessageModel {
   int? get seenTarget =>
       isSeen ? int.tryParse(_plain.substring(seenMark.length).trim()) : null;
 
-  /// Паёми хизматии пинҳон (typing / seen).
-  bool get isSignal => isTyping || isSeen;
+  /// Паёми хизматии пинҳон (typing / seen / занг).
+  /// «📞call:…» — пайвастшавии зангҳои барномаи шахсӣ (SDP) — дар чат намоён нест.
+  bool get isSignal => isTyping || isSeen || (isCall && !isCallLog);
+
+  // ▶ ЗАНГ (аз барномаи дигар): «📞call:<id>:offer|answer|end|decline|log:…».
+  static const String callMark = '📞call:';
+  bool get isCall => _plain.startsWith(callMark);
+  List<String> get _callParts =>
+      _plain.split('\n').first.substring(callMark.length).split(':');
+  bool get isCallLog =>
+      isCall && _callParts.length > 1 && _callParts[1] == 'log';
+
+  // ▶ «📞 Видеозанг · 2:15» / «бепосух».
+  String get callLogText {
+    final p = _callParts;
+    final name = p.length > 2 && p[2] == 'v' ? 'Видеозанг' : 'Занги овозӣ';
+    final secs = p.length > 3 ? int.tryParse(p[3]) ?? 0 : 0;
+    if (secs <= 0) return '📞 $name · бепосух';
+    return '📞 $name · ${secs ~/ 60}:${(secs % 60).toString().padLeft(2, '0')}';
+  }
 
   // ----- ҶАВОБ (REPLY) -----
   // Сатри аввал: «↪ #<id> <userName>: <иқтибос>», баъд матни ҷавоб.
@@ -195,6 +213,7 @@ class MessageModel {
 
   // ▶ МАТНИ ТОЗА (бе аломатҳои reply / forward).
   String get body {
+    if (isCallLog) return callLogText;
     if (isForwarded) return _afterFirstLine;
     if (isReply) return _afterFirstLine;
     return text;
