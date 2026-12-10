@@ -8,6 +8,7 @@
 import 'package:flutter/material.dart';
 import 'package:team3/pages/chat/models/message_model.dart';
 import 'package:team3/pages/chat/widgets/shared_post_card.dart';
+import 'package:team3/pages/chat/widgets/voice_bubble.dart';
 import 'package:team3/shared/design/app_colors.dart';
 import 'package:team3/shared/design/app_sizes.dart';
 import 'package:team3/shared/design/app_text_styles.dart';
@@ -115,6 +116,13 @@ class MessageBubble extends StatelessWidget {
               postId: m.sharePostId!,
               reel: m.shareIsReel,
               chatId: chatId,
+              onLongPress: onLongPress,
+            )
+          else if (m.isVoice)
+            VoiceBubble(
+              file: m.file,
+              seconds: m.voiceSeconds,
+              mine: mine,
               onLongPress: onLongPress,
             )
           else if (m.hasFile && m.isImage)

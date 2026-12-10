@@ -1,7 +1,8 @@
 // ===================== ХАРИТАИ ФАЙЛ =====================
 // Вазифа: САҲИФАИ ЯК ЧАТ.
 // Боло: аватар + ном (→ профил). Мобайн: паёмҳо (нав — поён), сана байни онҳо.
-// Поён: 📷 камера · «Паём...» · 🖼 сурат ё «Фиристодан».
+// Поён: 📷 камера · «Паём...» · 🎤 овоз · 🖼 сурат ё «Фиристодан».
+// 🎤 — сатри сабт (VoiceRecorderBar): 🗑 бекор ё ➤ фиристодан.
 // Пахши дароз ба паём → реаксия / ҷавоб / фиристодан ба… / нусха / бекор кардан.
 // «•••» вақте ӯ менависад; «Дида шуд» зери охирин паёми ман; сатри «Ҷавоб ба …».
 // (Ҷустуҷӯ: "▶" — шарҳи ҳар қисм дар поён)
@@ -15,6 +16,7 @@ import 'package:team3/pages/chat/view_models/chat_room_view_model.dart';
 import 'package:team3/pages/chat/widgets/forward_sheet.dart';
 import 'package:team3/pages/chat/widgets/message_actions_sheet.dart';
 import 'package:team3/pages/chat/widgets/message_bubble.dart';
+import 'package:team3/pages/chat/widgets/voice_recorder_bar.dart';
 import 'package:team3/shared/api/api_file.dart';
 import 'package:team3/shared/design/app_colors.dart';
 import 'package:team3/shared/design/app_sizes.dart';
@@ -39,6 +41,9 @@ class _ChatRoomViewState extends State<ChatRoomView> {
   final _text = TextEditingController();
   final _picker = ImagePicker();
   bool _hasText = false;
+
+  /// Овоз сабт мешавад — ба ҷои майдони навиштан сатри сабт.
+  bool _recording = false;
 
   @override
   void initState() {
@@ -275,7 +280,19 @@ class _ChatRoomViewState extends State<ChatRoomView> {
                 ),
               if (vm.sending) const LinearProgressIndicator(minHeight: 2),
               if (vm.replyingTo != null) _replyBar(vm),
-              _composer(vm),
+              if (_recording)
+                VoiceRecorderBar(
+                  onCancel: () => setState(() => _recording = false),
+                  onError: (message) =>
+                      ScaffoldMessenger.of(context)
+                          .showSnackBar(SnackBar(content: Text(message))),
+                  onSend: (file, seconds) {
+                    setState(() => _recording = false);
+                    vm.sendVoice(file, seconds);
+                  },
+                )
+              else
+                _composer(vm),
             ],
           ),
         );
@@ -382,7 +399,14 @@ class _ChatRoomViewState extends State<ChatRoomView> {
                 onPressed: vm.sending ? null : () => _sendText(vm),
                 child: const Text('Фиристодан', style: AppTextStyles.link),
               )
-            else
+            else ...[
+              IconButton(
+                tooltip: 'Паёми овозӣ',
+                icon: const Icon(Icons.mic_none_rounded),
+                onPressed: vm.sending
+                    ? null
+                    : () => setState(() => _recording = true),
+              ),
               IconButton(
                 tooltip: 'Сурат',
                 icon: const Icon(Icons.image_outlined),
@@ -390,6 +414,7 @@ class _ChatRoomViewState extends State<ChatRoomView> {
                     ? null
                     : () => _pickImage(vm, ImageSource.gallery),
               ),
+            ],
           ],
         ),
       ),
