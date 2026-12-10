@@ -1,6 +1,7 @@
 // ===================== ХАРИТАИ ФАЙЛ =====================
 // Вазифа: ЯК ПАЁМ (/Chat/get-chat-by-id).
 // Реаксия = паёми махсуси «💟react:<id>:<emoji>» (isReaction, reactionTarget, reactionEmoji).
+// Овоз = «🎤voice:<сонияҳо>» + файли аудио (isVoice, voiceSeconds).
 // isImage — сурат аз рӯи васеъшавии файл; preview() — матн барои рӯйхати чатҳо.
 // Маркерҳои пинҳон: «⌨typing» (менависад), «👁seen:<id>» (дида шуд).
 // Reply: «↪ #<id> user: иқтибос\nматн»; Forward: «⏩fwd\nматн»; body — матни тоза.
@@ -103,6 +104,20 @@ class MessageModel {
   bool get instantAlive =>
       sentAt == null || DateTime.now().difference(sentAt!) < instantLife;
 
+  // ----- ПАЁМИ ОВОЗӢ -----
+  // Матн: «🎤voice:<сонияҳо>» + файли аудио (m4a). Сервер номи файлро ба GUID
+  // иваз мекунад, бинобар ин овозро аз рӯи ҳамин нишон мешиносем.
+  static const String voiceMark = '🎤voice:';
+
+  static String encodeVoice(int seconds) => '$voiceMark$seconds';
+
+  // ▶ Ин паём овозӣ аст?
+  bool get isVoice => text.startsWith(voiceMark) && hasFile;
+
+  /// Дарозии овоз (сония), ки ҳангоми сабт ҳисоб шуд.
+  int get voiceSeconds =>
+      isVoice ? int.tryParse(text.substring(voiceMark.length).trim()) ?? 0 : 0;
+
   // ----- «МЕНАВИСАД…» ВА «ДИДА ШУД» -----
   // API инро надорад, бинобар ин паёмҳои пинҳон фиристода мешаванд
   // (дар чат ҳамчун ҳубоб нишон дода намешаванд):
@@ -182,6 +197,7 @@ class MessageModel {
 
   // ▶ МАТНИ ТОЗА (бе аломатҳои reply / forward).
   String get body {
+    if (text.startsWith(voiceMark)) return '';
     if (isForwarded) return _afterFirstLine;
     if (isReply) return _afterFirstLine;
     return text;
@@ -208,6 +224,7 @@ class MessageModel {
   /// магар он ки васеъшавиаш аниқ видео/ҳуҷҷат бошад.
   // ▶ Файл сурат аст?
   bool get isImage {
+    if (text.startsWith(voiceMark)) return false;
     final f = file.toLowerCase().split('?').first;
     final slash = f.lastIndexOf('/');
     final name = slash < 0 ? f : f.substring(slash + 1);
@@ -230,6 +247,7 @@ class MessageModel {
           : 'Ба паёми шумо $reactionEmoji гузошт';
     }
     if (isInstant) return '${who}Instant 📸';
+    if (isVoice) return '$whoПаёми овозӣ 🎤';
     if (isShare) return shareIsReel ? '${who}Reel 🎬' : '$whoПост 🖼';
     if (hasFile && body.isEmpty) {
       return isImage ? '$whoСурат 📷' : '$whoФайл 📎';
