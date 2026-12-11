@@ -128,7 +128,14 @@ class _MainShellState extends State<MainShell> {
         constraints: const BoxConstraints(maxWidth: 520),
         child: Container(
           height: 62,
-          margin: const EdgeInsets.symmetric(horizontal: AppSizes.l),
+          // `top` — фосила байни охирин сатри саҳифа ва ҳаб (дар ҳамаи табҳо:
+          // баландии ҳаб бо ин фосила ба padding.bottom-и саҳифа илова мешавад).
+          margin: const EdgeInsets.fromLTRB(
+            AppSizes.l,
+            AppSizes.m,
+            AppSizes.l,
+            0,
+          ),
           padding: const EdgeInsets.all(AppSizes.s - 2),
           decoration: BoxDecoration(
             color: AppColors.surface,
