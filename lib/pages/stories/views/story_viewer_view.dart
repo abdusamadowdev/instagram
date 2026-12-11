@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:team3/pages/stories/models/story_model.dart';
 import 'package:team3/pages/stories/view_models/story_viewer_view_model.dart';
 import 'package:team3/pages/stories/widgets/story_progress_bars.dart';
 import 'package:team3/shared/api/api_config.dart';
@@ -201,6 +202,34 @@ class _StoryPlayerState extends State<_StoryPlayer>
     final story = vm.current!;
     final width = MediaQuery.sizeOf(context).width;
 
+    // Мисли Instagram: story бо кунҷҳои мудаввар дар боло, сатри сиёҳи
+    // «Send message» дар поён ҷудо (болои расм намеафтад).
+    return ColoredBox(
+      color: AppColors.dark,
+      child: Column(
+        children: [
+          Expanded(
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(AppSizes.radiusLarge),
+              child: _storyArea(story, width),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              AppSizes.m,
+              AppSizes.m,
+              AppSizes.s,
+              AppSizes.s,
+            ),
+            child: vm.isMine ? _mineFooter(story.viewCount) : _otherFooter(),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// Худи story: расм/видео, progress, сарлавҳа ва зарбаҳо (← → ва таваққуф).
+  Widget _storyArea(StoryModel story, double width) {
     return GestureDetector(
       onTapUp: (d) => d.localPosition.dx < width / 3 ? _previous() : _next(),
       onLongPressStart: (_) => _pause(),
@@ -280,26 +309,6 @@ class _StoryPlayerState extends State<_StoryPlayer>
                   ],
                 ),
               ],
-            ),
-          ),
-          // Сатри поён — заминаи сиёҳ, мисли Instagram.
-          Positioned(
-            left: 0,
-            right: 0,
-            bottom: 0,
-            child: ColoredBox(
-              color: AppColors.dark,
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  AppSizes.m,
-                  AppSizes.s,
-                  AppSizes.s,
-                  AppSizes.s,
-                ),
-                child: vm.isMine
-                    ? _mineFooter(story.viewCount)
-                    : _otherFooter(),
-              ),
             ),
           ),
         ],
