@@ -10,6 +10,8 @@
 // Рӯйхати чатҳо: сарлавҳа (логин + ✎), ҷустуҷӯ, заметка, паёмҳо.
 // Экрани васеъ (≥ 800px, масалан Chrome): рӯйхат дар чап, чат дар рост.
 // Экрани хурд (телефон): чат дар саҳифаи алоҳида кушода мешавад.
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import 'package:team3/pages/chat/widgets/account_switcher.dart';
