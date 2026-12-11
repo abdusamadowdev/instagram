@@ -8,8 +8,8 @@ import 'package:video_player/video_player.dart';
 /// Видеои як reel.
 ///
 /// - Танҳо вақте [isActive] ва таби Reels намоён аст, бозӣ мекунад.
-///   `IndexedStack`-и менюи поён барои табҳои пинҳон `TickerMode`-ро хомӯш мекунад —
-///   бо ҳамин видео дар таби дигар қатъ мешавад.
+///   Таби дигар интихоб шавад (`Visibility.of` → false) ё саҳифаи дигар
+///   болояш кушода шавад — видео ва овоз қатъ мешаванд.
 /// - Як зарба — овоз, нигоҳ доштан — таваққуф, ду зарба — [onDoubleTap] (лайк).
 class ReelPlayer extends StatefulWidget {
   const ReelPlayer({
@@ -60,7 +60,13 @@ class _ReelPlayerState extends State<ReelPlayer>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _tabVisible = TickerMode.valuesOf(context).enabled;
+    // IndexedStack-и менюи поён таби пинҳонро TickerMode хомӯш НАМЕКУНАД —
+    // танҳо Visibility.of(context) false мешавад. Саҳифаи дигар болои Reels
+    // кушода шавад (профил, чат) — route дигар current нест.
+    _tabVisible =
+        TickerMode.valuesOf(context).enabled &&
+        Visibility.of(context) &&
+        (ModalRoute.of(context)?.isCurrent ?? true);
     _sync();
   }
 
