@@ -1,3 +1,5 @@
+import 'package:shared_preferences/shared_preferences.dart';
+
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
@@ -83,8 +85,15 @@ class FakeStoryService extends StoryService {
   @override
   Future<void> addView(int storyId) async => views.add(storyId);
 
+  final List<int> likes = [];
+  final List<(String, String)> replies = [];
+
   @override
-  Future<void> likeStory(int storyId) async {}
+  Future<void> likeStory(int storyId) async => likes.add(storyId);
+
+  @override
+  Future<void> replyToStory(String userId, String text) async =>
+      replies.add((userId, text));
 
   @override
   Future<void> deleteStory(int id) async => deleted.add(id);
@@ -177,5 +186,24 @@ void main() {
         .toList();
     expect(bars, [1, 0.5, 0]);
     progress.dispose();
+  });
+
+  test('Story: ❤ нигоҳ дошта мешавад, emoji ба соҳиби story меравад', () async {
+    SharedPreferences.setMockInitialValues({});
+    final service = FakeStoryService();
+    final vm = StoryViewerViewModel('u1', service: service);
+    await vm.load();
+
+    expect(await vm.toggleLike(), isNull);
+    expect(vm.isLiked, isTrue);
+    expect(service.likes, [1]);
+
+    // Боз кушодан — ❤ ҳанӯз сурх.
+    final again = StoryViewerViewModel('u1', service: service);
+    await again.load();
+    expect(again.isLiked, isTrue);
+
+    expect(await vm.reply('🔥'), isNull);
+    expect(service.replies.single.$2, '🔥');
   });
 }

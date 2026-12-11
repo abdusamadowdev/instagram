@@ -6,6 +6,7 @@ import 'package:team3/pages/settings/view_models/settings_view_model.dart';
 import 'package:team3/pages/settings/views/account_center_view.dart';
 import 'package:team3/pages/settings/views/choice_settings_view.dart';
 import 'package:team3/pages/settings/views/content_grid_view.dart';
+import 'package:team3/pages/settings/views/dark_mode_view.dart';
 import 'package:team3/pages/settings/views/hidden_words_view.dart';
 import 'package:team3/pages/settings/views/info_view.dart';
 import 'package:team3/pages/settings/views/language_view.dart';
@@ -15,6 +16,7 @@ import 'package:team3/pages/settings/views/your_activity_view.dart';
 import 'package:team3/pages/settings/widgets/settings_tile.dart';
 import 'package:team3/shared/design/app_colors.dart';
 import 'package:team3/shared/design/app_text_styles.dart';
+import 'package:team3/shared/design/app_theme_mode.dart';
 import 'package:team3/shared/i18n/app_language.dart';
 import 'package:team3/shared/mvvm/view_model_builder.dart';
 import 'package:team3/shared/token/token_storage.dart';
@@ -305,6 +307,12 @@ class SettingsView extends StatelessWidget {
           title: 'Архивирование и скачивание',
           page: () =>
               const ToggleSettingsView(config: SettingsConfig.archiving),
+        ),
+        _Item(
+          icon: Icons.dark_mode_outlined,
+          title: tr('Dark mode', 'Тёмная тема'),
+          value: AppThemeStore.mode.value.label,
+          page: () => const DarkModeView(),
         ),
         _Item(
           icon: Icons.language,

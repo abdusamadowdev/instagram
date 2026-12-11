@@ -1,4 +1,5 @@
 import 'package:team3/pages/stories/models/story_model.dart';
+import 'package:team3/pages/stories/services/story_like_storage.dart';
 import 'package:team3/pages/stories/services/story_service.dart';
 import 'package:team3/shared/mvvm/base_view_model.dart';
 import 'package:team3/shared/token/token_storage.dart';
@@ -22,7 +23,22 @@ class StoryViewerViewModel extends BaseViewModel {
   StoryModel? get current => stories.isEmpty ? null : stories[index];
   bool get isLiked => current != null && _liked.contains(current!.id);
 
+  /// Emoji-ҳои зуд, мисли Instagram.
+  static const List<String> quickReactions = [
+    '😂',
+    '😮',
+    '😍',
+    '😢',
+    '👏',
+    '🔥',
+    '🎉',
+    '💯',
+  ];
+
   Future<void> load() => run(() async {
+    _liked
+      ..clear()
+      ..addAll(await StoryLikeStorage.ids());
     stories = isMine
         ? await _service.getMyStories()
         : await _service.getUserStories(userId);
@@ -47,18 +63,38 @@ class StoryViewerViewModel extends BaseViewModel {
     return true;
   }
 
-  Future<void> toggleLike() async {
+  /// ❤ story. Хато бошад — ❤ бармегардад ва матни хато баргардонида мешавад
+  /// (View онро нишон медиҳад), вагарна null.
+  Future<String?> toggleLike() async {
     final story = current;
-    if (story == null) return;
-    _liked.contains(story.id) ? _liked.remove(story.id) : _liked.add(story.id);
+    if (story == null) return null;
+    final wasLiked = _liked.contains(story.id);
+    wasLiked ? _liked.remove(story.id) : _liked.add(story.id);
     update();
     try {
       await _service.likeStory(story.id);
-    } catch (_) {
-      _liked.contains(story.id)
-          ? _liked.remove(story.id)
-          : _liked.add(story.id);
+      await StoryLikeStorage.save(_liked);
+      return null;
+    } catch (e) {
+      wasLiked ? _liked.add(story.id) : _liked.remove(story.id);
       update();
+      return '$e';
+    }
+  }
+
+  /// Ҷавоб ё emoji ба соҳиби story (дар чат). Хато бошад — матни хато.
+  Future<String?> reply(String text) async {
+    final story = current;
+    final value = text.trim();
+    if (story == null || value.isEmpty) return null;
+    try {
+      await _service.replyToStory(
+        story.userId.isNotEmpty ? story.userId : userId,
+        value,
+      );
+      return null;
+    } catch (e) {
+      return '$e';
     }
   }
 

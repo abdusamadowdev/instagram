@@ -3,6 +3,7 @@ import 'package:team3/navigation/app_routes.dart';
 import 'package:team3/shared/api/api_client.dart';
 import 'package:team3/shared/design/app_colors.dart';
 import 'package:team3/shared/design/app_theme.dart';
+import 'package:team3/shared/design/app_theme_mode.dart';
 import 'package:team3/shared/helpers/video_sound.dart';
 import 'package:team3/shared/i18n/app_language.dart';
 import 'package:team3/shared/token/token_storage.dart';
@@ -14,6 +15,7 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await TokenStorage.init();
   await AppLanguageStore.init();
+  await AppThemeStore.init();
   VideoSound.init();
   // Token кӯҳна шуд (401) → ба аккаунти дигар ё ба экрани Login.
   ApiClient.onUnauthorized = () =>
@@ -24,8 +26,9 @@ Future<void> main() async {
   runApp(const InstagramApp());
 }
 
-/// Ранг аз theme-и телефон: light → Instagram-и сафед, dark → сиёҳ.
-/// Вақте дар телефон theme иваз шавад, барнома фавран иваз мешавад.
+/// Ранг: Settings → Dark mode (On / Off / System default).
+/// System default — аз theme-и телефон (дар компютер — аз theme-и Windows/браузер).
+/// Иваз шавад — барнома фавран иваз мешавад.
 class InstagramApp extends StatefulWidget {
   const InstagramApp({super.key});
 
@@ -35,27 +38,35 @@ class InstagramApp extends StatefulWidget {
 
 class _InstagramAppState extends State<InstagramApp>
     with WidgetsBindingObserver {
-  bool get _phoneIsDark =>
+  bool get _isDark => switch (AppThemeStore.mode.value) {
+    AppThemeMode.dark => true,
+    AppThemeMode.light => false,
+    AppThemeMode.system =>
       WidgetsBinding.instance.platformDispatcher.platformBrightness ==
-      Brightness.dark;
+          Brightness.dark,
+  };
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    AppThemeStore.mode.addListener(_applyTheme);
   }
 
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    AppThemeStore.mode.removeListener(_applyTheme);
     super.dispose();
   }
 
   @override
-  void didChangePlatformBrightness() {
+  void didChangePlatformBrightness() => _applyTheme();
+
+  void _applyTheme() {
     // Рангҳои AppColors `get` ҳастанд — ҳамаи экранҳоро аз нав месозем,
     // саҳифаҳои кушода ҷояшон мемонанд.
-    setState(() => AppColors.isDark = _phoneIsDark);
+    setState(() => AppColors.isDark = _isDark);
     final root = WidgetsBinding.instance.rootElement;
     if (root != null) _rebuildAll(root);
   }
@@ -71,7 +82,7 @@ class _InstagramAppState extends State<InstagramApp>
       title: 'Instagram',
       navigatorKey: navigatorKey,
       debugShowCheckedModeBanner: false,
-      theme: AppTheme.of(dark: _phoneIsDark),
+      theme: AppTheme.of(dark: _isDark),
       initialRoute: TokenStorage.isLoggedIn ? AppRoutes.shell : AppRoutes.login,
       onGenerateRoute: AppRoutes.onGenerateRoute,
     );

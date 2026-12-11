@@ -67,18 +67,60 @@ class _StoryPlayerState extends State<_StoryPlayer>
 
   bool _deleted = false;
 
+  /// Майдони «Send message» (ҷавоб ба story).
+  final _reply = TextEditingController();
+  final _replyFocus = FocusNode();
+  bool _hasText = false;
+
+  /// Emoji-и калон, ки пас аз фиристодан «мепарад» (мисли Instagram).
+  String? _burst;
+
   StoryViewerViewModel get vm => widget.vm;
 
   @override
   void initState() {
     super.initState();
     _restart();
+    // Вақте менависӣ — story таваққуф мекунад ва emoji-ҳо пайдо мешаванд.
+    _replyFocus.addListener(() {
+      _replyFocus.hasFocus ? _pause() : _resume();
+      setState(() {});
+    });
+    _reply.addListener(() {
+      final has = _reply.text.trim().isNotEmpty;
+      if (has != _hasText) setState(() => _hasText = has);
+    });
   }
 
   @override
   void dispose() {
     _timer.dispose();
+    _reply.dispose();
+    _replyFocus.dispose();
     super.dispose();
+  }
+
+  void _toast(String text) =>
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
+
+  Future<void> _like() async {
+    final error = await vm.toggleLike();
+    if (error != null && mounted) _toast(error);
+  }
+
+  /// Emoji ё матн ба соҳиби story.
+  Future<void> _send(String text, {bool reaction = false}) async {
+    _replyFocus.unfocus();
+    _reply.clear();
+    if (reaction) {
+      setState(() => _burst = text);
+      Future.delayed(const Duration(milliseconds: 900), () {
+        if (mounted) setState(() => _burst = null);
+      });
+    }
+    final error = await vm.reply(text);
+    if (!mounted) return;
+    _toast(error ?? tr('Sent', 'Отправлено'));
   }
 
   void _onTimer(AnimationStatus status) {
@@ -248,8 +290,23 @@ class _StoryPlayerState extends State<_StoryPlayer>
               ],
             ),
           ),
+          // Emoji-ҳои зуд — вақте майдони ҷавоб фаъол аст.
+          if (_replyFocus.hasFocus) _reactions(),
+          if (_burst != null)
+            IgnorePointer(
+              child: Center(
+                child: TweenAnimationBuilder<double>(
+                  tween: Tween(begin: 0.3, end: 1.4),
+                  duration: const Duration(milliseconds: 600),
+                  curve: Curves.easeOutBack,
+                  builder: (_, scale, child) =>
+                      Transform.scale(scale: scale, child: child),
+                  child: Text(_burst!, style: const TextStyle(fontSize: 96)),
+                ),
+              ),
+            ),
           Positioned(
-            left: AppSizes.l,
+            left: AppSizes.m,
             right: AppSizes.s,
             bottom: AppSizes.s,
             child: vm.isMine ? _mineFooter(story.viewCount) : _otherFooter(),
@@ -273,18 +330,88 @@ class _StoryPlayerState extends State<_StoryPlayer>
     ],
   );
 
-  /// Story-и дигарон: ❤.
+  /// Story-и дигарон, мисли Instagram: «Send message» · ❤ · ➤.
   Widget _otherFooter() => Row(
-    mainAxisAlignment: MainAxisAlignment.end,
     children: [
-      IconButton(
-        iconSize: 30,
-        icon: Icon(
-          vm.isLiked ? AppIcons.liked : AppIcons.like,
-          color: vm.isLiked ? AppColors.like : AppColors.onDark,
+      Expanded(
+        child: Container(
+          height: 44,
+          padding: const EdgeInsets.symmetric(horizontal: AppSizes.l),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(22),
+            border: Border.all(color: AppColors.onDark, width: 1),
+          ),
+          child: TextField(
+            controller: _reply,
+            focusNode: _replyFocus,
+            textInputAction: TextInputAction.send,
+            onSubmitted: _send,
+            cursorColor: AppColors.onDark,
+            style: AppTextStyles.onDark.copyWith(fontSize: 15),
+            decoration: InputDecoration(
+              hintText: tr('Send message', 'Отправить сообщение'),
+              hintStyle: AppTextStyles.onDark.copyWith(fontSize: 15),
+              border: InputBorder.none,
+              enabledBorder: InputBorder.none,
+              focusedBorder: InputBorder.none,
+              filled: false,
+              isDense: true,
+              contentPadding: const EdgeInsets.symmetric(vertical: 12),
+            ),
+          ),
         ),
-        onPressed: vm.toggleLike,
       ),
+      if (_hasText)
+        TextButton(
+          onPressed: () => _send(_reply.text),
+          child: Text(
+            tr('Send', 'Отправить'),
+            style: AppTextStyles.onDark.copyWith(fontWeight: FontWeight.w600),
+          ),
+        )
+      else ...[
+        IconButton(
+          iconSize: 28,
+          icon: Icon(
+            vm.isLiked ? AppIcons.liked : AppIcons.like,
+            color: vm.isLiked ? AppColors.like : AppColors.onDark,
+          ),
+          onPressed: _like,
+        ),
+        IconButton(
+          iconSize: 26,
+          icon: const Icon(AppIcons.share, color: AppColors.onDark),
+          onPressed: () => _replyFocus.requestFocus(),
+        ),
+      ],
     ],
+  );
+
+  /// 😂 😮 😍 😢 / 👏 🔥 🎉 💯 — зарба: фавран ба соҳиби story.
+  Widget _reactions() => Positioned.fill(
+    child: GestureDetector(
+      // Зарба ба ҷои холӣ — бекор (клавиатура пинҳон мешавад).
+      onTap: _replyFocus.unfocus,
+      child: ColoredBox(
+        color: AppColors.overlayStrong,
+        child: Center(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: AppSizes.xl),
+            child: Wrap(
+              alignment: WrapAlignment.center,
+              spacing: AppSizes.xl,
+              runSpacing: AppSizes.xl,
+              children: [
+                for (final emoji in StoryViewerViewModel.quickReactions)
+                  GestureDetector(
+                    onTap: () => _send(emoji, reaction: true),
+                    child: Text(emoji, style: const TextStyle(fontSize: 44)),
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    ),
   );
 }
