@@ -111,7 +111,7 @@ class ProfileHeader extends StatelessWidget {
                                 width: 2.5,
                               ),
                             ),
-                            child: const Icon(
+                            child: Icon(
                               Icons.add,
                               size: 16,
                               color: AppColors.background,
@@ -188,7 +188,7 @@ class ProfileHeader extends StatelessWidget {
               padding: const EdgeInsets.only(top: AppSizes.xs),
               child: Row(
                 children: [
-                  const Icon(
+                  Icon(
                     Icons.auto_awesome,
                     size: 14,
                     color: AppColors.textSecondary,
@@ -266,7 +266,7 @@ class _LinkLine extends StatelessWidget {
         },
         child: Row(
           children: [
-            const Icon(Icons.link, size: 16, color: AppColors.link),
+            Icon(Icons.link, size: 16, color: AppColors.link),
             const SizedBox(width: AppSizes.xs),
             Flexible(
               child: Text(
@@ -296,7 +296,7 @@ class _Chip extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Material(
     color: AppColors.background,
-    shape: const StadiumBorder(side: BorderSide(color: AppColors.divider)),
+    shape: StadiumBorder(side: BorderSide(color: AppColors.divider)),
     child: InkWell(
       customBorder: const StadiumBorder(),
       onTap: onTap,
@@ -350,7 +350,7 @@ class _HighlightCircle extends StatelessWidget {
             ),
             child: ClipOval(
               child: cover == null
-                  ? const ColoredBox(
+                  ? ColoredBox(
                       color: AppColors.background,
                       child: Center(child: Icon(Icons.add, size: 30)),
                     )

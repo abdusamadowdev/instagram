@@ -150,7 +150,7 @@ Future<String?> _askNickname(BuildContext context, String current) {
   return showDialog<String>(
     context: context,
     builder: (ctx) => AlertDialog(
-      title: const Text('Лақаб', style: AppTextStyles.title),
+      title: Text('Лақаб', style: AppTextStyles.title),
       content: TextField(
         controller: c,
         autofocus: true,

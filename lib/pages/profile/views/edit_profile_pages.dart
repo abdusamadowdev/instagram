@@ -130,7 +130,7 @@ class LinksPage extends StatelessWidget {
             icon: Icons.link,
             title: link,
             trailing: IconButton(
-              icon: const Icon(Icons.close, color: AppColors.textSecondary),
+              icon: Icon(Icons.close, color: AppColors.textSecondary),
               onPressed: () => vm.removeLink(link),
             ),
           ),

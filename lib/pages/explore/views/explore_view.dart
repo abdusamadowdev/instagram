@@ -111,11 +111,7 @@ class _SearchBarState extends State<_SearchBar> {
               ),
               child: Row(
                 children: [
-                  const Icon(
-                    AppIcons.search,
-                    size: 22,
-                    color: AppColors.textPrimary,
-                  ),
+                  Icon(AppIcons.search, size: 22, color: AppColors.textPrimary),
                   const SizedBox(width: AppSizes.m),
                   Expanded(
                     child: TextField(
@@ -141,7 +137,7 @@ class _SearchBarState extends State<_SearchBar> {
                   ),
                   if (vm.query.isNotEmpty)
                     IconButton(
-                      icon: const Icon(
+                      icon: Icon(
                         AppIcons.close,
                         size: 18,
                         color: AppColors.textSecondary,
@@ -428,15 +424,11 @@ class _SearchResults extends StatelessWidget {
                 shape: BoxShape.circle,
                 border: Border.all(color: AppColors.divider),
               ),
-              child: const Icon(Icons.search, color: AppColors.textPrimary),
+              child: Icon(Icons.search, color: AppColors.textPrimary),
             ),
             title: Text(item.text, style: AppTextStyles.body),
             trailing: IconButton(
-              icon: const Icon(
-                Icons.close,
-                size: 20,
-                color: AppColors.textSecondary,
-              ),
+              icon: Icon(Icons.close, size: 20, color: AppColors.textSecondary),
               onPressed: () => vm.removeTextHistory(item),
             ),
             onTap: () => vm.onQueryChanged(item.text),

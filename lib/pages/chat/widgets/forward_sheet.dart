@@ -58,7 +58,7 @@ class _ForwardSheetState extends State<_ForwardSheet> {
             borderRadius: BorderRadius.circular(2),
           ),
         ),
-        const Padding(
+        Padding(
           padding: EdgeInsets.all(AppSizes.m),
           child: Text('Фиристодан ба…', style: AppTextStyles.title),
         ),
@@ -90,7 +90,7 @@ class _ForwardSheetState extends State<_ForwardSheet> {
                   .where((c) => c.userName.toLowerCase().contains(_q))
                   .toList();
               if (list.isEmpty) {
-                return const Center(
+                return Center(
                   child: Text('Чат нест', style: AppTextStyles.secondary),
                 );
               }

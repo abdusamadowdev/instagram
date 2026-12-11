@@ -70,7 +70,7 @@ class _HomeViewState extends State<HomeView> {
             icon: const Icon(Icons.add, size: 32),
             onPressed: () => Navigator.pushNamed(context, AppRoutes.newPost),
           ),
-          title: const Text('Instagram', style: AppTextStyles.logo),
+          title: Text('Instagram', style: AppTextStyles.logo),
           actions: [
             IconButton(
               icon: const Icon(AppIcons.like, size: AppSizes.icon + 3),
@@ -190,7 +190,7 @@ class _AllCaughtUp extends StatelessWidget {
   const _AllCaughtUp();
 
   @override
-  Widget build(BuildContext context) => const Column(
+  Widget build(BuildContext context) => Column(
     children: [
       Icon(AppIcons.done, size: 44, color: AppColors.primary),
       SizedBox(height: AppSizes.s),

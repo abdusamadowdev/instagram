@@ -41,7 +41,7 @@ Future<ChatUserModel?> showNewChatSheet(
                 borderRadius: BorderRadius.circular(2),
               ),
             ),
-            const Padding(
+            Padding(
               padding: EdgeInsets.all(AppSizes.m),
               child: Text('Паёми нав', style: AppTextStyles.title),
             ),
@@ -66,7 +66,7 @@ Future<ChatUserModel?> showNewChatSheet(
             if (vm.searchingUsers) const LinearProgressIndicator(minHeight: 2),
             Expanded(
               child: vm.users.isEmpty && !vm.searchingUsers
-                  ? const Center(
+                  ? Center(
                       child: Text(
                         'Корбар ёфт нашуд',
                         style: AppTextStyles.secondary,

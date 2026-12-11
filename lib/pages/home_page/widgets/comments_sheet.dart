@@ -143,7 +143,7 @@ class _CommentsSheetState extends State<CommentsSheet> {
                       snap: true,
                       snapSizes: const [_initial],
                       builder: (context, scroll) => DecoratedBox(
-                        decoration: const BoxDecoration(
+                        decoration: BoxDecoration(
                           color: AppColors.surface,
                           borderRadius: BorderRadius.vertical(
                             top: Radius.circular(AppSizes.radiusLarge + 8),
@@ -335,7 +335,7 @@ class _CommentsSkeletonState extends State<_CommentsSkeleton>
               Container(
                 width: 40,
                 height: 40,
-                decoration: const BoxDecoration(
+                decoration: BoxDecoration(
                   color: AppColors.inputFill,
                   shape: BoxShape.circle,
                 ),

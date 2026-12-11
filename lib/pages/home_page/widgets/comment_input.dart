@@ -82,7 +82,7 @@ class _CommentInputState extends State<CommentInput> {
     final canSend = _controller.text.trim().isNotEmpty && !widget.isSending;
 
     return DecoratedBox(
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         color: AppColors.surface,
         border: Border(top: BorderSide(color: AppColors.divider, width: 0.5)),
       ),

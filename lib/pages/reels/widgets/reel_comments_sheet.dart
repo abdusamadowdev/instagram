@@ -94,7 +94,7 @@ class _ReelCommentsSheetState extends State<ReelCommentsSheet> {
                 style: AppTextStyles.title,
               ),
             ),
-            const Divider(height: 1, color: AppColors.divider),
+            Divider(height: 1, color: AppColors.divider),
             Expanded(
               child: comments.isEmpty
                   ? Center(
@@ -121,7 +121,7 @@ class _ReelCommentsSheetState extends State<ReelCommentsSheet> {
                   style: AppTextStyles.caption.copyWith(color: AppColors.error),
                 ),
               ),
-            const Divider(height: 1, color: AppColors.divider),
+            Divider(height: 1, color: AppColors.divider),
             SafeArea(
               top: false,
               child: Padding(

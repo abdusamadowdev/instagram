@@ -49,7 +49,7 @@ Future<void> showAccountsSheet(BuildContext context) {
                 ),
                 trailing: a.token == TokenStorage.token
                     ? const Icon(Icons.check_circle, color: AppColors.primary)
-                    : const Icon(
+                    : Icon(
                         Icons.radio_button_unchecked,
                         color: AppColors.textSecondary,
                       ),
@@ -75,10 +75,7 @@ Future<void> showAccountsSheet(BuildContext context) {
                 ),
                 child: const Icon(Icons.add),
               ),
-              title: const Text(
-                'Илова кардани аккаунт',
-                style: AppTextStyles.body,
-              ),
+              title: Text('Илова кардани аккаунт', style: AppTextStyles.body),
               onTap: () {
                 Navigator.pop(sheet);
                 Navigator.of(context).pushNamed(AppRoutes.login);
