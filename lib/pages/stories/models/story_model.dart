@@ -1,4 +1,5 @@
 import 'package:team3/shared/helpers/json_reader.dart';
+import 'package:team3/shared/helpers/story_age.dart';
 
 /// Аз схемаи Swagger `GetStoryDto`:
 /// id, fileName, postId, createAt, userId, userAvatar, viewerDto{userName,name,viewCount,viewLike}.
@@ -25,24 +26,8 @@ class StoryModel {
   final int viewCount;
   final int likeCount;
 
-  /// Story 24 соат зинда аст (мисли Instagram). Сервер кӯҳнаҳоро ҳам
-  /// мефиристад — онҳоро нишон намедиҳем. Агар вақт бе минтақа ояд (UTC ё
-  /// маҳаллӣ — маълум нест), ҳолати мусоидтаринро мегирем.
-  bool get isActive {
-    final c = createdAt;
-    if (c == null) return true;
-    // Бе минтақа: ҳамчун UTC ҳам месанҷем ва дертаринашро мегирем.
-    final asUtc = DateTime.utc(
-      c.year,
-      c.month,
-      c.day,
-      c.hour,
-      c.minute,
-      c.second,
-    );
-    final later = c.isUtc || c.isAfter(asUtc) ? c : asUtc;
-    return DateTime.now().difference(later) < const Duration(hours: 24);
-  }
+  /// Story 24 соат зинда аст (мисли Instagram) — кӯҳнаҳоро нишон намедиҳем.
+  bool get isActive => isStoryActive(createdAt);
 
   factory StoryModel.fromJson(Map<String, dynamic> json) {
     final viewer = JsonReader.map(json['viewerDto']);
