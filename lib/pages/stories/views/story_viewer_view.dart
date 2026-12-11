@@ -282,11 +282,25 @@ class _StoryPlayerState extends State<_StoryPlayer>
               ],
             ),
           ),
+          // Сатри поён — заминаи сиёҳ, мисли Instagram.
           Positioned(
-            left: AppSizes.m,
-            right: AppSizes.s,
-            bottom: AppSizes.s,
-            child: vm.isMine ? _mineFooter(story.viewCount) : _otherFooter(),
+            left: 0,
+            right: 0,
+            bottom: 0,
+            child: ColoredBox(
+              color: AppColors.dark,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  AppSizes.m,
+                  AppSizes.s,
+                  AppSizes.s,
+                  AppSizes.s,
+                ),
+                child: vm.isMine
+                    ? _mineFooter(story.viewCount)
+                    : _otherFooter(),
+              ),
+            ),
           ),
         ],
       ),
@@ -315,8 +329,9 @@ class _StoryPlayerState extends State<_StoryPlayer>
           height: 44,
           padding: const EdgeInsets.symmetric(horizontal: AppSizes.l),
           decoration: BoxDecoration(
+            color: AppColors.dark,
             borderRadius: BorderRadius.circular(22),
-            border: Border.all(color: AppColors.onDark, width: 1),
+            border: Border.all(color: AppColors.onDarkBorder, width: 1),
           ),
           child: TextField(
             controller: _reply,

@@ -50,6 +50,9 @@ class AppColors {
   static const Color onDark = Color(0xFFFFFFFF);
   static const Color overlay = Color(0x66000000);
   static const Color overlayStrong = Color(0xB3000000);
+
+  /// Хати борики хокистарӣ дар заминаи сиёҳ (майдони «Send message» дар story).
+  static const Color onDarkBorder = Color(0x80FFFFFF);
   static Color get storySeen =>
       isDark ? const Color(0xFF3A3F45) : const Color(0xFFC7C7C7);
 
