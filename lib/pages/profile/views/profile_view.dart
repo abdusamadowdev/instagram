@@ -23,6 +23,7 @@ import 'package:team3/shared/design/app_icons.dart';
 import 'package:team3/shared/design/app_sizes.dart';
 import 'package:team3/shared/design/app_text_styles.dart';
 import 'package:team3/shared/mvvm/view_model_builder.dart';
+import 'package:team3/shared/widgets/avatar_view.dart';
 import 'package:team3/shared/widgets/loading_view.dart';
 import 'package:team3/shared/widgets/state_view.dart';
 
@@ -346,6 +347,7 @@ class _ProfileScaffold extends StatelessWidget {
                         extras: vm.extras,
                         onContact: () => _showContact(context),
                         onAddBanner: () => _openEdit(context),
+                        onAvatarTap: () => _showAvatar(context, vm.avatar),
                       ),
                     ),
                     if (vm.isMine)
@@ -544,5 +546,21 @@ class _ProfileScaffold extends StatelessWidget {
         ),
       ),
     ];
+  }
+
+  /// Мисли Instagram: расми профил калон дар мобайни экран (зарба — пӯшидан).
+  void _showAvatar(BuildContext context, String? image) {
+    if ((image ?? '').isEmpty) return;
+    final size = MediaQuery.sizeOf(context).shortestSide * 0.72;
+    showDialog<void>(
+      context: context,
+      barrierColor: AppColors.overlayStrong,
+      builder: (dialogContext) => GestureDetector(
+        onTap: () => Navigator.pop(dialogContext),
+        child: Center(
+          child: AvatarView(image: image, size: size),
+        ),
+      ),
+    );
   }
 }
