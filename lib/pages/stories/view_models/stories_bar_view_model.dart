@@ -39,11 +39,29 @@ class StoriesBarViewModel extends BaseViewModel {
       _service.getMyStories().catchError((_) => <StoryModel>[]),
     ]);
     final all = results[0] as List<StoryUserModel>;
-    myStories = results[1] as List<StoryModel>;
-    users = all.where((u) => u.userId != myUserId).toList()
-      // Дидашудаҳо ба охир.
-      ..sort((a, b) => (isSeen(a) ? 1 : 0).compareTo(isSeen(b) ? 1 : 0));
+    myStories = (results[1] as List<StoryModel>)
+        .where((s) => s.isActive)
+        .toList();
+    users =
+        [
+            for (final u in all)
+              // Ҳамаи story-ҳояш кӯҳна шудаанд — доираро нишон намедиҳем.
+              if (u.userId != myUserId && !_allExpired(u)) _active(u),
+          ]
+          // Дидашудаҳо ба охир.
+          ..sort((a, b) => (isSeen(a) ? 1 : 0).compareTo(isSeen(b) ? 1 : 0));
   });
+
+  bool _allExpired(StoryUserModel u) =>
+      u.stories.isNotEmpty && !u.stories.any((s) => s.isActive);
+
+  /// Танҳо story-ҳои 24 соати охир — ҳамонҳое, ки viewer нишон медиҳад.
+  StoryUserModel _active(StoryUserModel u) => StoryUserModel(
+    userId: u.userId,
+    userName: u.userName,
+    userImage: u.userImage,
+    stories: u.stories.where((s) => s.isActive).toList(),
+  );
 
   /// Пас аз бастани story: дидашудаҳоро аз хотира мегирем ва тартиб медиҳем.
   Future<void> markSeen(String userId) async {

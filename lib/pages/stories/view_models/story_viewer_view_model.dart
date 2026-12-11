@@ -28,9 +28,12 @@ class StoryViewerViewModel extends BaseViewModel {
     _liked
       ..clear()
       ..addAll(await StoryLikeStorage.ids());
-    stories = isMine
-        ? await _service.getMyStories()
-        : await _service.getUserStories(userId);
+    stories =
+        (isMine
+                ? await _service.getMyStories()
+                : await _service.getUserStories(userId))
+            .where((s) => s.isActive)
+            .toList();
     index = 0;
     _markViewed();
   });
