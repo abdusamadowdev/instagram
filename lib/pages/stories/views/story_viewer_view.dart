@@ -72,16 +72,13 @@ class _StoryPlayerState extends State<_StoryPlayer>
   final _replyFocus = FocusNode();
   bool _hasText = false;
 
-  /// Emoji-и калон, ки пас аз фиристодан «мепарад» (мисли Instagram).
-  String? _burst;
-
   StoryViewerViewModel get vm => widget.vm;
 
   @override
   void initState() {
     super.initState();
     _restart();
-    // Вақте менависӣ — story таваққуф мекунад ва emoji-ҳо пайдо мешаванд.
+    // Вақте менависӣ — story таваққуф мекунад.
     _replyFocus.addListener(() {
       _replyFocus.hasFocus ? _pause() : _resume();
       setState(() {});
@@ -108,16 +105,11 @@ class _StoryPlayerState extends State<_StoryPlayer>
     if (error != null && mounted) _toast(error);
   }
 
-  /// Emoji ё матн ба соҳиби story.
-  Future<void> _send(String text, {bool reaction = false}) async {
+  /// Матн ба соҳиби story (дар чат).
+  Future<void> _send(String text) async {
+    if (text.trim().isEmpty) return;
     _replyFocus.unfocus();
     _reply.clear();
-    if (reaction) {
-      setState(() => _burst = text);
-      Future.delayed(const Duration(milliseconds: 900), () {
-        if (mounted) setState(() => _burst = null);
-      });
-    }
     final error = await vm.reply(text);
     if (!mounted) return;
     _toast(error ?? tr('Sent', 'Отправлено'));
@@ -290,21 +282,6 @@ class _StoryPlayerState extends State<_StoryPlayer>
               ],
             ),
           ),
-          // Emoji-ҳои зуд — вақте майдони ҷавоб фаъол аст.
-          if (_replyFocus.hasFocus) _reactions(),
-          if (_burst != null)
-            IgnorePointer(
-              child: Center(
-                child: TweenAnimationBuilder<double>(
-                  tween: Tween(begin: 0.3, end: 1.4),
-                  duration: const Duration(milliseconds: 600),
-                  curve: Curves.easeOutBack,
-                  builder: (_, scale, child) =>
-                      Transform.scale(scale: scale, child: child),
-                  child: Text(_burst!, style: const TextStyle(fontSize: 96)),
-                ),
-              ),
-            ),
           Positioned(
             left: AppSizes.m,
             right: AppSizes.s,
@@ -385,33 +362,5 @@ class _StoryPlayerState extends State<_StoryPlayer>
         ),
       ],
     ],
-  );
-
-  /// 😂 😮 😍 😢 / 👏 🔥 🎉 💯 — зарба: фавран ба соҳиби story.
-  Widget _reactions() => Positioned.fill(
-    child: GestureDetector(
-      // Зарба ба ҷои холӣ — бекор (клавиатура пинҳон мешавад).
-      onTap: _replyFocus.unfocus,
-      child: ColoredBox(
-        color: AppColors.overlayStrong,
-        child: Center(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: AppSizes.xl),
-            child: Wrap(
-              alignment: WrapAlignment.center,
-              spacing: AppSizes.xl,
-              runSpacing: AppSizes.xl,
-              children: [
-                for (final emoji in StoryViewerViewModel.quickReactions)
-                  GestureDetector(
-                    onTap: () => _send(emoji, reaction: true),
-                    child: Text(emoji, style: const TextStyle(fontSize: 44)),
-                  ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    ),
   );
 }
