@@ -295,7 +295,7 @@ class _BannerRow extends StatelessWidget {
               ),
               TextSpan(
                 text: ' • $value',
-                style: const TextStyle(color: AppColors.textSecondary),
+                style: TextStyle(color: AppColors.textSecondary),
               ),
             ],
           ),
@@ -339,7 +339,7 @@ class _AddRow extends StatelessWidget {
         leading: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(
+            Icon(
               Icons.add_circle_outline,
               color: AppColors.textSecondary,
             ),

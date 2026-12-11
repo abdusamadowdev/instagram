@@ -23,9 +23,14 @@ import 'package:team3/pages/chat/models/chat_models.dart';
 import 'package:team3/pages/chat/models/note_data.dart';
 import 'package:team3/pages/chat/models/story_item.dart';
 import 'package:team3/pages/chat/services/web_notifier.dart';
+import 'package:team3/pages/chat/views/note_editor_page.dart';
+import 'package:team3/shared/storage/my_note_storage.dart';
 
 class ChatController extends ChangeNotifier {
-  ChatController._();
+  ChatController._() {
+    // Профил «Заметка...»-ро пахш кунад — ҳамин муҳаррири заметка кушода шавад.
+    MyNoteStorage.openEditor = openNoteEditor;
+  }
   static final ChatController instance = ChatController._();
 
   final _service = ChatService();
@@ -272,6 +277,7 @@ class ChatController extends ChangeNotifier {
       _notifiedUpTo.clear();
       activeChatId = null;
       _note = NoteData.fromJson(await _store!.note());
+      MyNoteStorage.current.value = MyNoteStorage.parse(_note?.toJson());
       closeFriends = await _store!.closeFriends();
       _viewedStories = await _store!.viewedStories();
       _viewedInstants = await _store!.viewedInstants();
@@ -570,6 +576,8 @@ class ChatController extends ChangeNotifier {
     await _ensureUser();
     _note = (data == null || data.isEmpty) ? null : data;
     await _store?.saveNote(_note?.toJson());
+    // Профил ҳам заметкаро фавран бинад (болои аватар).
+    MyNoteStorage.current.value = MyNoteStorage.parse(_note?.toJson());
     notifyListeners();
     _noteSent = true;
     _noteSentAt = DateTime.now();

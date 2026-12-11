@@ -9,6 +9,7 @@ import 'package:team3/shared/design/app_colors.dart';
 import 'package:team3/shared/design/app_sizes.dart';
 import 'package:team3/shared/design/app_text_styles.dart';
 import 'package:team3/shared/helpers/count_format.dart';
+import 'package:team3/shared/storage/my_note_storage.dart';
 import 'package:team3/shared/widgets/avatar_view.dart';
 import 'package:team3/shared/widgets/network_image_view.dart';
 
@@ -31,6 +32,7 @@ class ProfileHeader extends StatelessWidget {
     this.onContact,
     this.onBanner,
     this.onAddBanner,
+    this.onNote,
     this.avatar,
   });
 
@@ -54,6 +56,9 @@ class ProfileHeader extends StatelessWidget {
 
   /// «+ Добавить» → саҳифаи «Баннеры».
   final VoidCallback? onAddBanner;
+
+  /// Пахши пуфаки заметка → муҳаррири заметка.
+  final VoidCallback? onNote;
 
   /// Суроғаи расм бо `?v=` — то пас аз иваз расми кӯҳна аз cache нишон дода нашавад.
   final String? avatar;
@@ -88,10 +93,10 @@ class ProfileHeader extends StatelessWidget {
                       size: AppSizes.avatarProfile,
                     ),
                     if (isMine)
-                      const Positioned(
+                      Positioned(
                         top: -26,
                         left: -4,
-                        child: _NoteBubble(),
+                        child: _NoteBubble(onTap: onNote),
                       ),
                     if (isMine)
                       Positioned(
@@ -448,21 +453,38 @@ class _Counter extends StatelessWidget {
   static String _format(int n) => formatCount(n, compact: true);
 }
 
-/// Пуфаки «Note...» болои аватар — мисли Instagram.
+/// Пуфаки заметка болои аватар — мисли Instagram.
+/// Ҳамон заметкаи Чат: дар Чат навишта шавад — инҷо ҳам; инҷо — дар Чат ҳам.
 class _NoteBubble extends StatelessWidget {
-  const _NoteBubble();
+  const _NoteBubble({this.onTap});
+
+  final VoidCallback? onTap;
 
   @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-    decoration: BoxDecoration(
-      color: AppColors.inputFill,
-      borderRadius: BorderRadius.circular(16),
-    ),
-    child: Text(
-      'Заметка...',
-      style: AppTextStyles.caption.copyWith(color: AppColors.textSecondary),
-    ),
+  Widget build(BuildContext context) => ValueListenableBuilder<String?>(
+    valueListenable: MyNoteStorage.current,
+    builder: (context, note, _) {
+      final has = note != null && note.isNotEmpty;
+      return GestureDetector(
+        onTap: onTap,
+        child: Container(
+          constraints: const BoxConstraints(maxWidth: 110),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+          decoration: BoxDecoration(
+            color: AppColors.inputFill,
+            borderRadius: BorderRadius.circular(16),
+          ),
+          child: Text(
+            has ? note : 'Заметка...',
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: AppTextStyles.caption.copyWith(
+              color: has ? AppColors.textPrimary : AppColors.textSecondary,
+            ),
+          ),
+        ),
+      );
+    },
   );
 }
 

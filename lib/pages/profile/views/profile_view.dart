@@ -25,6 +25,7 @@ import 'package:team3/shared/design/app_icons.dart';
 import 'package:team3/shared/design/app_sizes.dart';
 import 'package:team3/shared/design/app_text_styles.dart';
 import 'package:team3/shared/mvvm/view_model_builder.dart';
+import 'package:team3/shared/storage/my_note_storage.dart';
 import 'package:team3/shared/widgets/loading_view.dart';
 import 'package:team3/shared/widgets/state_view.dart';
 
@@ -201,6 +202,18 @@ class _ProfileScaffold extends StatelessWidget {
     if (copy != true) return;
     await Clipboard.setData(ClipboardData(text: value));
     if (context.mounted) showToast(context, 'Скопировано');
+  }
+
+  /// «Заметка...» → ҳамон муҳаррири заметкаи Чат. Пас аз сабт заметка
+  /// ҳам дар Профил ва ҳам дар Чат намоён мешавад.
+  Future<void> _openNote(BuildContext context) async {
+    final open = MyNoteStorage.openEditor;
+    if (open == null) {
+      showToast(context, 'Заметки сейчас недоступны');
+      return;
+    }
+    await open(context);
+    await MyNoteStorage.refresh();
   }
 
   /// «+ Добавить» → «Баннеры».
@@ -386,6 +399,7 @@ class _ProfileScaffold extends StatelessWidget {
                         extras: vm.extras,
                         onContact: () => _showContact(context),
                         onBanner: (k) => _showBanner(context, k),
+                        onNote: () => _openNote(context),
                         onAddBanner: vm.isMine
                             ? () => _openBanners(context)
                             : null,
