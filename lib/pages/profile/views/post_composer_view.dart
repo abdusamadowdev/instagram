@@ -160,10 +160,7 @@ class _PostComposerViewState extends State<PostComposerView> {
                 style: AppTextStyles.secondary.copyWith(fontSize: 13),
               ),
             ),
-            const SizedBox(
-              height: 8,
-              child: ColoredBox(color: AppColors.inputFill),
-            ),
+            SizedBox(height: 8, child: ColoredBox(color: AppColors.inputFill)),
             const _Tile(
               icon: Icons.visibility_outlined,
               title: 'Audience',
@@ -201,7 +198,7 @@ class _PostComposerViewState extends State<PostComposerView> {
         ),
         bottomNavigationBar: SafeArea(
           child: Container(
-            decoration: const BoxDecoration(
+            decoration: BoxDecoration(
               border: Border(
                 top: BorderSide(color: AppColors.divider, width: 0.5),
               ),
@@ -210,7 +207,7 @@ class _PostComposerViewState extends State<PostComposerView> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 if (vm.isLoading)
-                  const LinearProgressIndicator(
+                  LinearProgressIndicator(
                     minHeight: 2,
                     color: AppColors.primary,
                     backgroundColor: AppColors.inputFill,
@@ -267,7 +264,7 @@ class _PostComposerViewState extends State<PostComposerView> {
               const SizedBox(height: AppSizes.s),
               if (vm.peopleLoading) const LinearProgressIndicator(),
               if (!vm.peopleLoading && vm.people.isEmpty)
-                const Padding(
+                Padding(
                   padding: EdgeInsets.all(AppSizes.xl),
                   child: Text(
                     'Follow people to tag them.',
@@ -475,7 +472,7 @@ class _Tile extends StatelessWidget {
           if (value != null) Text(value!, style: AppTextStyles.secondary),
           ?trailing,
           if (trailing == null && onTap != null)
-            const Icon(Icons.chevron_right, color: AppColors.textSecondary),
+            Icon(Icons.chevron_right, color: AppColors.textSecondary),
         ],
       ),
     ),

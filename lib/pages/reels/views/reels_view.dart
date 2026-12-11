@@ -15,10 +15,14 @@ import 'package:team3/shared/mvvm/view_model_builder.dart';
 import 'package:team3/shared/widgets/avatar_view.dart';
 import 'package:team3/shared/widgets/share_sheet.dart';
 import 'package:team3/shared/widgets/state_view.dart';
+import 'package:team3/shared/i18n/app_language.dart';
 
 /// Reels мисли Instagram: лентаи амудӣ дар тамоми экран, видео худ ба худ бозӣ мекунад.
 class ReelsView extends StatelessWidget {
-  const ReelsView({super.key, this.createViewModel});
+  const ReelsView({super.key, this.createViewModel, this.initialPostId});
+
+  /// Аз Home: аз ҳамин видео сар мекунем.
+  final int? initialPostId;
 
   /// Барои тестҳо/скриншотҳо.
   final ReelsViewModel Function()? createViewModel;
@@ -26,7 +30,8 @@ class ReelsView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ViewModelBuilder<ReelsViewModel>(
-      create: createViewModel ?? ReelsViewModel.new,
+      create:
+          createViewModel ?? () => ReelsViewModel(initialPostId: initialPostId),
       onReady: (vm) => vm.load(),
       builder: (context, vm) => Scaffold(
         backgroundColor: AppColors.dark,
@@ -43,8 +48,11 @@ class ReelsView extends StatelessWidget {
                 isEmpty: vm.shown.isEmpty,
                 onRetry: vm.load,
                 emptyText: vm.friendsOnly
-                    ? 'No reels from friends yet'
-                    : 'No reels yet',
+                    ? tr(
+                        'No reels from friends yet',
+                        'От друзей пока нет Reels',
+                      )
+                    : tr('No reels yet', 'Reels пока нет'),
                 // Иваз шудани «Reels / Друзья» лентаро аз аввал сар мекунад.
                 child: _ReelsPager(key: ValueKey(vm.friendsOnly), vm: vm),
               ),
@@ -78,12 +86,27 @@ class _ReelsHeader extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(AppSizes.s, AppSizes.s, AppSizes.s, 0),
       child: Row(
         children: [
-          IconButton(
-            onPressed: () async {
-              if (await showNewReelSheet(context)) vm.load();
-            },
-            icon: const Icon(AppIcons.plus, color: AppColors.onDark, size: 30),
-          ),
+          // Аз Home кушода шуда бошад — тирчаи «бозгашт», вагарна «＋».
+          if (Navigator.canPop(context))
+            IconButton(
+              onPressed: () => Navigator.pop(context),
+              icon: const Icon(
+                AppIcons.back,
+                color: AppColors.onDark,
+                size: 28,
+              ),
+            )
+          else
+            IconButton(
+              onPressed: () async {
+                if (await showNewReelSheet(context)) vm.load();
+              },
+              icon: const Icon(
+                AppIcons.plus,
+                color: AppColors.onDark,
+                size: 30,
+              ),
+            ),
           Expanded(
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
@@ -97,7 +120,7 @@ class _ReelsHeader extends StatelessWidget {
                   onTap: () => vm.setFriendsOnly(true),
                   child: Row(
                     children: [
-                      Text('Friends', style: tab(vm.friendsOnly)),
+                      Text(tr('Friends', 'Друзья'), style: tab(vm.friendsOnly)),
                       const SizedBox(width: AppSizes.s),
                       _StackedAvatars(images: avatars),
                     ],
@@ -166,7 +189,7 @@ class _ReelsPager extends StatefulWidget {
 }
 
 class _ReelsPagerState extends State<_ReelsPager> {
-  final _pages = PageController();
+  late final _pages = PageController(initialPage: widget.vm.current);
   final _focus = FocusNode(debugLabel: 'reels');
   bool _animating = false;
   bool _visible = false;

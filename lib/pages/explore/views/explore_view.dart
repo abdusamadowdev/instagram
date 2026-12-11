@@ -12,6 +12,7 @@ import 'package:team3/shared/design/app_text_styles.dart';
 import 'package:team3/shared/mvvm/view_model_builder.dart';
 import 'package:team3/shared/widgets/loading_view.dart';
 import 'package:team3/shared/widgets/state_view.dart';
+import 'package:team3/shared/i18n/app_language.dart';
 
 /// Explore мисли Instagram: сатри «Поиск», мозаикаи постҳо,
 /// ҷустуҷӯи корбарон ва таърихи ҷустуҷӯ.
@@ -110,11 +111,7 @@ class _SearchBarState extends State<_SearchBar> {
               ),
               child: Row(
                 children: [
-                  const Icon(
-                    AppIcons.search,
-                    size: 22,
-                    color: AppColors.textPrimary,
-                  ),
+                  Icon(AppIcons.search, size: 22, color: AppColors.textPrimary),
                   const SizedBox(width: AppSizes.m),
                   Expanded(
                     child: TextField(
@@ -125,7 +122,7 @@ class _SearchBarState extends State<_SearchBar> {
                       textInputAction: TextInputAction.search,
                       style: AppTextStyles.body.copyWith(fontSize: 16),
                       decoration: InputDecoration(
-                        hintText: 'Search',
+                        hintText: tr('Search', 'Поиск'),
                         hintStyle: AppTextStyles.secondary.copyWith(
                           fontSize: 16,
                         ),
@@ -140,7 +137,7 @@ class _SearchBarState extends State<_SearchBar> {
                   ),
                   if (vm.query.isNotEmpty)
                     IconButton(
-                      icon: const Icon(
+                      icon: Icon(
                         AppIcons.close,
                         size: 18,
                         color: AppColors.textSecondary,
@@ -160,7 +157,7 @@ class _SearchBarState extends State<_SearchBar> {
               child: Padding(
                 padding: const EdgeInsets.only(left: AppSizes.m),
                 child: Text(
-                  'Cancel',
+                  tr('Cancel', 'Отмена'),
                   style: AppTextStyles.body.copyWith(
                     fontWeight: FontWeight.w600,
                   ),
@@ -296,7 +293,7 @@ class _ExploreGridState extends State<_ExploreGrid> {
       viewModel: vm,
       isEmpty: vm.posts.isEmpty,
       onRetry: vm.load,
-      emptyText: 'No posts yet',
+      emptyText: tr('No posts yet', 'Публикаций пока нет'),
       child: RefreshIndicator(
         color: AppColors.textPrimary,
         onRefresh: vm.load,
@@ -330,7 +327,10 @@ class _ExploreGridState extends State<_ExploreGrid> {
                             ),
                             TextButton(
                               onPressed: vm.retryLoadMore,
-                              child: Text('Retry', style: AppTextStyles.link),
+                              child: Text(
+                                tr('Retry', 'Повторить'),
+                                style: AppTextStyles.link,
+                              ),
                             ),
                           ],
                         ),
@@ -366,7 +366,10 @@ class _SearchResults extends StatelessWidget {
     if (vm.isSearchingUsers && vm.users.isEmpty) return const LoadingView();
     if (vm.users.isEmpty) {
       return Center(
-        child: Text('No results found', style: AppTextStyles.secondary),
+        child: Text(
+          tr('No results found', 'Ничего не найдено'),
+          style: AppTextStyles.secondary,
+        ),
       );
     }
     return ListView(
@@ -390,10 +393,18 @@ class _SearchResults extends StatelessWidget {
           ),
           child: Row(
             children: [
-              Expanded(child: Text('Recent', style: AppTextStyles.title)),
+              Expanded(
+                child: Text(
+                  tr('Recent', 'Недавнее'),
+                  style: AppTextStyles.title,
+                ),
+              ),
               TextButton(
                 onPressed: vm.clearHistory,
-                child: Text('Clear all', style: AppTextStyles.link),
+                child: Text(
+                  tr('Clear all', 'Очистить всё'),
+                  style: AppTextStyles.link,
+                ),
               ),
             ],
           ),
@@ -413,15 +424,11 @@ class _SearchResults extends StatelessWidget {
                 shape: BoxShape.circle,
                 border: Border.all(color: AppColors.divider),
               ),
-              child: const Icon(Icons.search, color: AppColors.textPrimary),
+              child: Icon(Icons.search, color: AppColors.textPrimary),
             ),
             title: Text(item.text, style: AppTextStyles.body),
             trailing: IconButton(
-              icon: const Icon(
-                Icons.close,
-                size: 20,
-                color: AppColors.textSecondary,
-              ),
+              icon: Icon(Icons.close, size: 20, color: AppColors.textSecondary),
               onPressed: () => vm.removeTextHistory(item),
             ),
             onTap: () => vm.onQueryChanged(item.text),

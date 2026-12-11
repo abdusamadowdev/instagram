@@ -5,6 +5,7 @@ import 'package:team3/shared/api/api_config.dart';
 import 'package:team3/shared/design/app_colors.dart';
 import 'package:team3/shared/design/app_icons.dart';
 import 'package:team3/shared/design/app_sizes.dart';
+import 'package:team3/shared/helpers/video_sound.dart';
 import 'package:video_player/video_player.dart';
 
 /// Видео аз сервер: худ ба худ, бе овоз, такроршаванда (мисли лентаи Instagram).
@@ -26,6 +27,7 @@ class VideoView extends StatefulWidget {
     this.onReady,
     this.interactive = true,
     this.tapToPause = true,
+    this.onTap,
   });
 
   final String file;
@@ -43,6 +45,9 @@ class VideoView extends StatefulWidget {
   /// `true` (пешфарз) — зарба видеоро pause/play мекунад; `false` — овозро.
   final bool tapToPause;
 
+  /// Агар дода шавад — зарба инро иҷро мекунад (масалан, кушодан дар Reels).
+  final VoidCallback? onTap;
+
   @override
   State<VideoView> createState() => _VideoViewState();
 }
@@ -50,7 +55,9 @@ class VideoView extends StatefulWidget {
 class _VideoViewState extends State<VideoView> {
   VideoPlayerController? _controller;
   bool _failed = false;
-  late bool _muted = widget.muted;
+
+  /// `muted: false` — ҳамеша бо овоз; вагарна ҳолати умумии [VideoSound].
+  bool get _muted => widget.muted && VideoSound.muted.value;
 
   /// Корбар худаш таваққуф кард — худ ба худ давом намедиҳем.
   bool _pausedByUser = false;
@@ -62,6 +69,7 @@ class _VideoViewState extends State<VideoView> {
   @override
   void initState() {
     super.initState();
+    VideoSound.muted.addListener(_applySound);
     _open(ApiConfig.mediaCandidates(widget.file));
     // Ҳолати намоён буданро ҳар 300ms месанҷем (scroll, PageView ва ғ.).
     _visibilityTimer = Timer.periodic(
@@ -131,8 +139,15 @@ class _VideoViewState extends State<VideoView> {
     if (mounted) setState(() => _failed = true);
   }
 
+  /// Овози умумӣ иваз шуд (тугмаи 🔇 ё тугмаҳои овози телефон).
+  void _applySound() {
+    _controller?.setVolume(_muted ? 0 : 1);
+    if (mounted) setState(() {});
+  }
+
   @override
   void dispose() {
+    VideoSound.muted.removeListener(_applySound);
     _visibilityTimer?.cancel();
     _controller?.dispose();
     super.dispose();
@@ -160,12 +175,7 @@ class _VideoViewState extends State<VideoView> {
     setState(() {});
   }
 
-  void _toggleMute() {
-    final c = _controller;
-    if (c == null) return;
-    setState(() => _muted = !_muted);
-    c.setVolume(_muted ? 0 : 1);
-  }
+  void _toggleMute() => VideoSound.toggle();
 
   @override
   Widget build(BuildContext context) {
@@ -187,9 +197,7 @@ class _VideoViewState extends State<VideoView> {
     return GestureDetector(
       onTap: !widget.interactive
           ? null
-          : widget.tapToPause
-          ? _togglePlay
-          : _toggleMute,
+          : widget.onTap ?? (widget.tapToPause ? _togglePlay : _toggleMute),
       // Ангуштро нигоҳ дорӣ — таваққуф, сар диҳӣ — давом.
       onLongPressStart: widget.interactive ? (_) => _hold(true) : null,
       onLongPressEnd: widget.interactive ? (_) => _hold(false) : null,

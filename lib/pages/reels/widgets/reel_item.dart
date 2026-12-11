@@ -7,6 +7,7 @@ import 'package:team3/shared/design/app_icons.dart';
 import 'package:team3/shared/design/app_sizes.dart';
 import 'package:team3/shared/design/app_text_styles.dart';
 import 'package:team3/shared/widgets/avatar_view.dart';
+import 'package:team3/shared/i18n/app_language.dart';
 
 /// Як reel дар тамоми экран: видео + тугмаҳо дар рост + муаллиф ва матн дар поён.
 class ReelItem extends StatefulWidget {
@@ -252,7 +253,9 @@ class _Info extends StatelessWidget {
                     border: Border.all(color: AppColors.onDark, width: 1.2),
                   ),
                   child: Text(
-                    reel.isFollowing ? 'Following' : 'Follow',
+                    reel.isFollowing
+                        ? tr('Following', 'Вы подписаны')
+                        : tr('Follow', 'Подписаться'),
                     style: userStyle.copyWith(fontSize: 14),
                   ),
                 ),
