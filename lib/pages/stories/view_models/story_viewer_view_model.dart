@@ -1,5 +1,6 @@
 import 'package:team3/pages/stories/models/story_model.dart';
 import 'package:team3/pages/stories/services/story_like_storage.dart';
+import 'package:team3/pages/stories/services/story_seen_storage.dart';
 import 'package:team3/pages/stories/services/story_service.dart';
 import 'package:team3/shared/mvvm/base_view_model.dart';
 import 'package:team3/shared/token/token_storage.dart';
@@ -103,6 +104,9 @@ class StoryViewerViewModel extends BaseViewModel {
   void _markViewed() {
     final story = current;
     if (story == null || isMine) return;
-    if (_viewed.add(story.id)) _service.addView(story.id).ignore();
+    if (_viewed.add(story.id)) {
+      _service.addView(story.id).ignore();
+      StorySeenStorage.add(story.id).ignore();
+    }
   }
 }

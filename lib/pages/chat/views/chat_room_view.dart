@@ -1468,8 +1468,6 @@ class _ChatRoomViewState extends State<ChatRoomView>
     return CustomScrollView(
       reverse: true,
       // Паёмҳои нахонда пешакӣ сохта шаванд, то ба аввалинашон гузарем.
-      // `cacheExtent` дар ҳамаи версияҳои Flutter кор мекунад
-      // (`ScrollCacheExtent` танҳо дар Flutter-и навтарин ҳаст).
       cacheExtent: 1500,
       slivers: [
         // reverse: аввалин sliver — дар поёни экран.

@@ -180,24 +180,6 @@ class ProfileHeader extends StatelessWidget {
               onExpand: onExpandAbout,
             ),
           ],
-          if (e.aiLabel)
-            Padding(
-              padding: const EdgeInsets.only(top: AppSizes.xs),
-              child: Row(
-                children: [
-                  Icon(
-                    Icons.auto_awesome,
-                    size: 14,
-                    color: AppColors.textSecondary,
-                  ),
-                  const SizedBox(width: AppSizes.xs),
-                  Text(
-                    'AI-generated profile',
-                    style: AppTextStyles.secondary.copyWith(fontSize: 13),
-                  ),
-                ],
-              ),
-            ),
           if (e.links.isNotEmpty) _LinkLine(links: e.links),
           if (showContact || isMine)
             Padding(
