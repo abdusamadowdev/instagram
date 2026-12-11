@@ -11,7 +11,7 @@ import 'package:team3/shared/widgets/avatar_view.dart';
 import 'package:team3/shared/widgets/network_image_view.dart';
 
 /// Қисми болои профил: avatar · ном · шумораҳо · категория · биография ·
-/// ссылкаҳо · контакт · «Актуальное».
+/// ссылкаҳо · баннерҳо. «Актуальное» — [ProfileHighlights] (зери тугмаҳо).
 class ProfileHeader extends StatelessWidget {
   const ProfileHeader({
     super.key,
@@ -26,10 +26,6 @@ class ProfileHeader extends StatelessWidget {
     this.onAvatarTap,
     this.displayName = '',
     this.extras = const ProfileExtrasModel(),
-    this.highlights = const [],
-    this.onHighlight,
-    this.onHighlightLongPress,
-    this.onNewHighlight,
     this.onContact,
     this.onAddBanner,
     this.avatar,
@@ -48,12 +44,6 @@ class ProfileHeader extends StatelessWidget {
   /// Номе, ки нишон дода мешавад (бо иваз дар «Редактировать профиль»).
   final String displayName;
   final ProfileExtrasModel extras;
-  final List<HighlightModel> highlights;
-  final ValueChanged<HighlightModel>? onHighlight;
-  final ValueChanged<HighlightModel>? onHighlightLongPress;
-
-  /// «Новое» — танҳо барои профили худам.
-  final VoidCallback? onNewHighlight;
   final VoidCallback? onContact;
   final VoidCallback? onAddBanner;
 
@@ -152,15 +142,15 @@ class ProfileHeader extends StatelessWidget {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        _Counter(value: postCount, label: 'posts'),
+                        _Counter(value: postCount, label: 'публикации'),
                         _Counter(
                           value: p.subscribersCount,
-                          label: 'followers',
+                          label: 'подписчики',
                           onTap: onFollowers,
                         ),
                         _Counter(
                           value: p.subscriptionsCount,
-                          label: 'following',
+                          label: 'подписки',
                           onTap: onFollowing,
                         ),
                       ],
@@ -170,41 +160,30 @@ class ProfileHeader extends StatelessWidget {
               ),
             ],
           ),
-          if (hasCategory)
+          // «Блогер • Профиль, сгенерированный ИИ» — як сатри хокистарӣ.
+          if (hasCategory || e.aiLabel)
             Padding(
               padding: const EdgeInsets.only(top: AppSizes.m),
-              child: Text(e.category, style: AppTextStyles.secondary),
+              child: Text(
+                [
+                  if (hasCategory) e.category,
+                  if (e.aiLabel) 'Профиль, сгенерированный ИИ',
+                ].join(' • '),
+                style: AppTextStyles.secondary,
+              ),
             ),
           if (p.about.isNotEmpty) ...[
-            SizedBox(height: hasCategory ? 2 : AppSizes.m),
+            SizedBox(height: hasCategory || e.aiLabel ? 2 : AppSizes.m),
             _About(
               text: p.about,
               expanded: aboutExpanded,
               onExpand: onExpandAbout,
             ),
           ],
-          if (e.aiLabel)
-            Padding(
-              padding: const EdgeInsets.only(top: AppSizes.xs),
-              child: Row(
-                children: [
-                  Icon(
-                    Icons.auto_awesome,
-                    size: 14,
-                    color: AppColors.textSecondary,
-                  ),
-                  const SizedBox(width: AppSizes.xs),
-                  Text(
-                    'AI-generated profile',
-                    style: AppTextStyles.secondary.copyWith(fontSize: 13),
-                  ),
-                ],
-              ),
-            ),
           if (e.links.isNotEmpty) _LinkLine(links: e.links),
           if (showContact || isMine)
             Padding(
-              padding: const EdgeInsets.only(top: AppSizes.s),
+              padding: const EdgeInsets.only(top: AppSizes.m),
               child: Wrap(
                 spacing: AppSizes.s,
                 runSpacing: AppSizes.s,
@@ -212,32 +191,63 @@ class ProfileHeader extends StatelessWidget {
                   if (showContact)
                     _Chip(
                       icon: Icons.phone_outlined,
-                      text: 'Contact',
+                      text: 'Контактная информация',
                       onTap: onContact,
                     ),
                   if (isMine)
-                    _Chip(icon: Icons.add, text: 'Add', onTap: onAddBanner),
+                    _Chip(
+                      icon: Icons.add,
+                      text: showContact ? 'Добавить' : 'Добавить баннеры',
+                      onTap: onAddBanner,
+                    ),
                 ],
               ),
             ),
-          if (highlights.isNotEmpty || onNewHighlight != null)
-            SizedBox(
-              height: 106,
-              child: ListView(
-                scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.only(top: AppSizes.m),
-                children: [
-                  for (final h in highlights)
-                    _HighlightCircle(
-                      title: h.title,
-                      cover: h.cover,
-                      onTap: () => onHighlight?.call(h),
-                      onLongPress: () => onHighlightLongPress?.call(h),
-                    ),
-                  if (onNewHighlight != null)
-                    _HighlightCircle(title: 'New', onTap: onNewHighlight!),
-                ],
-              ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Қатори «Актуальное» зери тугмаҳо: аввал доираи калони «Добавить» (+),
+/// баъд актуальныеҳои сохташуда — мисли Instagram.
+class ProfileHighlights extends StatelessWidget {
+  const ProfileHighlights({
+    super.key,
+    required this.highlights,
+    this.onAdd,
+    this.onTap,
+    this.onLongPress,
+  });
+
+  final List<HighlightModel> highlights;
+
+  /// `null` — тугмаи «Добавить» нест (профили каси дигар).
+  final VoidCallback? onAdd;
+  final ValueChanged<HighlightModel>? onTap;
+  final ValueChanged<HighlightModel>? onLongPress;
+
+  @override
+  Widget build(BuildContext context) {
+    if (highlights.isEmpty && onAdd == null) return const SizedBox.shrink();
+    return SizedBox(
+      height: 124,
+      child: ListView(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.fromLTRB(
+          AppSizes.s,
+          AppSizes.m,
+          AppSizes.s,
+          0,
+        ),
+        children: [
+          if (onAdd != null) _HighlightCircle(title: 'Добавить', onTap: onAdd!),
+          for (final h in highlights)
+            _HighlightCircle(
+              title: h.title,
+              cover: h.cover,
+              onTap: () => onTap?.call(h),
+              onLongPress: () => onLongPress?.call(h),
             ),
         ],
       ),
@@ -253,15 +263,16 @@ class _LinkLine extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final first = links.first.replaceFirst(RegExp(r'^https?://'), '');
-    final more = links.length > 1 ? ' and ${links.length - 1} more' : '';
+    final more = links.length > 1 ? ' и ещё ${links.length - 1}' : '';
     return Padding(
       padding: const EdgeInsets.only(top: AppSizes.xs),
       child: GestureDetector(
         onTap: () async {
           await Clipboard.setData(ClipboardData(text: links.first));
           if (context.mounted) {
-            ScaffoldMessenger.of(context)
-                .showSnackBar(const SnackBar(content: Text('Link copied')));
+            ScaffoldMessenger.of(
+              context,
+            ).showSnackBar(const SnackBar(content: Text('Ссылка скопирована')));
           }
         },
         child: Row(
@@ -337,22 +348,28 @@ class _HighlightCircle extends StatelessWidget {
     onTap: onTap,
     onLongPress: onLongPress,
     child: SizedBox(
-      width: 80,
+      width: 92,
       child: Column(
         children: [
           Container(
-            width: 66,
-            height: 66,
-            padding: const EdgeInsets.all(3),
+            width: 80,
+            height: 80,
+            padding: const EdgeInsets.all(4),
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              border: Border.all(color: AppColors.divider),
+              border: Border.all(
+                // «Добавить» — ҳошияи равшан, мисли Instagram.
+                color: cover == null
+                    ? AppColors.textPrimary
+                    : AppColors.divider,
+                width: cover == null ? 1.2 : 1,
+              ),
             ),
             child: ClipOval(
               child: cover == null
                   ? ColoredBox(
                       color: AppColors.background,
-                      child: Center(child: Icon(Icons.add, size: 30)),
+                      child: Center(child: Icon(Icons.add, size: 36)),
                     )
                   : ColoredBox(
                       color: AppColors.inputFill,
@@ -408,7 +425,7 @@ class _NoteBubble extends StatelessWidget {
       borderRadius: BorderRadius.circular(16),
     ),
     child: Text(
-      'Note...',
+      'Заметка...',
       style: AppTextStyles.caption.copyWith(color: AppColors.textSecondary),
     ),
   );
@@ -450,7 +467,7 @@ class _About extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 style: AppTextStyles.body,
               ),
-              Text('more', style: AppTextStyles.secondary),
+              Text('ещё', style: AppTextStyles.secondary),
             ],
           ),
         );
