@@ -118,11 +118,13 @@ class _EmojiRainState extends State<_EmojiRain>
   }
 }
 
-// ▶ ВАРАҚИ ЭФФЕКТҲО: доираҳо; пахш → фавран татбиқ мешавад.
+// ▶ ВАРАҚИ ЭФФЕКТҲО: «Фон» (агар дастгирӣ шавад) + эффектҳо; пахш → фавран.
 Future<void> showCallEffectsSheet(
   BuildContext context, {
   required CallEffect current,
   required ValueChanged<CallEffect> onPick,
+  CallBackground? background,
+  Future<bool> Function(CallBackground)? onBackground,
 }) {
   return showModalBottomSheet(
     context: context,
@@ -132,6 +134,7 @@ Future<void> showCallEffectsSheet(
     ),
     builder: (ctx) {
       var selected = current;
+      var bg = background;
       return StatefulBuilder(
         builder: (ctx, setSheet) => SafeArea(
           child: Padding(
@@ -155,59 +158,34 @@ Future<void> showCallEffectsSheet(
                     fontSize: 12,
                   ),
                 ),
-                const SizedBox(height: 14),
-                SizedBox(
-                  height: 92,
-                  child: ListView(
-                    scrollDirection: Axis.horizontal,
-                    padding: const EdgeInsets.symmetric(horizontal: 12),
-                    children: [
-                      for (final fx in CallEffect.values)
-                        GestureDetector(
-                          onTap: () {
-                            setSheet(() => selected = fx);
-                            onPick(fx);
-                          },
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 6),
-                            child: Column(
-                              children: [
-                                Container(
-                                  width: 62,
-                                  height: 62,
-                                  alignment: Alignment.center,
-                                  decoration: BoxDecoration(
-                                    color: ChatColors.tonalButton,
-                                    shape: BoxShape.circle,
-                                    border: Border.all(
-                                      color: fx == selected
-                                          ? ChatColors.white
-                                          : ChatColors.transparent,
-                                      width: 3,
-                                    ),
-                                  ),
-                                  child: Text(
-                                    fx.icon,
-                                    style: const TextStyle(fontSize: 26),
-                                  ),
-                                ),
-                                const SizedBox(height: 6),
-                                Text(
-                                  fx.label,
-                                  style: TextStyle(
-                                    color: fx == selected
-                                        ? ChatColors.textPrimary
-                                        : ChatColors.textSecondary,
-                                    fontSize: 11,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                    ],
-                  ),
-                ),
+                if (bg != null && onBackground != null) ...[
+                  _sectionTitle('Фон'),
+                  _circleRow([
+                    for (final b in CallBackground.values)
+                      _circle(
+                        icon: b.icon,
+                        label: b.label,
+                        active: b == bg,
+                        onTap: () async {
+                          if (await onBackground(b)) setSheet(() => bg = b);
+                        },
+                      ),
+                  ]),
+                  _sectionTitle('Эффект'),
+                ] else
+                  const SizedBox(height: 14),
+                _circleRow([
+                  for (final fx in CallEffect.values)
+                    _circle(
+                      icon: fx.icon,
+                      label: fx.label,
+                      active: fx == selected,
+                      onTap: () {
+                        setSheet(() => selected = fx);
+                        onPick(fx);
+                      },
+                    ),
+                ]),
               ],
             ),
           ),
@@ -216,3 +194,65 @@ Future<void> showCallEffectsSheet(
     },
   );
 }
+
+Widget _sectionTitle(String text) => Padding(
+  padding: const EdgeInsets.fromLTRB(18, 14, 18, 8),
+  child: Align(
+    alignment: Alignment.centerLeft,
+    child: Text(
+      text,
+      style: const TextStyle(
+        color: ChatColors.textPrimary,
+        fontSize: 13,
+        fontWeight: FontWeight.w600,
+      ),
+    ),
+  ),
+);
+
+Widget _circleRow(List<Widget> children) => SizedBox(
+  height: 92,
+  child: ListView(
+    scrollDirection: Axis.horizontal,
+    padding: const EdgeInsets.symmetric(horizontal: 12),
+    children: children,
+  ),
+);
+
+Widget _circle({
+  required String icon,
+  required String label,
+  required bool active,
+  required VoidCallback onTap,
+}) => GestureDetector(
+  onTap: onTap,
+  child: Padding(
+    padding: const EdgeInsets.symmetric(horizontal: 6),
+    child: Column(
+      children: [
+        Container(
+          width: 62,
+          height: 62,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: ChatColors.tonalButton,
+            shape: BoxShape.circle,
+            border: Border.all(
+              color: active ? ChatColors.white : ChatColors.transparent,
+              width: 3,
+            ),
+          ),
+          child: Text(icon, style: const TextStyle(fontSize: 26)),
+        ),
+        const SizedBox(height: 6),
+        Text(
+          label,
+          style: TextStyle(
+            color: active ? ChatColors.textPrimary : ChatColors.textSecondary,
+            fontSize: 11,
+          ),
+        ),
+      ],
+    ),
+  ),
+);

@@ -55,14 +55,30 @@ mixin ChatBannerHost<T extends StatefulWidget> on State<T> {
   }
 
   // ▶ Пахш ба огоҳии системавӣ → чат.
+  // Агар чатҳо ҳанӯз бор нашуда бошанд (барнома нав кушода шуд) — интизор.
   void _openById(int chatId) {
     final chat = _bc.chatById(chatId);
-    if (chat != null) _openChat(chat);
+    if (chat != null) return _openChat(chat);
+    late final VoidCallback wait;
+    final stop = Timer(
+      const Duration(seconds: 20),
+      () => _bc.removeListener(wait),
+    );
+    wait = () {
+      final c = _bc.chatById(chatId);
+      if (c == null) return;
+      stop.cancel();
+      _bc.removeListener(wait);
+      _openChat(c);
+    };
+    _bc.addListener(wait);
   }
 
   void _openChat(ChatItem chat) {
     if (!mounted) return;
     _bc.banner.value = null;
+    // Ҳамин чат аллакай кушода аст → такрор намекушоем.
+    if (_bc.activeChatId == chat.chatId) return;
     Navigator.of(context, rootNavigator: true).push(
       MaterialPageRoute(
         builder: (_) => Scaffold(

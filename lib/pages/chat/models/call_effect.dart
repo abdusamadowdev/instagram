@@ -83,3 +83,19 @@ enum CallEffect {
     orElse: () => CallEffect.none,
   );
 }
+
+/// ФОН (пушти сар) — дар худи видео иваз мешавад (Android, ML Kit).
+/// Ном (name) ба коди Kotlin мувофиқ аст: BackgroundEffects.kt.
+enum CallBackground {
+  none('Бе фон', '🚫'),
+  blur('Хира', '🌫️'),
+  dark('Торик', '🌑'),
+  sunset('Ғуруб', '🌇'),
+  ocean('Уқёнус', '🌊'),
+  purple('Неон', '🔮'),
+  forest('Ҷангал', '🌲');
+
+  final String label;
+  final String icon;
+  const CallBackground(this.label, this.icon);
+}

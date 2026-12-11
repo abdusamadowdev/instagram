@@ -53,3 +53,9 @@ flutter {
 dependencies {
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
 }
+
+// Ивази фон дар видеозанг: ML Kit (ҷудо кардани одам) + WebRTC (кадрҳо).
+dependencies {
+    implementation("com.google.mlkit:segmentation-selfie:16.0.0-beta6")
+    implementation("io.github.webrtc-sdk:android:150.7871.09")
+}

@@ -267,6 +267,8 @@ class ChatController extends ChangeNotifier {
       nicknames = await _store!.nicknames();
       pinnedMessages = await _store!.pinnedMessages();
       _accepted = await _store!.acceptedRequests();
+      general = await _store!.generalChats();
+      publicAccount = await _store!.isPublicAccount();
       _following = {};
       _iSent.clear();
       _theySent.clear();
@@ -295,6 +297,7 @@ class ChatController extends ChangeNotifier {
         notifyListeners();
       }
 
+      await loadPrivacy();
       final subs = await _service.getSubscriptions(myId);
       if (subs.isSuccess) {
         _following = (subs.data ?? []).map((u) => u.id).toSet();
@@ -556,6 +559,34 @@ class ChatController extends ChangeNotifier {
     pinned.contains(chatId) ? pinned.remove(chatId) : pinned.add(chatId);
     await _store?.savePinned(pinned);
     notifyListeners();
+  }
+
+  // ---------------- Категорияҳо (аккаунти кушода) ----------------
+
+  /// Аккаунт кушода → категорияҳо «Ҳама / Асосӣ / Умумӣ / Дархостҳо».
+  bool publicAccount = false;
+
+  /// Чатҳое, ки дар «Умумӣ» ҳастанд.
+  Set<int> general = {};
+
+  bool isGeneral(ChatItem c) => general.contains(c.chatId);
+  List<ChatItem> get primaryChats => chats.where((c) => !isGeneral(c)).toList();
+  List<ChatItem> get generalChats => chats.where(isGeneral).toList();
+
+  // ▶ «Ба Умумӣ / Ба Асосӣ гузаронидан».
+  Future<void> toggleGeneral(int chatId) async {
+    general.contains(chatId) ? general.remove(chatId) : general.add(chatId);
+    await _store?.saveGeneralChats(general);
+    notifyListeners();
+  }
+
+  // ▶ Танзими конфиденсиалиро аз нав мехонад (пас аз тағйир дар Танзимот).
+  Future<void> loadPrivacy() async {
+    final v = await _store?.isPublicAccount() ?? false;
+    if (v != publicAccount) {
+      publicAccount = v;
+      notifyListeners();
+    }
   }
 
   // ▶ MUTE (хомӯш) кардани чат.

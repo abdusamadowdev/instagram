@@ -316,10 +316,14 @@ class _CallPageState extends State<CallPage> {
           ),
           _round(
             icon: Icons.auto_awesome_rounded,
-            color: c.myEffect == CallEffect.none
+            color:
+                c.myEffect == CallEffect.none &&
+                    c.myBackground == CallBackground.none
                 ? ChatColors.tonalButton
                 : ChatColors.white,
-            iconColor: c.myEffect == CallEffect.none
+            iconColor:
+                c.myEffect == CallEffect.none &&
+                    c.myBackground == CallBackground.none
                 ? ChatColors.white
                 : ChatColors.splashBackground,
             label: 'Эффектҳо',
@@ -327,6 +331,8 @@ class _CallPageState extends State<CallPage> {
               context,
               current: c.myEffect,
               onPick: c.setEffect,
+              background: c.backgroundSupported ? c.myBackground : null,
+              onBackground: c.setBackground,
             ),
           ),
         ] else

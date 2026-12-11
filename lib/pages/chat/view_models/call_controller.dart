@@ -22,6 +22,7 @@ import 'package:web_socket_channel/web_socket_channel.dart';
 
 import 'package:team3/pages/chat/view_models/chat_controller.dart';
 import 'package:team3/pages/chat/services/chat_service.dart';
+import 'package:team3/pages/chat/services/call_background.dart';
 import 'package:team3/pages/chat/models/call_effect.dart';
 import 'package:team3/pages/chat/models/chat_models.dart';
 
@@ -76,6 +77,22 @@ class CallController extends ChangeNotifier {
     myEffect = fx;
     notifyListeners();
     await _signal('${ChatMessage.callMark}$_callId:fx:${fx.name}', track: true);
+  }
+
+  /// Фони ман (дар худи видео — ҳамсуҳбат бе сигнал мебинад).
+  CallBackground myBackground = CallBackground.none;
+  bool get backgroundSupported => CallBackgroundService.supported;
+
+  // ▶ ФОН: ба кадрҳои камера дар Android татбиқ мешавад.
+  Future<bool> setBackground(CallBackground bg) async {
+    final tracks = _local?.getVideoTracks() ?? const <MediaStreamTrack>[];
+    if (bg == myBackground || tracks.isEmpty) return false;
+    final ok = await CallBackgroundService.apply(tracks.first.id!, bg);
+    if (ok) {
+      myBackground = bg;
+      notifyListeners();
+    }
+    return ok;
   }
 
   DateTime? startedAt;
@@ -626,6 +643,12 @@ class CallController extends ChangeNotifier {
     final signals = List<int>.of(_mySignalIds);
     _mySignalIds.clear();
     try {
+      if (myBackground != CallBackground.none) {
+        for (final t
+            in _local?.getVideoTracks() ?? const <MediaStreamTrack>[]) {
+          await CallBackgroundService.apply(t.id!, CallBackground.none);
+        }
+      }
       for (final t in _local?.getTracks() ?? const <MediaStreamTrack>[]) {
         await t.stop();
       }
@@ -642,6 +665,7 @@ class CallController extends ChangeNotifier {
     micOff = false;
     camOff = false;
     myEffect = CallEffect.none;
+    myBackground = CallBackground.none;
     peerEffect = CallEffect.none;
     _lastFxId = -1;
     _incomingOffer = null;

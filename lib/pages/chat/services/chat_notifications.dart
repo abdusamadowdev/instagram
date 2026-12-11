@@ -42,6 +42,12 @@ class ChatNotifications {
           if (id != null) taps.add(id);
         },
       );
+      // Барнома пӯшида буд ва аз огоҳӣ кушода шуд → ҳамон чат.
+      final launch = await _plugin.getNotificationAppLaunchDetails();
+      if (launch?.didNotificationLaunchApp ?? false) {
+        final id = int.tryParse(launch?.notificationResponse?.payload ?? '');
+        if (id != null) taps.add(id);
+      }
       await _plugin
           .resolvePlatformSpecificImplementation<
             AndroidFlutterLocalNotificationsPlugin
