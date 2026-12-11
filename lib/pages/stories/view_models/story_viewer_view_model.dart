@@ -23,18 +23,6 @@ class StoryViewerViewModel extends BaseViewModel {
   StoryModel? get current => stories.isEmpty ? null : stories[index];
   bool get isLiked => current != null && _liked.contains(current!.id);
 
-  /// Emoji-ҳои зуд, мисли Instagram.
-  static const List<String> quickReactions = [
-    '😂',
-    '😮',
-    '😍',
-    '😢',
-    '👏',
-    '🔥',
-    '🎉',
-    '💯',
-  ];
-
   Future<void> load() => run(() async {
     _liked
       ..clear()
@@ -82,7 +70,7 @@ class StoryViewerViewModel extends BaseViewModel {
     }
   }
 
-  /// Ҷавоб ё emoji ба соҳиби story (дар чат). Хато бошад — матни хато.
+  /// Ҷавоб ба соҳиби story (дар чат). Хато бошад — матни хато.
   Future<String?> reply(String text) async {
     final story = current;
     final value = text.trim();
