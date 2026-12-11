@@ -275,9 +275,16 @@ class ChatMessage {
   // дар қатори заметкаҳои ӯ намоён. Холӣ («📝note:») — заметка нест карда шуд.
   static const noteMark = '📝note:';
 
-  bool get isNote => text.startsWith(noteMark);
+  // Мисли typing/seen: сервер ё клавиатура метавонад фосила ё "️" (📝️)
+  // илова кунад — бе онҳо месанҷем, то заметка ҳеҷ гоҳ ҳамчун код намонад.
+  bool get isNote => _plain.startsWith(noteMark.replaceAll('️', ''));
 
-  String get notePayload => isNote ? text.substring(noteMark.length) : '';
+  String get notePayload {
+    if (!isNote) return '';
+    // Аз матни аслӣ (emoji-ҳои дохили заметка бетағйир мемонанд).
+    final start = text.indexOf(':');
+    return start < 0 ? '' : text.substring(start + 1).trim();
+  }
 
   // ---------------- ЗАНГ ВА ВИДЕОЗАНГ ----------------
   // Сервер занг надорад — пайвастшавии WebRTC тавассути паёмҳои пинҳон:

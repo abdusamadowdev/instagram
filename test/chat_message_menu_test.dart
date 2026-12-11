@@ -67,4 +67,25 @@ void main() {
     await tester.pumpAndSettle();
     expect(actions, [MessageAction.unsend]);
   });
+
+  test('заметка бо фосила ё 📝️ ҳам пинҳон аст, на код', () {
+    ChatMessage msg(String text) => ChatMessage(
+      messageId: 1,
+      chatId: 1,
+      userId: 'u',
+      userName: 'u',
+      userImage: '',
+      text: text,
+      file: null,
+      date: DateTime(2026),
+    );
+    const json = '{"text":"Салом 😊"}';
+    for (final raw in ['📝note:$json', ' 📝note:$json', '📝️note:$json']) {
+      final m = msg(raw);
+      expect(m.isNote, isTrue, reason: raw);
+      expect(m.isSignal, isTrue);
+      expect(m.notePayload, json);
+    }
+    expect(msg('Салом').isNote, isFalse);
+  });
 }
