@@ -345,7 +345,6 @@ class _ProfileScaffold extends StatelessWidget {
                         displayName: vm.displayName,
                         extras: vm.extras,
                         onContact: () => _showContact(context),
-                        onAddBanner: () => _openEdit(context),
                       ),
                     ),
                     if (vm.isMine)

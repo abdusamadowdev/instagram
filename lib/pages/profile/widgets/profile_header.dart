@@ -27,7 +27,6 @@ class ProfileHeader extends StatelessWidget {
     this.displayName = '',
     this.extras = const ProfileExtrasModel(),
     this.onContact,
-    this.onAddBanner,
     this.avatar,
   });
 
@@ -45,7 +44,6 @@ class ProfileHeader extends StatelessWidget {
   final String displayName;
   final ProfileExtrasModel extras;
   final VoidCallback? onContact;
-  final VoidCallback? onAddBanner;
 
   /// Суроғаи расм бо `?v=` — то пас аз иваз расми кӯҳна аз cache нишон дода нашавад.
   final String? avatar;
@@ -181,25 +179,18 @@ class ProfileHeader extends StatelessWidget {
             ),
           ],
           if (e.links.isNotEmpty) _LinkLine(links: e.links),
-          if (showContact || isMine)
+          if (showContact)
             Padding(
               padding: const EdgeInsets.only(top: AppSizes.m),
               child: Wrap(
                 spacing: AppSizes.s,
                 runSpacing: AppSizes.s,
                 children: [
-                  if (showContact)
-                    _Chip(
-                      icon: Icons.phone_outlined,
-                      text: 'Контактная информация',
-                      onTap: onContact,
-                    ),
-                  if (isMine)
-                    _Chip(
-                      icon: Icons.add,
-                      text: showContact ? 'Добавить' : 'Добавить баннеры',
-                      onTap: onAddBanner,
-                    ),
+                  _Chip(
+                    icon: Icons.phone_outlined,
+                    text: 'Контактная информация',
+                    onTap: onContact,
+                  ),
                 ],
               ),
             ),
