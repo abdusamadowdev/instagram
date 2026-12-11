@@ -12,6 +12,7 @@ import 'package:team3/shared/widgets/avatar_view.dart';
 import 'package:team3/shared/widgets/error_view.dart';
 import 'package:team3/shared/widgets/loading_view.dart';
 import 'package:team3/shared/widgets/media_view.dart';
+import 'package:team3/shared/i18n/app_language.dart';
 
 /// Экрани пурраи story. Аргумент: `userId` (String).
 /// Бо `pop(true)` мепӯшад, агар story-и худам нест шуда бошад.
@@ -33,7 +34,7 @@ class StoryViewerView extends StatelessWidget {
           body = const LoadingView();
         } else {
           body = ErrorView(
-            message: vm.error ?? 'Story нест',
+            message: vm.error ?? tr('No story', 'Истории нет'),
             onRetry: vm.error != null ? vm.load : null,
           );
         }
@@ -130,16 +131,19 @@ class _StoryPlayerState extends State<_StoryPlayer>
     final sure = await showDialog<bool>(
       context: context,
       builder: (dialog) => AlertDialog(
-        title: const Text('Delete story?', style: AppTextStyles.title),
+        title: Text(
+          tr('Delete story?', 'Удалить историю?'),
+          style: AppTextStyles.title,
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialog, false),
-            child: const Text('Cancel', style: AppTextStyles.body),
+            child: Text(tr('Cancel', 'Отмена'), style: AppTextStyles.body),
           ),
           TextButton(
             onPressed: () => Navigator.pop(dialog, true),
             child: Text(
-              'Delete',
+              tr('Delete', 'Удалить'),
               style: AppTextStyles.link.copyWith(color: AppColors.error),
             ),
           ),
@@ -218,7 +222,9 @@ class _StoryPlayerState extends State<_StoryPlayer>
                     const SizedBox(width: AppSizes.s),
                     Flexible(
                       child: Text(
-                        vm.isMine ? 'Your story' : story.userName,
+                        vm.isMine
+                            ? tr('Your story', 'Ваша история')
+                            : story.userName,
                         style: AppTextStyles.username.copyWith(
                           color: AppColors.onDark,
                         ),

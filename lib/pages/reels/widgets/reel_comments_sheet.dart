@@ -5,6 +5,7 @@ import 'package:team3/shared/design/app_sizes.dart';
 import 'package:team3/shared/design/app_text_styles.dart';
 import 'package:team3/shared/helpers/time_ago.dart';
 import 'package:team3/shared/widgets/avatar_view.dart';
+import 'package:team3/shared/i18n/app_language.dart';
 
 /// Варақаи «Комментарии» аз поён, мисли Instagram.
 Future<void> showReelComments(
@@ -61,7 +62,7 @@ class _ReelCommentsSheetState extends State<ReelCommentsSheet> {
       await widget.onSend(text);
       _controller.clear();
     } catch (e) {
-      _error = 'Comment was not sent';
+      _error = tr('Comment was not sent', 'Комментарий не отправлен');
     } finally {
       if (mounted) setState(() => _sending = false);
     }
@@ -88,14 +89,20 @@ class _ReelCommentsSheetState extends State<ReelCommentsSheet> {
             ),
             Padding(
               padding: const EdgeInsets.symmetric(vertical: AppSizes.m),
-              child: Text('Comments', style: AppTextStyles.title),
+              child: Text(
+                tr('Comments', 'Комментарии'),
+                style: AppTextStyles.title,
+              ),
             ),
             const Divider(height: 1, color: AppColors.divider),
             Expanded(
               child: comments.isEmpty
                   ? Center(
                       child: Text(
-                        'No comments yet.\nStart the conversation.',
+                        tr(
+                          'No comments yet.\nStart the conversation.',
+                          'Комментариев пока нет.\nНачните переписку.',
+                        ),
                         textAlign: TextAlign.center,
                         style: AppTextStyles.secondary,
                       ),
@@ -134,7 +141,10 @@ class _ReelCommentsSheetState extends State<ReelCommentsSheet> {
                         onSubmitted: (_) => _send(),
                         style: AppTextStyles.body,
                         decoration: InputDecoration(
-                          hintText: 'Add a comment...',
+                          hintText: tr(
+                            'Add a comment...',
+                            'Добавьте комментарий...',
+                          ),
                           hintStyle: AppTextStyles.secondary,
                           border: InputBorder.none,
                           enabledBorder: InputBorder.none,
@@ -153,7 +163,10 @@ class _ReelCommentsSheetState extends State<ReelCommentsSheet> {
                           )
                         : TextButton(
                             onPressed: _send,
-                            child: Text('Post', style: AppTextStyles.link),
+                            child: Text(
+                              tr('Post', 'Опубликовать'),
+                              style: AppTextStyles.link,
+                            ),
                           ),
                   ],
                 ),

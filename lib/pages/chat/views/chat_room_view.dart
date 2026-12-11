@@ -165,8 +165,7 @@ class _ChatRoomViewState extends State<ChatRoomView> {
   // ▶ ТАРҲИ САҲИФА: сарлавҳа, паёмҳо, майдони навиштан.
   Widget build(BuildContext context) {
     return ViewModelBuilder<ChatRoomViewModel>(
-      create:
-          widget.createViewModel ?? () => ChatRoomViewModel(widget.chatId),
+      create: widget.createViewModel ?? () => ChatRoomViewModel(widget.chatId),
       onReady: (vm) => vm.load(),
       builder: (context, vm) {
         final list = vm.messages;

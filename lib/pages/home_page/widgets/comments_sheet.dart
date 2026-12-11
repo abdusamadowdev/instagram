@@ -10,6 +10,7 @@ import 'package:team3/shared/design/app_text_styles.dart';
 import 'package:team3/shared/mvvm/view_model_builder.dart';
 import 'package:team3/shared/widgets/error_view.dart';
 import 'package:team3/shared/widgets/media_view.dart';
+import 'package:team3/shared/i18n/app_language.dart';
 
 /// Шарҳҳо мисли Instagram: дар боло худи пост (расм/видео) хурд мешавад,
 /// дар поён панели шарҳҳо. Панелро болову поён кашидан мумкин; поён кашӣ — пўшида мешавад.
@@ -150,7 +151,7 @@ class _CommentsSheetState extends State<CommentsSheet> {
                         ),
                         child: Column(
                           children: [
-                            const _Handle(),
+                            _Handle(),
                             Expanded(child: _list(context, vm, scroll)),
                             CommentInput(
                               onSend: vm.addComment,
@@ -158,8 +159,14 @@ class _CommentsSheetState extends State<CommentsSheet> {
                               controller: _input,
                               focusNode: _focus,
                               hint: name.isEmpty
-                                  ? 'Add a comment...'
-                                  : 'Add a comment for $name',
+                                  ? tr(
+                                      'Add a comment...',
+                                      'Добавьте комментарий...',
+                                    )
+                                  : tr(
+                                      'Add a comment for $name',
+                                      'Комментарий для $name',
+                                    ),
                             ),
                           ],
                         ),
@@ -189,16 +196,16 @@ class _CommentsSheetState extends State<CommentsSheet> {
     if (vm.comments.isEmpty) {
       return ListView(
         controller: scroll,
-        children: const [
+        children: [
           SizedBox(height: AppSizes.xxl),
           Text(
-            'No comments yet',
+            tr('No comments yet', 'Комментариев пока нет'),
             style: AppTextStyles.title,
             textAlign: TextAlign.center,
           ),
           SizedBox(height: AppSizes.xs),
           Text(
-            'Start the conversation.',
+            tr('Start the conversation.', 'Начните переписку.'),
             style: AppTextStyles.secondary,
             textAlign: TextAlign.center,
           ),
@@ -237,17 +244,20 @@ class _CommentsSheetState extends State<CommentsSheet> {
     final sure = await showDialog<bool>(
       context: context,
       builder: (dialog) => AlertDialog(
-        title: const Text('Delete comment?', style: AppTextStyles.title),
+        title: Text(
+          tr('Delete comment?', 'Удалить комментарий?'),
+          style: AppTextStyles.title,
+        ),
         content: Text(c.text, style: AppTextStyles.secondary),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialog, false),
-            child: const Text('Cancel', style: AppTextStyles.body),
+            child: Text(tr('Cancel', 'Отмена'), style: AppTextStyles.body),
           ),
           TextButton(
             onPressed: () => Navigator.pop(dialog, true),
             child: Text(
-              'Delete',
+              tr('Delete', 'Удалить'),
               style: AppTextStyles.link.copyWith(color: AppColors.error),
             ),
           ),
