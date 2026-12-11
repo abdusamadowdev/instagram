@@ -74,7 +74,8 @@ class ProfileHeader extends StatelessWidget {
     return Padding(
       padding: EdgeInsets.fromLTRB(
         AppSizes.l,
-        isMine ? AppSizes.xxl : AppSizes.s,
+        // Ҷои пуфаки заметка ([_noteSpace]) дар дохили Stack аст.
+        isMine ? AppSizes.xxl - _noteSpace : AppSizes.s,
         AppSizes.l,
         0,
       ),
@@ -88,20 +89,28 @@ class ProfileHeader extends StatelessWidget {
                 child: Stack(
                   clipBehavior: Clip.none,
                   children: [
-                    AvatarView(
-                      image: avatar ?? p.image,
-                      size: AppSizes.avatarProfile,
+                    // Пуфак бояд ДАР ДОХИЛИ ҳудуди Stack бошад — вагарна тап намерасад.
+                    Padding(
+                      padding: EdgeInsets.only(
+                        top: isMine ? _noteSpace : 0,
+                        right: isMine ? 2 : 0,
+                        bottom: isMine ? 2 : 0,
+                      ),
+                      child: AvatarView(
+                        image: avatar ?? p.image,
+                        size: AppSizes.avatarProfile,
+                      ),
                     ),
                     if (isMine)
                       Positioned(
-                        top: -26,
-                        left: -4,
+                        top: 0,
+                        left: 0,
                         child: _NoteBubble(onTap: onNote),
                       ),
                     if (isMine)
                       Positioned(
-                        right: -2,
-                        bottom: -2,
+                        right: 0,
+                        bottom: 0,
                         child: GestureDetector(
                           onTap: onAddStory,
                           child: Container(
@@ -128,48 +137,56 @@ class ProfileHeader extends StatelessWidget {
               ),
               const SizedBox(width: AppSizes.xl),
               Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    if (name.isNotEmpty)
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: AppSizes.xs),
-                        child: Text.rich(
-                          TextSpan(
-                            text: name,
-                            children: [
-                              if (e.pronouns.isNotEmpty)
-                                TextSpan(
-                                  text: '  ${e.pronouns}',
-                                  style: AppTextStyles.secondary.copyWith(
-                                    fontSize: 13,
-                                    fontWeight: FontWeight.w400,
+                child: Padding(
+                  padding: EdgeInsets.only(
+                    top: isMine ? _noteSpace : 0,
+                    bottom: isMine ? 2 : 0,
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      if (name.isNotEmpty)
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: AppSizes.xs),
+                          child: Text.rich(
+                            TextSpan(
+                              text: name,
+                              children: [
+                                if (e.pronouns.isNotEmpty)
+                                  TextSpan(
+                                    text: '  ${e.pronouns}',
+                                    style: AppTextStyles.secondary.copyWith(
+                                      fontSize: 13,
+                                      fontWeight: FontWeight.w400,
+                                    ),
                                   ),
-                                ),
-                            ],
+                              ],
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppTextStyles.username.copyWith(
+                              fontSize: 15,
+                            ),
                           ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: AppTextStyles.username.copyWith(fontSize: 15),
                         ),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          _Counter(value: postCount, label: 'публикации'),
+                          _Counter(
+                            value: p.subscribersCount,
+                            label: 'подписчики',
+                            onTap: onFollowers,
+                          ),
+                          _Counter(
+                            value: p.subscriptionsCount,
+                            label: 'подписки',
+                            onTap: onFollowing,
+                          ),
+                        ],
                       ),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        _Counter(value: postCount, label: 'публикации'),
-                        _Counter(
-                          value: p.subscribersCount,
-                          label: 'подписчики',
-                          onTap: onFollowers,
-                        ),
-                        _Counter(
-                          value: p.subscriptionsCount,
-                          label: 'подписки',
-                          onTap: onFollowing,
-                        ),
-                      ],
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ],
@@ -532,3 +549,6 @@ class _About extends StatelessWidget {
     );
   }
 }
+
+/// Баландии ҷои пуфаки заметка болои аватар.
+const double _noteSpace = 26;
