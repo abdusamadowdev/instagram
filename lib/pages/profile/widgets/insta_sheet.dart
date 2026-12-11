@@ -10,12 +10,16 @@ class SheetItem<T> {
     required this.title,
     this.icon,
     this.danger = false,
+    this.subtitle,
   });
 
   final T value;
   final String title;
   final IconData? icon;
   final bool danger;
+
+  /// Сатри дуюми хокистарӣ (масалан «Позвонить» → рақам).
+  final String? subtitle;
 }
 
 /// Bottom sheet-и сафед бо «дастак» ва сарлавҳа — мисли «Создать» дар Instagram.
@@ -74,9 +78,16 @@ Future<T?> showInstaSheet<T>(
                 item.title,
                 style: AppTextStyles.body.copyWith(
                   fontSize: 16,
+                  fontWeight: item.subtitle == null ? null : FontWeight.w600,
                   color: item.danger ? AppColors.error : AppColors.textPrimary,
                 ),
               ),
+              subtitle: item.subtitle == null
+                  ? null
+                  : Text(
+                      item.subtitle!,
+                      style: AppTextStyles.secondary.copyWith(fontSize: 15),
+                    ),
               onTap: () => Navigator.pop(context, item.value),
             ),
             if (title != null)

@@ -1,8 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:team3/pages/profile/models/banner_model.dart';
+import 'package:team3/pages/profile/models/profile_model.dart';
 import 'package:team3/pages/profile/view_models/edit_profile_view_model.dart';
 import 'package:team3/pages/profile/views/edit_field_view.dart';
 import 'package:team3/pages/profile/widgets/insta_sheet.dart';
 import 'package:team3/pages/profile/widgets/insta_toggle.dart';
+import 'package:team3/pages/profile/widgets/banner_icon.dart';
+import 'package:team3/shared/mvvm/view_model_builder.dart';
 import 'package:team3/shared/design/app_colors.dart';
 import 'package:team3/shared/design/app_sizes.dart';
 import 'package:team3/shared/design/app_text_styles.dart';
@@ -141,6 +145,28 @@ class LinksPage extends StatelessWidget {
 
 // ---------------- Баннеры ----------------
 
+/// «+ Добавить» дар профил → «Баннеры» бо ViewModel-и худ.
+/// Бо `true` баста мешавад, агар чизе иваз шуда бошад.
+class BannersScreen extends StatelessWidget {
+  const BannersScreen({super.key, this.profile});
+
+  final ProfileModel? profile;
+
+  @override
+  Widget build(BuildContext context) => ViewModelBuilder<EditProfileViewModel>(
+    create: () => EditProfileViewModel(initial: profile),
+    onReady: (vm) => vm.load(),
+    builder: (context, vm) => PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) Navigator.pop(context, vm.changed);
+      },
+      child: BannersPage(vm: vm),
+    ),
+  );
+}
+
+/// Instagram: «Баннеры» — «В вашем профиле» ва «Добавить баннеры».
 class BannersPage extends StatelessWidget {
   const BannersPage({super.key, required this.vm});
 
@@ -149,39 +175,188 @@ class BannersPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) => _VmPage(
     vm: vm,
-    title: 'Banners',
+    title: 'Баннеры',
     builder: (context) {
       final e = vm.extras;
+      final active = e.activeBanners;
+      final hasAny = e.hasContact || active.isNotEmpty;
+      final free = [
+        for (final k in BannerKind.values)
+          if (!active.contains(k)) k,
+      ];
       return ListView(
         children: [
-          const _Hint(
-            'Banners appear under your bio. Add contacts, links and more.',
-          ),
-          _Tile(
-            icon: Icons.contact_phone_outlined,
-            title: 'Contact info',
-            subtitle: e.hasContact
-                ? [e.phone, e.email].where((s) => s.isNotEmpty).join(' · ')
-                : 'Add',
-            trailing: const Icon(Icons.chevron_right),
-            onTap: () => Navigator.push(
-              context,
-              MaterialPageRoute(builder: (_) => ContactPage(vm: vm)),
+          if (hasAny) ...[
+            const _Section('В вашем профиле'),
+            if (e.hasContact)
+              _BannerRow(
+                icon: Icons.phone_outlined,
+                title: 'Контактная информация',
+                value: e.phone.isNotEmpty ? 'Номер телефона' : 'Эл. адрес',
+                onEdit: () => _openContact(context),
+                onRemove: () =>
+                    vm.saveExtras(vm.extras.copyWith(phone: '', email: '')),
+              ),
+            for (final k in active)
+              _BannerRow(
+                icon: bannerIcon(k),
+                title: k.title,
+                value: e.banner(k),
+                onEdit: () => _editBanner(context, k),
+                onRemove: () => vm.saveExtras(vm.extras.withBanner(k, '')),
+              ),
+          ],
+          const _Section('Добавить баннеры'),
+          if (!e.hasContact)
+            _AddRow(
+              icon: Icons.phone_outlined,
+              title: 'Контактная информация',
+              onTap: () => _openContact(context),
             ),
-          ),
-          _Tile(
-            icon: Icons.link,
-            title: 'Links',
-            subtitle: e.links.isEmpty ? 'Add' : '${e.links.length}',
-            trailing: const Icon(Icons.chevron_right),
-            onTap: () => Navigator.push(
-              context,
-              MaterialPageRoute(builder: (_) => LinksPage(vm: vm)),
+          for (final k in free)
+            _AddRow(
+              icon: bannerIcon(k),
+              title: k.title,
+              onTap: () => _editBanner(context, k),
             ),
-          ),
         ],
       );
     },
+  );
+
+  void _openContact(BuildContext context) => Navigator.push(
+    context,
+    MaterialPageRoute(builder: (_) => ContactPage(vm: vm)),
+  );
+
+  Future<void> _editBanner(BuildContext context, BannerKind k) => _openField(
+    context,
+    title: k.title,
+    initial: vm.extras.banner(k),
+    hint: k.hint,
+    save: (v) => vm.saveExtras(
+      vm.extras.withBanner(k, k == BannerKind.facebook ? _normalizeUrl(v) : v),
+    ),
+  );
+}
+
+class _Section extends StatelessWidget {
+  const _Section(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.fromLTRB(
+      AppSizes.l,
+      AppSizes.xl,
+      AppSizes.l,
+      AppSizes.s,
+    ),
+    child: Text(
+      text,
+      style: AppTextStyles.body.copyWith(
+        fontSize: 16,
+        fontWeight: FontWeight.w600,
+      ),
+    ),
+  );
+}
+
+/// Сатри баннере, ки аллакай дар профил ҳаст: ✎ иваз · ✕ нест кардан.
+class _BannerRow extends StatelessWidget {
+  const _BannerRow({
+    required this.icon,
+    required this.title,
+    required this.value,
+    required this.onEdit,
+    required this.onRemove,
+  });
+
+  final IconData icon;
+  final String title;
+  final String value;
+  final VoidCallback onEdit;
+  final VoidCallback onRemove;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      const Divider(height: 1),
+      ListTile(
+        leading: Icon(icon, color: AppColors.textPrimary),
+        title: Text.rich(
+          TextSpan(
+            children: [
+              TextSpan(
+                text: title,
+                style: const TextStyle(fontWeight: FontWeight.w600),
+              ),
+              TextSpan(
+                text: ' • $value',
+                style: const TextStyle(color: AppColors.textSecondary),
+              ),
+            ],
+          ),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: AppTextStyles.body.copyWith(fontSize: 16),
+        ),
+        trailing: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            IconButton(
+              icon: const Icon(Icons.edit_outlined, size: 20),
+              onPressed: onEdit,
+            ),
+            IconButton(
+              icon: const Icon(Icons.close, size: 20),
+              onPressed: onRemove,
+            ),
+          ],
+        ),
+        onTap: onEdit,
+      ),
+    ],
+  );
+}
+
+/// Сатри «⊕ Баннер» дар «Добавить баннеры».
+class _AddRow extends StatelessWidget {
+  const _AddRow({required this.icon, required this.title, required this.onTap});
+
+  final IconData icon;
+  final String title;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      const Divider(height: 1),
+      ListTile(
+        leading: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(
+              Icons.add_circle_outline,
+              color: AppColors.textSecondary,
+            ),
+            const SizedBox(width: AppSizes.l),
+            Icon(icon, color: AppColors.textPrimary),
+          ],
+        ),
+        title: Text(
+          title,
+          style: AppTextStyles.body.copyWith(
+            fontSize: 16,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+        onTap: onTap,
+      ),
+    ],
   );
 }
 
@@ -195,15 +370,15 @@ class ContactPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) => _VmPage(
     vm: vm,
-    title: 'Contact options',
+    title: 'Контактная информация',
     builder: (context) {
       final e = vm.extras;
       return ListView(
         children: [
           _Tile(
             icon: Icons.phone_outlined,
-            title: 'Phone',
-            subtitle: e.phone.isEmpty ? 'Add phone number' : e.phone,
+            title: 'Номер телефона',
+            subtitle: e.phone.isEmpty ? 'Добавить номер телефона' : e.phone,
             trailing: e.phone.isEmpty
                 ? const Icon(Icons.chevron_right)
                 : IconButton(
@@ -212,7 +387,7 @@ class ContactPage extends StatelessWidget {
                   ),
             onTap: () => _openField(
               context,
-              title: 'Phone',
+              title: 'Номер телефона',
               initial: e.phone,
               hint: '+992 ...',
               save: (v) => vm.saveExtras(vm.extras.copyWith(phone: v.trim())),
@@ -220,8 +395,8 @@ class ContactPage extends StatelessWidget {
           ),
           _Tile(
             icon: Icons.mail_outline,
-            title: 'Email',
-            subtitle: e.email.isEmpty ? 'Add email' : e.email,
+            title: 'Электронный адрес',
+            subtitle: e.email.isEmpty ? 'Добавить электронный адрес' : e.email,
             trailing: e.email.isEmpty
                 ? const Icon(Icons.chevron_right)
                 : IconButton(
@@ -230,14 +405,15 @@ class ContactPage extends StatelessWidget {
                   ),
             onTap: () => _openField(
               context,
-              title: 'Email',
+              title: 'Электронный адрес',
               initial: e.email,
               hint: 'name@example.com',
               save: (v) => vm.saveExtras(vm.extras.copyWith(email: v.trim())),
             ),
           ),
           const _Hint(
-            'People can contact you with the «Contact» button on your profile.',
+            'Люди смогут связаться с вами с помощью кнопки '
+            '«Контактная информация» в вашем профиле.',
           ),
         ],
       );

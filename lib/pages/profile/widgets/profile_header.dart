@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:team3/pages/profile/models/banner_model.dart';
 import 'package:team3/pages/profile/models/highlight_model.dart';
 import 'package:team3/pages/profile/models/profile_extras_model.dart';
 import 'package:team3/pages/profile/models/profile_model.dart';
+import 'package:team3/pages/profile/widgets/banner_icon.dart';
 import 'package:team3/shared/design/app_colors.dart';
 import 'package:team3/shared/design/app_sizes.dart';
 import 'package:team3/shared/design/app_text_styles.dart';
@@ -27,6 +29,8 @@ class ProfileHeader extends StatelessWidget {
     this.displayName = '',
     this.extras = const ProfileExtrasModel(),
     this.onContact,
+    this.onBanner,
+    this.onAddBanner,
     this.avatar,
   });
 
@@ -45,6 +49,12 @@ class ProfileHeader extends StatelessWidget {
   final ProfileExtrasModel extras;
   final VoidCallback? onContact;
 
+  /// Пахш кардани чипи баннер (WhatsApp, Часы работы ва ғ.).
+  final void Function(BannerKind kind)? onBanner;
+
+  /// «+ Добавить» → саҳифаи «Баннеры».
+  final VoidCallback? onAddBanner;
+
   /// Суроғаи расм бо `?v=` — то пас аз иваз расми кӯҳна аз cache нишон дода нашавад.
   final String? avatar;
 
@@ -55,6 +65,7 @@ class ProfileHeader extends StatelessWidget {
     final name = displayName.isNotEmpty ? displayName : p.fullName;
     final hasCategory = e.showCategory && e.category.isNotEmpty;
     final showContact = e.showContact && e.hasContact;
+    final banners = e.activeBanners;
     return Padding(
       padding: EdgeInsets.fromLTRB(
         AppSizes.l,
@@ -179,18 +190,33 @@ class ProfileHeader extends StatelessWidget {
             ),
           ],
           if (e.links.isNotEmpty) _LinkLine(links: e.links),
-          if (showContact)
+          if (showContact || banners.isNotEmpty)
             Padding(
               padding: const EdgeInsets.only(top: AppSizes.m),
               child: Wrap(
                 spacing: AppSizes.s,
                 runSpacing: AppSizes.s,
                 children: [
-                  _Chip(
-                    icon: Icons.phone_outlined,
-                    text: 'Контактная информация',
-                    onTap: onContact,
-                  ),
+                  if (showContact)
+                    _Chip(
+                      icon: Icons.phone_outlined,
+                      text: 'Контактная информация',
+                      onTap: onContact,
+                    ),
+                  for (final b in banners)
+                    _Chip(
+                      icon: bannerIcon(b),
+                      text: b.title,
+                      onTap: onBanner == null ? null : () => onBanner!(b),
+                    ),
+                  // «+ Добавить» — танҳо дар профили худам, вақте баннер ҳаст.
+                  if (isMine && onAddBanner != null)
+                    _Chip(
+                      icon: Icons.add,
+                      text: 'Добавить',
+                      secondary: true,
+                      onTap: onAddBanner,
+                    ),
                 ],
               ),
             ),
@@ -289,11 +315,19 @@ class _LinkLine extends StatelessWidget {
 }
 
 class _Chip extends StatelessWidget {
-  const _Chip({required this.icon, required this.text, this.onTap});
+  const _Chip({
+    required this.icon,
+    required this.text,
+    this.onTap,
+    this.secondary = false,
+  });
 
   final IconData icon;
   final String text;
   final VoidCallback? onTap;
+
+  /// Хокистарӣ — барои «+ Добавить».
+  final bool secondary;
 
   @override
   Widget build(BuildContext context) => Material(
@@ -310,9 +344,19 @@ class _Chip extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, size: 16),
+            Icon(
+              icon,
+              size: 16,
+              color: secondary ? AppColors.textSecondary : null,
+            ),
             const SizedBox(width: AppSizes.xs),
-            Text(text, style: AppTextStyles.username.copyWith(fontSize: 13)),
+            Text(
+              text,
+              style: AppTextStyles.username.copyWith(
+                fontSize: 13,
+                color: secondary ? AppColors.textSecondary : null,
+              ),
+            ),
           ],
         ),
       ),

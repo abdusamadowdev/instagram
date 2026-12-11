@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:team3/navigation/app_routes.dart';
+import 'package:team3/pages/profile/models/banner_model.dart';
 import 'package:team3/pages/profile/models/highlight_model.dart';
 import 'package:team3/pages/profile/models/picked_media_model.dart';
 import 'package:team3/pages/profile/models/profile_model.dart';
 import 'package:team3/pages/profile/view_models/profile_view_model.dart';
 import 'package:team3/pages/profile/views/dashboard_view.dart';
+import 'package:team3/pages/profile/views/edit_profile_pages.dart';
 import 'package:team3/pages/profile/views/edit_profile_view.dart';
 import 'package:team3/pages/profile/views/follow_list_view.dart';
 import 'package:team3/pages/profile/views/highlight_view.dart';
@@ -157,19 +159,57 @@ class _ProfileScaffold extends StatelessWidget {
 
   Future<void> _showContact(BuildContext context) async {
     final e = vm.extras;
+    // Instagram: «Контакты» → «Позвонить» (рақам) · «Электронный адрес».
     final value = await showInstaSheet<String>(
       context,
-      title: 'Контактная информация',
+      title: 'Контакты',
       items: [
         if (e.phone.isNotEmpty)
-          SheetItem(value: e.phone, title: e.phone, icon: Icons.phone_outlined),
-        if (e.email.isNotEmpty)
-          SheetItem(value: e.email, title: e.email, icon: Icons.mail_outline),
+          SheetItem(value: e.phone, title: 'Позвонить', subtitle: e.phone),
+        SheetItem(
+          value: e.email,
+          title: 'Электронный адрес',
+          subtitle: e.email.isNotEmpty
+              ? e.email
+              : 'Запросить электронный адрес',
+        ),
       ],
     );
     if (value == null) return;
+    if (value.isEmpty) {
+      // Почта нест — илова кардан дар «Баннеры».
+      if (context.mounted) await _openBanners(context);
+      return;
+    }
+    await Clipboard.setData(ClipboardData(text: value));
+    if (context.mounted) {
+      showToast(
+        context,
+        value == e.phone ? 'Номер скопирован' : 'Адрес скопирован',
+      );
+    }
+  }
+
+  /// Чипи баннер: матнашро нишон медиҳад; пахш — нусха мегирад.
+  Future<void> _showBanner(BuildContext context, BannerKind kind) async {
+    final value = vm.extras.banner(kind);
+    final copy = await showInstaSheet<bool>(
+      context,
+      title: kind.title,
+      items: [SheetItem(value: true, title: value, icon: Icons.copy)],
+    );
+    if (copy != true) return;
     await Clipboard.setData(ClipboardData(text: value));
     if (context.mounted) showToast(context, 'Скопировано');
+  }
+
+  /// «+ Добавить» → «Баннеры».
+  Future<void> _openBanners(BuildContext context) async {
+    final changed = await Navigator.push<bool>(
+      context,
+      MaterialPageRoute(builder: (_) => BannersScreen(profile: vm.profile)),
+    );
+    if (changed == true) await vm.loadLocal();
   }
 
   Future<void> _openNewPost(BuildContext context, CreateMode mode) async {
@@ -345,6 +385,10 @@ class _ProfileScaffold extends StatelessWidget {
                         displayName: vm.displayName,
                         extras: vm.extras,
                         onContact: () => _showContact(context),
+                        onBanner: (k) => _showBanner(context, k),
+                        onAddBanner: vm.isMine
+                            ? () => _openBanners(context)
+                            : null,
                       ),
                     ),
                     if (vm.isMine)
