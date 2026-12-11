@@ -6,6 +6,7 @@ import 'package:team3/shared/design/app_icons.dart';
 import 'package:team3/shared/design/app_sizes.dart';
 import 'package:team3/shared/design/app_text_styles.dart';
 import 'package:team3/shared/helpers/time_ago.dart';
+import 'package:team3/shared/i18n/app_language.dart';
 import 'package:team3/shared/widgets/avatar_view.dart';
 
 /// Амалҳои reel, ки аз варақаи шарҳҳо ҳам даъват мешаванд (❤ 💬 🔁 ✈ 🔖, Follow).
@@ -170,7 +171,7 @@ class _ReelCommentsSheetState extends State<ReelCommentsSheet> {
       _controller.clear();
       _replyTo = null;
     } catch (e) {
-      _error = 'Comment was not sent';
+      _error = tr('Comment was not sent', 'Комментарий не отправлен');
     } finally {
       if (mounted) setState(() => _sending = false);
     }
@@ -197,7 +198,7 @@ class _ReelCommentsSheetState extends State<ReelCommentsSheet> {
               ),
             ),
             _header(reel),
-            const Divider(height: 1, color: AppColors.divider),
+            Divider(height: 1, color: AppColors.divider),
             Expanded(
               child: ListView(
                 padding: const EdgeInsets.symmetric(vertical: AppSizes.s),
@@ -207,7 +208,10 @@ class _ReelCommentsSheetState extends State<ReelCommentsSheet> {
                     Padding(
                       padding: const EdgeInsets.all(AppSizes.xxl),
                       child: Text(
-                        'No comments yet.\nStart the conversation.',
+                        tr(
+                          'No comments yet.\nStart the conversation.',
+                          'Комментариев пока нет.\nНачните переписку.',
+                        ),
                         textAlign: TextAlign.center,
                         style: AppTextStyles.secondary,
                       ),
@@ -216,7 +220,7 @@ class _ReelCommentsSheetState extends State<ReelCommentsSheet> {
                 ],
               ),
             ),
-            const Divider(height: 1, color: AppColors.divider),
+            Divider(height: 1, color: AppColors.divider),
             _actionsBar(reel),
             if (_replyTo != null) _replyBanner(),
             if (_error != null)
@@ -227,7 +231,7 @@ class _ReelCommentsSheetState extends State<ReelCommentsSheet> {
                   style: AppTextStyles.caption.copyWith(color: AppColors.error),
                 ),
               ),
-            const Divider(height: 1, color: AppColors.divider),
+            Divider(height: 1, color: AppColors.divider),
             _input(),
           ],
         ),
@@ -262,7 +266,10 @@ class _ReelCommentsSheetState extends State<ReelCommentsSheet> {
                     overflow: TextOverflow.ellipsis,
                     style: AppTextStyles.username,
                   ),
-                  Text('Original audio', style: AppTextStyles.caption),
+                  Text(
+                    tr('Original audio', 'Оригинальное аудио'),
+                    style: AppTextStyles.caption,
+                  ),
                 ],
               ),
             ),
@@ -271,7 +278,9 @@ class _ReelCommentsSheetState extends State<ReelCommentsSheet> {
             TextButton(
               onPressed: () => _act(widget.actions.onFollow),
               child: Text(
-                reel.isFollowing ? 'Following' : 'Follow',
+                reel.isFollowing
+                    ? tr('Following', 'Вы подписаны')
+                    : tr('Follow', 'Подписаться'),
                 style: AppTextStyles.username.copyWith(
                   color: reel.isFollowing
                       ? AppColors.textPrimary
@@ -324,8 +333,11 @@ class _ReelCommentsSheetState extends State<ReelCommentsSheet> {
       if (t.replies.isNotEmpty)
         _RepliesToggle(
           label: open
-              ? 'Hide replies'
-              : 'View all replies (${t.replies.length})',
+              ? tr('Hide replies', 'Скрыть ответы')
+              : tr(
+                  'View all replies (${t.replies.length})',
+                  'Смотреть все ответы (${t.replies.length})',
+                ),
           onTap: () => setState(
             () => open ? _expanded.remove(t.comment) : _expanded.add(t.comment),
           ),
@@ -347,7 +359,7 @@ class _ReelCommentsSheetState extends State<ReelCommentsSheet> {
       IconData icon,
       String count,
       VoidCallback onTap, {
-      Color color = AppColors.textPrimary,
+      Color? color,
     }) {
       return GestureDetector(
         onTap: () => _act(onTap),
@@ -356,7 +368,7 @@ class _ReelCommentsSheetState extends State<ReelCommentsSheet> {
           padding: const EdgeInsets.only(right: AppSizes.l),
           child: Row(
             children: [
-              Icon(icon, size: 26, color: color),
+              Icon(icon, size: 26, color: color ?? AppColors.textPrimary),
               if (count.isNotEmpty) ...[
                 const SizedBox(width: AppSizes.xs + 2),
                 Text(count, style: AppTextStyles.username),
@@ -425,7 +437,7 @@ class _ReelCommentsSheetState extends State<ReelCommentsSheet> {
         children: [
           Expanded(
             child: Text(
-              'Replying to @$_replyTo',
+              tr('Replying to @$_replyTo', 'Ответ @$_replyTo'),
               overflow: TextOverflow.ellipsis,
               style: AppTextStyles.secondary,
             ),
@@ -462,7 +474,7 @@ class _ReelCommentsSheetState extends State<ReelCommentsSheet> {
                 onSubmitted: (_) => _send(),
                 style: AppTextStyles.body,
                 decoration: InputDecoration(
-                  hintText: 'Add a comment...',
+                  hintText: tr('Add a comment...', 'Добавьте комментарий...'),
                   hintStyle: AppTextStyles.secondary,
                   border: InputBorder.none,
                   enabledBorder: InputBorder.none,
@@ -482,7 +494,10 @@ class _ReelCommentsSheetState extends State<ReelCommentsSheet> {
             else if (hasText)
               TextButton(
                 onPressed: _send,
-                child: Text('Post', style: AppTextStyles.link),
+                child: Text(
+                  tr('Post', 'Опубликовать'),
+                  style: AppTextStyles.link,
+                ),
               )
             else
               IconButton(
@@ -616,15 +631,18 @@ class _CommentTile extends StatelessWidget {
                     if (comment.likeCount > 0) ...[
                       Text(
                         comment.likeCount == 1
-                            ? '1 like'
-                            : '${comment.likeCount} likes',
+                            ? tr('1 like', '1 отметка «Нравится»')
+                            : tr(
+                                '${comment.likeCount} likes',
+                                '${comment.likeCount} отметок «Нравится»',
+                              ),
                         style: meta,
                       ),
                       const SizedBox(width: AppSizes.l),
                     ],
                     GestureDetector(
                       onTap: onReply,
-                      child: Text('Reply', style: meta),
+                      child: Text(tr('Reply', 'Ответить'), style: meta),
                     ),
                   ],
                 ),

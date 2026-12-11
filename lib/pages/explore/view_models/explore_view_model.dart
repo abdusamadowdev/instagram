@@ -6,6 +6,7 @@ import 'package:team3/pages/explore/models/search_user_model.dart';
 import 'package:team3/pages/explore/services/explore_service.dart';
 import 'package:team3/shared/api/api_exception.dart';
 import 'package:team3/shared/mvvm/base_view_model.dart';
+import 'package:team3/shared/i18n/app_language.dart';
 
 class ExploreViewModel extends BaseViewModel {
   ExploreViewModel({ExploreService? service})
@@ -19,7 +20,11 @@ class ExploreViewModel extends BaseViewModel {
   List<ExplorePostModel> posts = [];
 
   /// Chips-и боло: «For you» (ҳама), «Photos», «Videos».
-  static const List<String> filters = ['For you', 'Photos', 'Videos'];
+  static List<String> get filters => [
+    tr('For you', 'Для вас'),
+    tr('Photos', 'Фото'),
+    tr('Videos', 'Видео'),
+  ];
   int filter = 0;
 
   /// Постҳое, ки бо филтри интихобшуда нишон дода мешаванд.

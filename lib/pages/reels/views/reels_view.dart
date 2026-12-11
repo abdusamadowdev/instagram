@@ -15,6 +15,7 @@ import 'package:team3/shared/mvvm/view_model_builder.dart';
 import 'package:team3/shared/widgets/avatar_view.dart';
 import 'package:team3/shared/widgets/share_sheet.dart';
 import 'package:team3/shared/widgets/state_view.dart';
+import 'package:team3/shared/i18n/app_language.dart';
 
 /// Reels мисли Instagram: лентаи амудӣ дар тамоми экран, видео худ ба худ бозӣ мекунад.
 class ReelsView extends StatelessWidget {
@@ -54,8 +55,11 @@ class ReelsView extends StatelessWidget {
                 isEmpty: vm.shown.isEmpty,
                 onRetry: vm.load,
                 emptyText: vm.friendsOnly
-                    ? 'No reels from friends yet'
-                    : 'No reels yet',
+                    ? tr(
+                        'No reels from friends yet',
+                        'От друзей пока нет Reels',
+                      )
+                    : tr('No reels yet', 'Reels пока нет'),
                 // Иваз шудани «Reels / Друзья» лентаро аз аввал сар мекунад.
                 child: _ReelsPager(key: ValueKey(vm.friendsOnly), vm: vm),
               ),
@@ -123,7 +127,7 @@ class _ReelsHeader extends StatelessWidget {
                   onTap: () => vm.setFriendsOnly(true),
                   child: Row(
                     children: [
-                      Text('Friends', style: tab(vm.friendsOnly)),
+                      Text(tr('Friends', 'Друзья'), style: tab(vm.friendsOnly)),
                       const SizedBox(width: AppSizes.s),
                       _StackedAvatars(images: avatars),
                     ],

@@ -61,7 +61,7 @@ class EditProfileView extends StatelessWidget {
                               child: Container(
                                 width: 86,
                                 height: 86,
-                                decoration: const BoxDecoration(
+                                decoration: BoxDecoration(
                                   shape: BoxShape.circle,
                                   color: AppColors.textSecondary,
                                 ),
@@ -395,7 +395,7 @@ class _Box extends StatelessWidget {
       color: AppColors.background,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(14),
-        side: const BorderSide(color: AppColors.divider),
+        side: BorderSide(color: AppColors.divider),
       ),
       child: InkWell(
         borderRadius: BorderRadius.circular(14),
@@ -503,7 +503,7 @@ class _Row extends StatelessWidget {
           ],
           ?trailing,
           if (chevron)
-            const Icon(Icons.chevron_right, color: AppColors.textSecondary),
+            Icon(Icons.chevron_right, color: AppColors.textSecondary),
         ],
       ),
     ),

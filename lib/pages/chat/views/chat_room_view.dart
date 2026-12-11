@@ -118,11 +118,11 @@ class _ChatRoomViewState extends State<ChatRoomView> {
         final ok = await showDialog<bool>(
           context: context,
           builder: (context) => AlertDialog(
-            title: const Text(
+            title: Text(
               'Фиристоданро бекор кунем?',
               style: AppTextStyles.title,
             ),
-            content: const Text(
+            content: Text(
               'Паём барои ҳама нест мешавад.',
               style: AppTextStyles.secondary,
             ),
@@ -165,8 +165,7 @@ class _ChatRoomViewState extends State<ChatRoomView> {
   // ▶ ТАРҲИ САҲИФА: сарлавҳа, паёмҳо, майдони навиштан.
   Widget build(BuildContext context) {
     return ViewModelBuilder<ChatRoomViewModel>(
-      create:
-          widget.createViewModel ?? () => ChatRoomViewModel(widget.chatId),
+      create: widget.createViewModel ?? () => ChatRoomViewModel(widget.chatId),
       onReady: (vm) => vm.load(),
       builder: (context, vm) {
         final list = vm.messages;
@@ -290,7 +289,7 @@ class _ChatRoomViewState extends State<ChatRoomView> {
                           ),
                           // ▶ «Дида шуд» зери охирин паёми ман.
                           if (mine && m.id == lastMineId && vm.seenUpTo >= m.id)
-                            const Align(
+                            Align(
                               alignment: Alignment.centerRight,
                               child: Padding(
                                 padding: EdgeInsets.only(right: 4, top: 2),
@@ -350,7 +349,7 @@ class _ChatRoomViewState extends State<ChatRoomView> {
       ),
       child: Row(
         children: [
-          const Icon(Icons.reply, size: 18, color: AppColors.textSecondary),
+          Icon(Icons.reply, size: 18, color: AppColors.textSecondary),
           const SizedBox(width: AppSizes.s),
           Expanded(
             child: Column(

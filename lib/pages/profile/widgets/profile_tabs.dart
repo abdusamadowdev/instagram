@@ -23,7 +23,7 @@ class ProfileTabs extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
     height: _height,
-    decoration: const BoxDecoration(
+    decoration: BoxDecoration(
       color: AppColors.background,
       border: Border(bottom: BorderSide(color: AppColors.divider, width: 0.5)),
     ),
@@ -46,7 +46,7 @@ class ProfileTabs extends StatelessWidget {
                           : AppColors.textSecondary,
                     ),
                     if (tab == selected)
-                      const Positioned(
+                      Positioned(
                         left: 16,
                         right: 16,
                         bottom: 0,

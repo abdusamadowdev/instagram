@@ -134,7 +134,7 @@ class InstantsButton extends StatelessWidget {
     child: ClipRRect(
       borderRadius: BorderRadius.circular(7),
       child: file == null
-          ? const ColoredBox(
+          ? ColoredBox(
               color: AppColors.inputFill,
               child: Center(
                 child: Icon(
@@ -750,7 +750,7 @@ class InstantsArchiveView extends StatelessWidget {
               style: AppTextStyles.title,
             ),
             if (it.reactions.isEmpty)
-              const Padding(
+              Padding(
                 padding: EdgeInsets.only(top: AppSizes.s),
                 child: Text(
                   'Ҳанӯз реаксия нест',
@@ -781,10 +781,10 @@ class InstantsArchiveView extends StatelessWidget {
           appBar: AppBar(
             backgroundColor: AppColors.background,
             elevation: 0,
-            title: const Text('Архиви Instants', style: AppTextStyles.title),
+            title: Text('Архиви Instants', style: AppTextStyles.title),
           ),
           body: list.isEmpty
-              ? const Center(
+              ? Center(
                   child: Text('Архив холӣ аст', style: AppTextStyles.secondary),
                 )
               : GridView.builder(

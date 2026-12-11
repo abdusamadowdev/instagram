@@ -63,7 +63,7 @@ class MessageBubble extends StatelessWidget {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(
+                  Icon(
                     Icons.shortcut,
                     size: 14,
                     color: AppColors.textSecondary,
@@ -88,7 +88,7 @@ class MessageBubble extends StatelessWidget {
               decoration: BoxDecoration(
                 color: AppColors.inputFill,
                 borderRadius: BorderRadius.circular(AppSizes.radiusLarge),
-                border: const Border(
+                border: Border(
                   left: BorderSide(color: AppColors.textSecondary, width: 3),
                 ),
               ),
@@ -341,7 +341,7 @@ class _TypingBubbleState extends State<TypingBubble>
                         width: 7,
                         height: 7,
                         margin: const EdgeInsets.symmetric(horizontal: 2),
-                        decoration: const BoxDecoration(
+                        decoration: BoxDecoration(
                           color: AppColors.textSecondary,
                           shape: BoxShape.circle,
                         ),

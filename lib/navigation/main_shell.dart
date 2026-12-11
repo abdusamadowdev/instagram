@@ -75,7 +75,7 @@ class _MainShellState extends State<MainShell> {
       body: IndexedStack(index: _tab, children: tabs),
       // Менюи ҳамвор мисли Instagram — саҳифаро намепӯшонад.
       bottomNavigationBar: DecoratedBox(
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           color: AppColors.background,
           border: Border(top: BorderSide(color: AppColors.divider, width: 0.5)),
         ),

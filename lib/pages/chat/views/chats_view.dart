@@ -57,7 +57,7 @@ class ChatsView extends StatelessWidget {
   Widget _suggestions(BuildContext context, ChatsViewModel vm) {
     return ListView(
       children: [
-        const Padding(
+        Padding(
           padding: EdgeInsets.fromLTRB(
             AppSizes.l,
             AppSizes.l,
@@ -66,14 +66,14 @@ class ChatsView extends StatelessWidget {
           ),
           child: Text('Ҳоло чат нест', style: AppTextStyles.title),
         ),
-        const Padding(
+        Padding(
           padding: EdgeInsets.fromLTRB(AppSizes.l, 0, AppSizes.l, AppSizes.m),
           child: Text(
             'Ба яке аз ин одамон аввалин паёмро нависед',
             style: AppTextStyles.secondary,
           ),
         ),
-        const Padding(
+        Padding(
           padding: EdgeInsets.symmetric(horizontal: AppSizes.l),
           child: Text('Тавсияҳо', style: AppTextStyles.username),
         ),
@@ -228,17 +228,13 @@ class _SearchPill extends StatelessWidget {
         ),
         child: Row(
           children: [
-            const Icon(
-              AppIcons.search,
-              size: 20,
-              color: AppColors.textSecondary,
-            ),
+            Icon(AppIcons.search, size: 20, color: AppColors.textSecondary),
             const SizedBox(width: AppSizes.s),
             Expanded(
               child: TextField(
                 onChanged: onChanged,
                 style: AppTextStyles.body,
-                decoration: const InputDecoration(
+                decoration: InputDecoration(
                   hintText: 'Search',
                   hintStyle: AppTextStyles.secondary,
                   isDense: true,
@@ -360,7 +356,7 @@ class _MessagesHeader extends StatelessWidget {
       ),
       child: Row(
         children: [
-          const Text('Messages', style: AppTextStyles.title),
+          Text('Messages', style: AppTextStyles.title),
           const Spacer(),
           Text(
             'Requests',

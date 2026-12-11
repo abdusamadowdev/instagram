@@ -67,7 +67,7 @@ class GalleryView extends StatelessWidget {
               Text('Drafts', style: AppTextStyles.title),
               const SizedBox(height: AppSizes.s),
               if (vm.drafts.isEmpty)
-                const Padding(
+                Padding(
                   padding: EdgeInsets.all(AppSizes.xl),
                   child: Text('No drafts', style: AppTextStyles.secondary),
                 ),

@@ -9,6 +9,7 @@ import 'package:team3/shared/design/app_icons.dart';
 import 'package:team3/shared/design/app_sizes.dart';
 import 'package:team3/shared/design/app_text_styles.dart';
 import 'package:team3/shared/widgets/avatar_view.dart';
+import 'package:team3/shared/i18n/app_language.dart';
 
 /// Як reel дар тамоми экран: видео + тугмаҳо дар рост + муаллиф ва матн дар поён.
 class ReelItem extends StatefulWidget {
@@ -168,7 +169,9 @@ class _Actions extends StatelessWidget {
                 reel.isFavorite ? Icons.bookmark : Icons.bookmark_border,
               ),
               title: Text(
-                reel.isFavorite ? 'Remove from saved' : 'Save',
+                reel.isFavorite
+                    ? tr('Remove from saved', 'Убрать из сохранённого')
+                    : tr('Save', 'Сохранить'),
                 style: AppTextStyles.body,
               ),
               onTap: () {
@@ -178,7 +181,10 @@ class _Actions extends StatelessWidget {
             ),
             ListTile(
               leading: const Icon(Icons.link),
-              title: Text('Copy link', style: AppTextStyles.body),
+              title: Text(
+                tr('Copy link', 'Копировать ссылку'),
+                style: AppTextStyles.body,
+              ),
               onTap: () {
                 Clipboard.setData(
                   ClipboardData(text: ApiConfig.imageUrl(reel.video)),
@@ -186,7 +192,11 @@ class _Actions extends StatelessWidget {
                 Navigator.pop(sheet);
                 ScaffoldMessenger.of(context)
                   ..hideCurrentSnackBar()
-                  ..showSnackBar(const SnackBar(content: Text('Link copied')));
+                  ..showSnackBar(
+                    SnackBar(
+                      content: Text(tr('Link copied', 'Ссылка скопирована')),
+                    ),
+                  );
               },
             ),
           ],
@@ -302,7 +312,9 @@ class _Info extends StatelessWidget {
                     border: Border.all(color: AppColors.onDark, width: 1.2),
                   ),
                   child: Text(
-                    reel.isFollowing ? 'Following' : 'Follow',
+                    reel.isFollowing
+                        ? tr('Following', 'Вы подписаны')
+                        : tr('Follow', 'Подписаться'),
                     style: userStyle.copyWith(fontSize: 14),
                   ),
                 ),
@@ -351,10 +363,15 @@ class _Info extends StatelessWidget {
   String get _likesLine {
     final n = reel.likeCount;
     if (n <= 0) return '';
-    if (!reel.isLiked) return '${_spaced(n)} likes';
+    if (!reel.isLiked) {
+      return tr('${_spaced(n)} likes', 'Нравится: ${_spaced(n)}');
+    }
     return n == 1
-        ? 'Liked by you'
-        : 'Liked by you and ${_spaced(n - 1)} others';
+        ? tr('Liked by you', 'Нравится вам')
+        : tr(
+            'Liked by you and ${_spaced(n - 1)} others',
+            'Нравится вам и ещё ${_spaced(n - 1)}',
+          );
   }
 
   /// 143794 → «143 794».
