@@ -1536,6 +1536,11 @@ class _ChatRoomViewState extends State<ChatRoomView>
                 theme: _theme,
                 pinned: pinnedId == m.messageId,
                 onAction: (a) => _onAction(m, a),
+                myReaction: _myReaction(m.messageId),
+                onReact: (e) {
+                  final current = _myReaction(m.messageId);
+                  _sendReaction(m.messageId, e == current ? '' : e);
+                },
               );
               // Паёми нахондаи ҳамсуҳбат — бо калид, то намоёниашро санҷем.
               final unread =
