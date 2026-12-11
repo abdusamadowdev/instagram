@@ -23,6 +23,7 @@ import 'package:team3/pages/chat/models/chat_models.dart';
 import 'package:team3/pages/chat/models/note_data.dart';
 import 'package:team3/pages/chat/models/story_item.dart';
 import 'package:team3/pages/chat/services/web_notifier.dart';
+import 'package:team3/pages/chat/services/chat_notifications.dart';
 
 class ChatController extends ChangeNotifier {
   ChatController._();
@@ -463,9 +464,18 @@ class ChatController extends ChangeNotifier {
     if (newest > (prev ?? 0)) _notifiedUpTo[chatId] = newest;
     // Бори аввал (пас аз вуруд) — паёмҳои кӯҳна огоҳӣ намедиҳанд.
     if (prev == null && !loadedOnce) return;
-    if (!WebNotifier.supported || WebNotifier.permission != 'granted') return;
     if (muted.contains(chatId) || blocked.contains(chatId)) return;
-    if (activeChatId == chatId && WebNotifier.pageVisible) return;
+    final phone = ChatNotifications.supported;
+    if (!phone &&
+        (!WebNotifier.supported || WebNotifier.permission != 'granted')) {
+      return;
+    }
+    final foreground =
+        WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed;
+    if (activeChatId == chatId &&
+        (phone ? foreground : WebNotifier.pageVisible)) {
+      return;
+    }
     final fresh = messages
         .where(
           (m) =>
@@ -481,12 +491,21 @@ class ChatController extends ChangeNotifier {
     final chat = chatById(chatId);
     final name = chat == null ? fresh.first.userName : nameFor(chat);
     final what = activityOf(chatId, fresh.first);
-    WebNotifier.show(
-      name,
-      fresh.length == 1 ? what : '${fresh.length} паёми нав · $what',
-      tag: 'chat-$chatId',
-    );
+    final body = fresh.length == 1 ? what : '${fresh.length} паёми нав · $what';
+    if (!phone) {
+      WebNotifier.show(name, body, tag: 'chat-$chatId');
+    } else if (foreground && chat != null) {
+      // Барнома кушода → баннери боло (мисли Instagram).
+      banner.value = (chat: chat, title: name, body: body);
+    } else {
+      ChatNotifications.show(chatId, name, body);
+    }
   }
+
+  /// Баннери паёми нав (дар болои экран). null — пинҳон.
+  final banner = ValueNotifier<({ChatItem chat, String title, String body})?>(
+    null,
+  );
 
   // ▶ Ҳар тағйир → рақами нахондаҳо дар сарлавҳаи таб "(3) …".
   @override
@@ -574,6 +593,35 @@ class ChatController extends ChangeNotifier {
     _noteSent = true;
     _noteSentAt = DateTime.now();
     unawaited(_broadcastNote(_note));
+  }
+
+  // ▶ АКСИ ПРОФИЛИ МАН (барои аватар дар қатори заметкаҳо).
+  String myImage = '';
+  String _myImageFor = '';
+  Future<void> loadMyImage() async {
+    await _ensureUser();
+    if (myId.isEmpty || _myImageFor == myId) return;
+    _myImageFor = myId;
+    final b = await _service.getUserBrief(myId);
+    if (b != null && b.image != myImage) {
+      myImage = b.image;
+      notifyListeners();
+    }
+  }
+
+  // ▶ ҶАВОБ БА ЗАМЕТКАИ ДӮСТ (мисли Instagram): ба чат бо иқтибоси заметка
+  //   «↪ name: 📝 матни заметка» + ҷавоб. true — фиристода шуд.
+  Future<bool> replyToNote(ChatItem chat, NoteData n, String text) async {
+    final t = text.trim();
+    if (t.isEmpty) return false;
+    final quote = '📝 ${'${n.sticker ?? ''} ${n.text}'.trim()}'.replaceAll(
+      '\n',
+      ' ',
+    );
+    final body = '${ChatMessage.replyMark}${chat.other.userName}: $quote\n$t';
+    final res = await _service.sendMessage(chat.chatId, text: body);
+    if (res.isSuccess) unawaited(reloadChat(chat.chatId));
+    return res.isSuccess;
   }
 
   // ---------------- Заметкаҳои дӯстон ----------------

@@ -13,6 +13,7 @@ import 'package:flutter/material.dart';
 import 'package:team3/pages/chat/services/api_endpoints.dart';
 import 'package:team3/shared/design/chat_colors.dart';
 import 'package:team3/pages/chat/view_models/chat_controller.dart';
+import 'package:team3/pages/chat/views/instant/instant_camera_page.dart';
 import 'package:team3/pages/chat/views/instant/instants_feed_page.dart';
 import 'package:team3/pages/chat/views/instant/instants_pager_page.dart';
 
@@ -41,11 +42,14 @@ class InstantsStackButton extends StatelessWidget {
           child: GestureDetector(
             // Акси дӯстон ҳаст → рост ба дидан (swipe); нест → саҳифаи
             // "Аксҳои фаврӣ" (акси нав, архив).
+            // Акс нест → рост камера (дар web — саҳифаи «Аксҳои фаврӣ»).
             onTap: () => Navigator.of(context).push(
               MaterialPageRoute(
-                builder: (_) => items.isEmpty
-                    ? const InstantsFeedPage()
-                    : const InstantsPagerPage(),
+                builder: (_) => items.isNotEmpty
+                    ? const InstantsPagerPage()
+                    : instantCameraAvailable
+                    ? const InstantCameraPage()
+                    : const InstantsFeedPage(),
               ),
             ),
             child: SizedBox(

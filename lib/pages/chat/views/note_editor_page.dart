@@ -200,12 +200,13 @@ class _NoteEditorPageState extends State<NoteEditorPage> {
                           minLines: 1,
                           textAlign: TextAlign.center,
                           onChanged: (_) => setState(() {}),
-                          style: const TextStyle(
-                            color: ChatColors.noteDark,
+                          style: TextStyle(
+                            color: ChatColors.noteTextOn(bubbleColor),
                             fontSize: 20,
                             fontWeight: FontWeight.w500,
                           ),
                           decoration: const InputDecoration(
+                            filled: false,
                             hintText: 'Чӣ навгонӣ?...',
                             hintStyle: TextStyle(color: ChatColors.noteHint),
                             counterText: '',
@@ -419,14 +420,18 @@ class _NoteEditorPageState extends State<NoteEditorPage> {
     child: Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(icon, size: 14, color: ChatColors.noteDark),
+        Icon(
+          icon,
+          size: 14,
+          color: ChatColors.noteTextOn(NoteData.colors[_color]),
+        ),
         const SizedBox(width: 4),
         Flexible(
           child: Text(
             text,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
-              color: ChatColors.noteDark,
+            style: TextStyle(
+              color: ChatColors.noteTextOn(NoteData.colors[_color]),
               fontSize: 12,
               fontWeight: FontWeight.w600,
             ),

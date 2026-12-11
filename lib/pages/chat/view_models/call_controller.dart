@@ -22,6 +22,7 @@ import 'package:web_socket_channel/web_socket_channel.dart';
 
 import 'package:team3/pages/chat/view_models/chat_controller.dart';
 import 'package:team3/pages/chat/services/chat_service.dart';
+import 'package:team3/pages/chat/models/call_effect.dart';
 import 'package:team3/pages/chat/models/chat_models.dart';
 
 // ▶ ҲОЛАТИ ЗАНГ.
@@ -63,6 +64,19 @@ class CallController extends ChangeNotifier {
 
   /// Экрани занг хурд шуд (тасвир болои чат дар кунҷ).
   bool minimized = false;
+
+  /// Эффекти ман (болои видеои ман) ва эффекти ӯ (болои видеои ӯ).
+  CallEffect myEffect = CallEffect.none;
+  CallEffect peerEffect = CallEffect.none;
+  int _lastFxId = -1;
+
+  // ▶ ЭФФЕКТ: худам фавран мебинам, ба ӯ — сигнали «fx».
+  Future<void> setEffect(CallEffect fx) async {
+    if (fx == myEffect || !busy) return;
+    myEffect = fx;
+    notifyListeners();
+    await _signal('${ChatMessage.callMark}$_callId:fx:${fx.name}', track: true);
+  }
 
   DateTime? startedAt;
   Timer? _poll;
@@ -119,6 +133,8 @@ class CallController extends ChangeNotifier {
   //   «end»/«decline» мемонанд, то тарафи дигар онро бинад (дар чат пинҳонанд).
   //   Сервери маҳаллӣ пайваст бошад → тавассути он (фавран, бе паём дар чат).
   Future<bool> _signal(String text, {bool track = false}) async {
+    // offer/answer/end/decline — дар формати умумӣ «[[call]]{…}» (ду барнома мефаҳманд).
+    text = ChatMessage.toForeignCall(text) ?? text;
     final c = chat;
     if (c == null) return false;
     final ws = _ws;
@@ -131,6 +147,7 @@ class CallController extends ChangeNotifier {
 
   // ▶ Роҳи пештара: паёми пинҳон дар чат.
   Future<bool> _sendViaChat(String text, {bool track = false}) async {
+    text = ChatMessage.toForeignCall(text) ?? text;
     final c = chat;
     if (c == null) return false;
     final res = await _service.sendMessage(c.chatId, text: text);
@@ -312,8 +329,10 @@ class CallController extends ChangeNotifier {
     if (state == CallState.active) return;
     // Таърих: «Занги овозӣ сар шуд» (танҳо зангзананда менависад).
     if (_iAmCaller) {
+      // track — пас аз занг нест мешавад (барномаи дигар онро намефаҳмад).
       _sendViaChat(
         '${ChatMessage.callMark}$_callId:start:${video ? 'v' : 'a'}',
+        track: true,
       );
     }
     _ringTimeout?.cancel();
@@ -443,6 +462,17 @@ class CallController extends ChangeNotifier {
             RTCSessionDescription(remote['sdp'], remote['type']),
           );
         }
+      case 'fx':
+        // Аз чат ҳамаи «fx»-ҳо меоянд — танҳо навтаринро (id калонтар).
+        if (m.messageId != 0 && m.messageId <= _lastFxId) return false;
+        if (m.messageId != 0) _lastFxId = m.messageId;
+        final fx = CallEffect.byName(
+          m.callParts.length > 2 ? m.callParts[2] : '',
+        );
+        if (fx != peerEffect) {
+          peerEffect = fx;
+          notifyListeners();
+        }
       case 'decline':
         if (!busy) return true;
         status = 'Рад кард';
@@ -541,7 +571,11 @@ class CallController extends ChangeNotifier {
       // Ӯ ба сервер пайваст нест → тавассути чат (роҳи пештара).
       await _sendViaChat(
         text,
-        track: text.contains(':offer:') || text.contains(':answer'),
+        track:
+            text.contains(':offer:') ||
+            text.contains(':answer') ||
+            text.contains('"t":"offer"') ||
+            text.contains('"t":"answer"'),
       );
       return;
     }
@@ -553,7 +587,7 @@ class CallController extends ChangeNotifier {
       userId: from,
       userName: '',
       userImage: '',
-      text: text,
+      text: ChatMessage.normalizeText(text, 0),
       file: null,
       date: DateTime.now(),
     );
@@ -589,7 +623,6 @@ class CallController extends ChangeNotifier {
         ? 0
         : DateTime.now().difference(startedAt!).inSeconds;
     final c = chat;
-    final id = _callId;
     final signals = List<int>.of(_mySignalIds);
     _mySignalIds.clear();
     try {
@@ -608,6 +641,9 @@ class CallController extends ChangeNotifier {
     hasRemoteVideo = false;
     micOff = false;
     camOff = false;
+    myEffect = CallEffect.none;
+    peerEffect = CallEffect.none;
+    _lastFxId = -1;
     _incomingOffer = null;
     startedAt = null;
     state = CallState.idle;
@@ -618,7 +654,7 @@ class CallController extends ChangeNotifier {
     if (log && _iAmCaller) {
       await _service.sendMessage(
         c.chatId,
-        text: '${ChatMessage.callMark}$id:log:${video ? 'v' : 'a'}:$secs',
+        text: ChatMessage.encodeCallLog(video: video, seconds: secs),
       );
     }
     // SDP-ҳои калон дар чат намемонанд.

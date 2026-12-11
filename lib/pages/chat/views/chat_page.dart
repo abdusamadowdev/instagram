@@ -23,6 +23,8 @@ import 'package:team3/pages/chat/widgets/chat_tile.dart';
 import 'package:team3/pages/chat/widgets/recommendations_list.dart';
 import 'package:team3/pages/chat/widgets/new_message_dialog.dart';
 import 'package:team3/pages/chat/widgets/notes_row.dart';
+import 'package:team3/pages/chat/widgets/chat_banner.dart';
+import 'package:team3/pages/chat/views/call/call_page.dart';
 
 // ▶ САҲИФАИ ЧАТ (таби ✈ дар bottom bar / sidebar).
 class ChatPage extends StatefulWidget {
@@ -32,7 +34,8 @@ class ChatPage extends StatefulWidget {
   State<ChatPage> createState() => _ChatPageState();
 }
 
-class _ChatPageState extends State<ChatPage> {
+class _ChatPageState extends State<ChatPage>
+    with IncomingCallListener, ChatBannerHost {
   static const _wideBreakpoint = 800.0;
 
   final _c = ChatController.instance;
