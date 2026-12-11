@@ -31,7 +31,9 @@ class ProfileTabs extends StatelessWidget {
       children: [
         for (final tab in ProfileTab.values)
           Expanded(
-            child: InkResponse(
+            // Бе ripple/сояи доирашакл — мисли Instagram.
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
               onTap: () => onTap(tab),
               child: SizedBox(
                 height: double.infinity,
