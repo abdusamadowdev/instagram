@@ -1,6 +1,7 @@
 import 'package:team3/pages/reels/models/reel_model.dart';
 import 'package:team3/pages/reels/services/reels_service.dart';
 import 'package:team3/shared/mvvm/base_view_model.dart';
+import 'package:team3/shared/storage/like_storage.dart';
 import 'package:team3/shared/storage/repost_storage.dart';
 
 class ReelsViewModel extends BaseViewModel {
@@ -49,9 +50,11 @@ class ReelsViewModel extends BaseViewModel {
     final results = await Future.wait<Object>([
       _service.getReels(page: _page, pageSize: pageSize),
       RepostStorage.ids(),
+      LikeStorage.ids(),
     ]);
     final items = results[0] as List<ReelModel>;
     _reposted = results[1] as Set<int>;
+    _liked = results[2] as Set<int>;
     reels = _withReposts(items.where((r) => r.video.isNotEmpty));
     hasMore = items.length == pageSize;
     _page++;
@@ -70,7 +73,7 @@ class ReelsViewModel extends BaseViewModel {
     }
     try {
       final post = await _service.getPost(id);
-      if (post.video.isNotEmpty) reels = [post, ...reels];
+      if (post.video.isNotEmpty) reels = _withReposts([post]) + reels;
     } catch (_) {
       // Наёфт — аз аввали Reels.
     }
@@ -80,8 +83,14 @@ class ReelsViewModel extends BaseViewModel {
   /// id-и reel-ҳое, ки ман repost кардаам.
   Set<int> _reposted = {};
 
+  /// id-и reel-ҳое, ки ман like кардаам (дар дастгоҳ нигоҳ дошта мешавад).
+  Set<int> _liked = {};
+
   List<ReelModel> _withReposts(Iterable<ReelModel> items) => [
-    for (final r in items) r..isReposted = _reposted.contains(r.id),
+    for (final r in items)
+      r
+        ..isReposted = _reposted.contains(r.id)
+        ..isLiked = r.isLiked || _liked.contains(r.id),
   ];
 
   /// 🔁 — ҳар reel танҳо як бор; пахши дубора repost-ро бекор мекунад.
@@ -144,6 +153,8 @@ class ReelsViewModel extends BaseViewModel {
     flip();
     try {
       await _service.like(reel.id);
+      reel.isLiked ? _liked.add(reel.id) : _liked.remove(reel.id);
+      await LikeStorage.set(reel.id, reel.isLiked);
     } catch (_) {
       flip(); // сервер қабул накард — бармегардонем
     }

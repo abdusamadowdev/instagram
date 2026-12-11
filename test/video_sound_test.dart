@@ -35,6 +35,9 @@ class _FakeReels extends ReelsService {
 
   @override
   Future<void> view(int postId) async {}
+
+  @override
+  Future<void> like(int postId) async {}
 }
 
 void main() {
@@ -59,5 +62,21 @@ void main() {
     await other.load();
     expect(other.current, 0);
     expect(other.shown.first.id, 9);
+  });
+
+  test('like-и reel баъд аз бозгашт ҳам мемонад', () async {
+    final vm = ReelsViewModel(service: _FakeReels());
+    await vm.load();
+    await vm.toggleLike(vm.shown[1]);
+
+    final again = ReelsViewModel(service: _FakeReels());
+    await again.load();
+    expect(again.shown[1].isLiked, isTrue);
+    expect(again.shown[0].isLiked, isFalse);
+
+    await again.toggleLike(again.shown[1]);
+    final third = ReelsViewModel(service: _FakeReels());
+    await third.load();
+    expect(third.shown[1].isLiked, isFalse);
   });
 }
