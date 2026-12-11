@@ -86,7 +86,20 @@ class _ChatPageState extends State<ChatPage> {
     // дар як ҷо + рақами нодидаҳо. Акси нав — аз дохили ҳамон саҳифа (телефон).
     return Scaffold(
       // Кортҳои каҷи аксҳои фаврӣ дар кунҷи поён-рост (мисли Instagram).
-      floatingActionButton: _showRequests ? null : const InstantsStackButton(),
+      // Менюи поёни шинокунанда (ҳаб) болои саҳифа аст — тугмаро аз он боло
+      // мебарем (Flutter FAB-ро танҳо аз канори экран ҷой медиҳад).
+      floatingActionButton: _showRequests
+          ? null
+          : Padding(
+              padding: EdgeInsets.only(
+                bottom: math.max(
+                  0,
+                  MediaQuery.paddingOf(context).bottom -
+                      MediaQuery.viewPaddingOf(context).bottom,
+                ),
+              ),
+              child: const InstantsStackButton(),
+            ),
       body: SafeArea(
         child: ListenableBuilder(
           listenable: _c,

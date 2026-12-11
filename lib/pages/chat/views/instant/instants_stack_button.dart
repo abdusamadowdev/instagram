@@ -49,8 +49,8 @@ class InstantsStackButton extends StatelessWidget {
               ),
             ),
             child: SizedBox(
-              width: 92,
-              height: 104,
+              width: 106,
+              height: 120,
               child: Stack(
                 clipBehavior: Clip.none,
                 alignment: Alignment.center,
@@ -113,8 +113,8 @@ class InstantsStackButton extends StatelessWidget {
       child: Transform.rotate(
         angle: angle * math.pi / 180,
         child: Container(
-          width: 62,
-          height: 82,
+          width: 72,
+          height: 94,
           decoration: BoxDecoration(
             color: ChatColors.surface,
             borderRadius: BorderRadius.circular(14),
@@ -138,7 +138,7 @@ class InstantsStackButton extends StatelessWidget {
               ? const Icon(
                   Icons.photo_camera_outlined,
                   color: ChatColors.hint,
-                  size: 26,
+                  size: 30,
                 )
               : null,
         ),
