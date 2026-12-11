@@ -12,6 +12,7 @@ import 'package:team3/pages/profile/views/edit_profile_view.dart';
 import 'package:team3/pages/profile/views/follow_list_view.dart';
 import 'package:team3/pages/profile/views/highlight_view.dart';
 import 'package:team3/pages/profile/views/new_post_view.dart';
+import 'package:team3/pages/profile/views/profile_feed_view.dart';
 import 'package:team3/pages/profile/views/promote_view.dart';
 import 'package:team3/pages/profile/views/share_profile_view.dart';
 import 'package:team3/pages/profile/widgets/insta_sheet.dart';
@@ -545,10 +546,22 @@ class _ProfileScaffold extends StatelessWidget {
       return [
         ProfileGrid(
           posts: posts,
-          onTap: (post) => Navigator.pushNamed(
+          // Ҳамаи постҳои ҳамин таб — боло-поён варақ задан (мисли Reels).
+          onTap: (post) => Navigator.push(
             context,
-            AppRoutes.postDetails,
-            arguments: post.id,
+            MaterialPageRoute(
+              builder: (_) => ProfileFeedView(
+                posts: posts,
+                initialIndex: posts.indexOf(post),
+                title: switch (vm.tab) {
+                  ProfileTab.posts => 'Публикации',
+                  ProfileTab.reels => 'Видео Reels',
+                  ProfileTab.reposts => 'Репосты',
+                  ProfileTab.tagged => 'Отметки',
+                },
+                userName: vm.displayUserName,
+              ),
+            ),
           ),
         ),
         const SliverToBoxAdapter(child: SizedBox(height: AppSizes.xxl)),
