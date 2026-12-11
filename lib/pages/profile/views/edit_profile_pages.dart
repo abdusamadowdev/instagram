@@ -148,9 +148,12 @@ class LinksPage extends StatelessWidget {
 /// «+ Добавить» дар профил → «Баннеры» бо ViewModel-и худ.
 /// Бо `true` баста мешавад, агар чизе иваз шуда бошад.
 class BannersScreen extends StatelessWidget {
-  const BannersScreen({super.key, this.profile});
+  const BannersScreen({super.key, this.profile, this.contactOnly = false});
 
   final ProfileModel? profile;
+
+  /// true — фавран «Контактная информация» (рақам, почта) кушода мешавад.
+  final bool contactOnly;
 
   @override
   Widget build(BuildContext context) => ViewModelBuilder<EditProfileViewModel>(
@@ -161,7 +164,7 @@ class BannersScreen extends StatelessWidget {
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) Navigator.pop(context, vm.changed);
       },
-      child: BannersPage(vm: vm),
+      child: contactOnly ? ContactPage(vm: vm) : BannersPage(vm: vm),
     ),
   );
 }
@@ -339,10 +342,7 @@ class _AddRow extends StatelessWidget {
         leading: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(
-              Icons.add_circle_outline,
-              color: AppColors.textSecondary,
-            ),
+            Icon(Icons.add_circle_outline, color: AppColors.textSecondary),
             const SizedBox(width: AppSizes.l),
             Icon(icon, color: AppColors.textPrimary),
           ],

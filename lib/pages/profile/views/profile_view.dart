@@ -160,6 +160,17 @@ class _ProfileScaffold extends StatelessWidget {
 
   Future<void> _showContact(BuildContext context) async {
     final e = vm.extras;
+    if (!e.hasContact) {
+      // Ҳанӯз рақам/почта нест — саҳифаи «Контактная информация» барои илова.
+      final changed = await Navigator.push<bool>(
+        context,
+        MaterialPageRoute(
+          builder: (_) => BannersScreen(profile: vm.profile, contactOnly: true),
+        ),
+      );
+      if (changed == true) await vm.loadLocal();
+      return;
+    }
     // Instagram: «Контакты» → «Позвонить» (рақам) · «Электронный адрес».
     final value = await showInstaSheet<String>(
       context,

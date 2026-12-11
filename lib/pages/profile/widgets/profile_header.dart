@@ -69,8 +69,11 @@ class ProfileHeader extends StatelessWidget {
     final e = extras;
     final name = displayName.isNotEmpty ? displayName : p.fullName;
     final hasCategory = e.showCategory && e.category.isNotEmpty;
-    final showContact = e.showContact && e.hasContact;
+    // Дар профили худам «Контактная информация» ва «+ Добавить» ҳамеша ҳастанд
+    // (мисли Instagram); контакт холӣ бошад — пахш кардан ба илова кардан мебарад.
+    final showContact = e.showContact && (e.hasContact || isMine);
     final banners = e.activeBanners;
+    final showAdd = isMine && onAddBanner != null;
     return Padding(
       padding: EdgeInsets.fromLTRB(
         AppSizes.l,
@@ -212,7 +215,7 @@ class ProfileHeader extends StatelessWidget {
             ),
           ],
           if (e.links.isNotEmpty) _LinkLine(links: e.links),
-          if (showContact || banners.isNotEmpty)
+          if (showContact || banners.isNotEmpty || showAdd)
             Padding(
               padding: const EdgeInsets.only(top: AppSizes.m),
               child: Wrap(
@@ -231,8 +234,8 @@ class ProfileHeader extends StatelessWidget {
                       text: b.title,
                       onTap: onBanner == null ? null : () => onBanner!(b),
                     ),
-                  // «+ Добавить» — танҳо дар профили худам, вақте баннер ҳаст.
-                  if (isMine && onAddBanner != null)
+                  // «+ Добавить» — дар профили худам ҳамеша.
+                  if (showAdd)
                     _Chip(
                       icon: Icons.add,
                       text: 'Добавить',
