@@ -141,7 +141,7 @@ void main() {
     expect(vm.users.map((u) => u.userId), ['u1', 'u2']);
     expect(vm.hasMyStory, isFalse);
 
-    vm.markSeen('u1');
+    await vm.markSeen('u1');
     expect(vm.users.map((u) => u.userId), ['u2', 'u1']);
 
     expect(
@@ -206,4 +206,46 @@ void main() {
     expect(await vm.reply('🔥'), isNull);
     expect(service.replies.single.$2, '🔥');
   });
+
+  test(
+    'Story: дидашуда баъд аз restart ҳам хокистарӣ, story-и нав — ранга',
+    () async {
+      SharedPreferences.setMockInitialValues({});
+      final service = _FakeWithStories();
+      final viewer = StoryViewerViewModel('u1', service: service);
+      await viewer.load();
+      while (viewer.next()) {}
+      await Future<void>.delayed(Duration.zero);
+
+      // «Restart»: ViewModel-и нав, хотира аз дастгоҳ.
+      final bar = StoriesBarViewModel(service: service);
+      await bar.load();
+      final u1 = bar.users.firstWhere((u) => u.userId == 'u1');
+      expect(bar.isSeen(u1), isTrue);
+
+      // Story-и нав пайдо шуд — боз ранга.
+      service.extra = true;
+      await bar.load();
+      expect(
+        bar.isSeen(bar.users.firstWhere((u) => u.userId == 'u1')),
+        isFalse,
+      );
+    },
+  );
+}
+
+class _FakeWithStories extends FakeStoryService {
+  bool extra = false;
+
+  @override
+  Future<List<StoryUserModel>> getStories() async => [
+    StoryUserModel.fromJson({
+      'userId': 'u1',
+      'userName': 'one',
+      'stories': [
+        for (final id in [1, 2, 3, if (extra) 4])
+          {'id': id, 'fileName': 's$id.jpg', 'userId': 'u1'},
+      ],
+    }),
+  ];
 }
