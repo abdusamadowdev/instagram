@@ -22,8 +22,9 @@ class AppThemeStore {
   static const String _key = 'app_theme_mode';
 
   /// Интихоби ҳозира. Вақте иваз шавад — `main.dart` рангҳоро нав мекунад.
+  /// Пешфарз — сиёҳ (Вкл.), то ҳама саҳифаҳо (Чат, Профил, …) якхела бошанд.
   static final ValueNotifier<AppThemeMode> mode = ValueNotifier(
-    AppThemeMode.system,
+    AppThemeMode.dark,
   );
 
   /// Дар `main()` як бор, пеш аз `runApp`.
@@ -32,7 +33,7 @@ class AppThemeStore {
     final saved = prefs.getString(_key);
     mode.value = AppThemeMode.values.firstWhere(
       (m) => m.name == saved,
-      orElse: () => AppThemeMode.system,
+      orElse: () => AppThemeMode.dark,
     );
   }
 
