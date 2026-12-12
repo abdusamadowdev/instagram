@@ -16,7 +16,7 @@ import 'package:team3/pages/chat/widgets/time_ago.dart';
 import 'package:team3/pages/chat/widgets/story_avatar.dart';
 
 // ▶ Амалҳо: pin, mute, нест кардан.
-enum _ChatAction { pin, mute, delete }
+enum _ChatAction { pin, mute, general, delete }
 
 // ▶ САТРИ ЧАТ.
 class ChatTile extends StatelessWidget {
@@ -52,6 +52,8 @@ class ChatTile extends StatelessWidget {
         await c.togglePin(chat.chatId);
       case _ChatAction.mute:
         await c.toggleMute(chat.chatId);
+      case _ChatAction.general:
+        await c.toggleGeneral(chat.chatId);
       case _ChatAction.delete:
         final ok = await showDialog<bool>(
           context: context,
@@ -254,6 +256,12 @@ class ChatTile extends StatelessWidget {
                               ? Icons.notifications_active_outlined
                               : Icons.notifications_off_outlined,
                         ),
+                        if (ChatController.instance.publicAccount)
+                          _item(
+                            _ChatAction.general,
+                            _generalLabel,
+                            Icons.swap_horiz_rounded,
+                          ),
                         _item(
                           _ChatAction.delete,
                           'Нест кардан',
@@ -291,6 +299,10 @@ class ChatTile extends StatelessWidget {
     );
   }
 
+  String get _generalLabel => ChatController.instance.isGeneral(chat)
+      ? 'Ба «Асосӣ» гузаронидан'
+      : 'Ба «Умумӣ» гузаронидан';
+
   // ▶ Варақи поён дар телефон.
   void _showSheet(BuildContext context, bool isPinned, bool isMuted) {
     showModalBottomSheet(
@@ -318,6 +330,15 @@ class ChatTile extends StatelessWidget {
                 _onAction(context, _ChatAction.mute);
               },
             ),
+            if (ChatController.instance.publicAccount)
+              ListTile(
+                leading: const Icon(Icons.swap_horiz_rounded),
+                title: Text(_generalLabel),
+                onTap: () {
+                  Navigator.pop(ctx);
+                  _onAction(context, _ChatAction.general);
+                },
+              ),
             ListTile(
               leading: const Icon(
                 Icons.delete_outline,
