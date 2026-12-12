@@ -4,7 +4,7 @@
 // Вазифа: ЯК ПАЁМ дар чат (ҳубоб).
 // Тартиб: (агар reply) "Шумо ҷавоб додед" + паёми аслӣ (хира) → худи паём → реаксия.
 // Навъҳо: матн, сурат, видео/reels, овоз, файл, пост, ҷойгиршавӣ, акси фаврӣ.
-// Компютер: ҳангоми hover иконкаҳои 😊 ↩ ⋮. Телефон: пахши дароз → меню.
+// Компютер: ҳангоми hover иконкаҳои 😊 ↩ ⋮. Як зарба / пахши дароз → emoji + меню.
 // (Ҷустуҷӯ: "▶" — шарҳи ҳар функсия дар поён)
 // ==========================================================
 // Як паём: матн / сурат / видео (reels) / овоз / файл / пост / ҳикоя /
@@ -24,6 +24,7 @@ import 'package:team3/pages/chat/widgets/chat_video.dart';
 import 'package:team3/pages/chat/widgets/shared_post_card.dart';
 import 'package:team3/pages/chat/widgets/time_ago.dart';
 import 'package:team3/pages/chat/widgets/image_viewer.dart';
+import 'package:team3/pages/chat/widgets/message_focus_menu.dart';
 import 'package:team3/pages/chat/widgets/unavailable_bubble.dart';
 import 'package:team3/pages/chat/widgets/voice_player.dart';
 
@@ -64,6 +65,12 @@ class MessageBubble extends StatefulWidget {
 
   final void Function(MessageAction action) onAction;
 
+  /// Реаксияи худам ба ин паём (дар сатри emoji ҷудо нишон дода мешавад).
+  final String? myReaction;
+
+  /// Emoji аз сатри болои паём интихоб шуд. null — [MessageAction.react].
+  final void Function(String emoji)? onReact;
+
   const MessageBubble({
     super.key,
     required this.message,
@@ -75,6 +82,8 @@ class MessageBubble extends StatefulWidget {
     this.original,
     this.reaction,
     this.pinned = false,
+    this.myReaction,
+    this.onReact,
   });
 
   @override
@@ -83,6 +92,9 @@ class MessageBubble extends StatefulWidget {
 
 class _MessageBubbleState extends State<MessageBubble> {
   bool _hover = false;
+
+  /// Худи ҳубоб (бе фосилаҳо) — меню дар назди ҳамин кушода мешавад.
+  final GlobalKey _bubbleKey = GlobalKey();
 
   // ▶ НАВЪИ ФАЙЛ АЗ МУҲТАВО: агар аз ном/нишона маълум набошад (GUID бе
   //   васеъшавӣ), аввали файл хонда мешавад (media_sniffer.dart).
@@ -212,44 +224,35 @@ class _MessageBubbleState extends State<MessageBubble> {
     if (a != null) await _run(a);
   }
 
-  // ▶ Менюи пахши дароз дар телефон.
-  void _showMobileSheet() {
-    showModalBottomSheet(
-      context: context,
-      backgroundColor: ChatColors.surface,
-      builder: (ctx) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            ListTile(
-              leading: const Icon(Icons.emoji_emotions_outlined),
-              title: const Text('Реаксия'),
-              onTap: () {
-                Navigator.pop(ctx);
-                widget.onAction(MessageAction.react);
-              },
-            ),
-            ListTile(
-              leading: const Icon(Icons.reply),
-              title: const Text('Ҷавоб додан'),
-              onTap: () {
-                Navigator.pop(ctx);
-                widget.onAction(MessageAction.reply);
-              },
-            ),
-            for (final (act, text, icon, color) in _menuItems)
-              ListTile(
-                leading: Icon(icon, color: color),
-                title: Text(text, style: TextStyle(color: color)),
-                onTap: () {
-                  Navigator.pop(ctx);
-                  _run(act);
-                },
-              ),
-          ],
+  // ▶ Мисли Instagram: як зарба / пахши дароз → emoji болои паём + меню поён.
+  Future<void> _showFocusMenu() async {
+    final box = _bubbleKey.currentContext?.findRenderObject() as RenderBox?;
+    if (box == null || !box.hasSize) return;
+    HapticFeedback.selectionClick();
+    final anchor = box.localToGlobal(Offset.zero) & box.size;
+    final choice = await showMessageFocusMenu(
+      context,
+      anchor: anchor,
+      mine: widget.mine,
+      current: widget.myReaction,
+      items: [
+        (
+          MessageAction.reply,
+          'Ҷавоб додан',
+          Icons.reply,
+          ChatColors.textPrimary,
         ),
-      ),
+        for (final (act, text, icon, color) in _menuItems)
+          (act, text, icon, color),
+      ],
     );
+    if (!mounted) return;
+    if (choice is String) {
+      final onReact = widget.onReact;
+      onReact == null ? widget.onAction(MessageAction.react) : onReact(choice);
+    } else if (choice is MessageAction) {
+      await _run(choice);
+    }
   }
 
   // ---------------- UI ----------------
@@ -286,6 +289,7 @@ class _MessageBubbleState extends State<MessageBubble> {
     );
 
     final column = Column(
+      key: _bubbleKey,
       crossAxisAlignment: mine
           ? CrossAxisAlignment.end
           : CrossAxisAlignment.start,
@@ -351,8 +355,13 @@ class _MessageBubbleState extends State<MessageBubble> {
       onEnter: (_) => setState(() => _hover = true),
       onExit: (_) => setState(() => _hover = false),
       child: GestureDetector(
-        onLongPress: desktop ? null : _showMobileSheet,
-        onDoubleTap: () => widget.onAction(MessageAction.react),
+        // Як зарба ё пахши дароз — emoji ва меню (мисли Instagram).
+        // Ду зарба — ❤️ фавран.
+        onTap: _showFocusMenu,
+        onLongPress: _showFocusMenu,
+        onDoubleTap: () => widget.onReact == null
+            ? widget.onAction(MessageAction.react)
+            : widget.onReact!('❤️'),
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: 3),
           child: Align(

@@ -284,7 +284,8 @@ class _Info extends StatelessWidget {
               child: AvatarView(
                 image: reel.userImage,
                 size: 40,
-                hasStory: true,
+                hasStory: reel.hasStory,
+                storySeen: reel.storySeen,
               ),
             ),
             const SizedBox(width: AppSizes.m),

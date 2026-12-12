@@ -275,19 +275,24 @@ class ChatMessage {
   // дар қатори заметкаҳои ӯ намоён. Холӣ («📝note:») — заметка нест карда шуд.
   static const noteMark = '📝note:';
 
-  /// Барномаҳои дигар бо ҳамин сервер заметкаро ҳамчун `[[note]]{"t":"..."}`
-  /// мефиристанд — онро ҳам заметка мешуморем (вагарна дар чат ҳамчун код меояд).
+  // Мисли typing/seen: сервер ё клавиатура метавонад фосила ё "️" (📝️)
+  // илова кунад — бе онҳо месанҷем, то заметка ҳеҷ гоҳ ҳамчун код намонад.
+  // Барномаҳои дигар бо ҳамин сервер заметкаро ҳамчун [[note]]{"t":"..."}
+  // мефиристанд — онро ҳам заметка мешуморем.
   static const otherNoteMark = '[[note]]';
 
   bool get isNote =>
-      text.startsWith(noteMark) || _plain.startsWith(otherNoteMark);
+      _plain.startsWith(noteMark.replaceAll('️', '')) ||
+      _plain.startsWith(otherNoteMark);
 
   String get notePayload {
-    if (text.startsWith(noteMark)) return text.substring(noteMark.length);
     if (_plain.startsWith(otherNoteMark)) {
       return _plain.substring(otherNoteMark.length);
     }
-    return '';
+    if (!isNote) return '';
+    // Аз матни аслӣ (emoji-ҳои дохили заметка бетағйир мемонанд).
+    final start = text.indexOf(':');
+    return start < 0 ? '' : text.substring(start + 1).trim();
   }
 
   // ---------------- ЗАНГ ВА ВИДЕОЗАНГ ----------------

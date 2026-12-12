@@ -291,11 +291,23 @@ class _ReelsPagerState extends State<_ReelsPager> {
               },
               onShare: () => _share(reel),
               onRepost: () => vm.toggleRepost(reel),
-              onOpenProfile: () => Navigator.pushNamed(
-                context,
-                AppRoutes.profile,
-                arguments: reel.userId,
-              ),
+              // Story дошта бошад — аввал story (мисли Instagram), вагарна профил.
+              onOpenProfile: () async {
+                if (!reel.hasStory) {
+                  Navigator.pushNamed(
+                    context,
+                    AppRoutes.profile,
+                    arguments: reel.userId,
+                  );
+                  return;
+                }
+                await Navigator.pushNamed(
+                  context,
+                  AppRoutes.storyViewer,
+                  arguments: reel.userId,
+                );
+                await vm.refreshStorySeen();
+              },
             );
             final item = ReelItem(
               key: ValueKey(reel.id),
