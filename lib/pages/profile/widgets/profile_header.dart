@@ -1,12 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:team3/pages/profile/models/banner_model.dart';
 import 'package:team3/pages/profile/models/highlight_model.dart';
 import 'package:team3/pages/profile/models/profile_extras_model.dart';
 import 'package:team3/pages/profile/models/profile_model.dart';
+import 'package:team3/pages/profile/widgets/banner_icon.dart';
 import 'package:team3/shared/design/app_colors.dart';
 import 'package:team3/shared/design/app_sizes.dart';
 import 'package:team3/shared/design/app_text_styles.dart';
 import 'package:team3/shared/helpers/count_format.dart';
+import 'package:team3/shared/storage/my_note_storage.dart';
 import 'package:team3/shared/widgets/avatar_view.dart';
 import 'package:team3/shared/widgets/network_image_view.dart';
 
@@ -27,6 +30,9 @@ class ProfileHeader extends StatelessWidget {
     this.displayName = '',
     this.extras = const ProfileExtrasModel(),
     this.onContact,
+    this.onBanner,
+    this.onAddBanner,
+    this.onNote,
     this.avatar,
   });
 
@@ -45,6 +51,15 @@ class ProfileHeader extends StatelessWidget {
   final ProfileExtrasModel extras;
   final VoidCallback? onContact;
 
+  /// Пахш кардани чипи баннер (WhatsApp, Часы работы ва ғ.).
+  final void Function(BannerKind kind)? onBanner;
+
+  /// «+ Добавить» → саҳифаи «Баннеры».
+  final VoidCallback? onAddBanner;
+
+  /// Пахши пуфаки заметка → муҳаррири заметка.
+  final VoidCallback? onNote;
+
   /// Суроғаи расм бо `?v=` — то пас аз иваз расми кӯҳна аз cache нишон дода нашавад.
   final String? avatar;
 
@@ -54,11 +69,16 @@ class ProfileHeader extends StatelessWidget {
     final e = extras;
     final name = displayName.isNotEmpty ? displayName : p.fullName;
     final hasCategory = e.showCategory && e.category.isNotEmpty;
-    final showContact = e.showContact && e.hasContact;
+    // Дар профили худам «Контактная информация» ва «+ Добавить» ҳамеша ҳастанд
+    // (мисли Instagram); контакт холӣ бошад — пахш кардан ба илова кардан мебарад.
+    final showContact = e.showContact && (e.hasContact || isMine);
+    final banners = e.activeBanners;
+    final showAdd = isMine && onAddBanner != null;
     return Padding(
       padding: EdgeInsets.fromLTRB(
         AppSizes.l,
-        isMine ? AppSizes.xxl : AppSizes.s,
+        // Ҷои пуфаки заметка ([_noteSpace]) дар дохили Stack аст.
+        isMine ? AppSizes.xxl - _noteSpace : AppSizes.s,
         AppSizes.l,
         0,
       ),
@@ -72,20 +92,28 @@ class ProfileHeader extends StatelessWidget {
                 child: Stack(
                   clipBehavior: Clip.none,
                   children: [
-                    AvatarView(
-                      image: avatar ?? p.image,
-                      size: AppSizes.avatarProfile,
+                    // Пуфак бояд ДАР ДОХИЛИ ҳудуди Stack бошад — вагарна тап намерасад.
+                    Padding(
+                      padding: EdgeInsets.only(
+                        top: isMine ? _noteSpace : 0,
+                        right: isMine ? 2 : 0,
+                        bottom: isMine ? 2 : 0,
+                      ),
+                      child: AvatarView(
+                        image: avatar ?? p.image,
+                        size: AppSizes.avatarProfile,
+                      ),
                     ),
                     if (isMine)
-                      const Positioned(
-                        top: -26,
-                        left: -4,
-                        child: _NoteBubble(),
+                      Positioned(
+                        top: 0,
+                        left: 0,
+                        child: _NoteBubble(onTap: onNote),
                       ),
                     if (isMine)
                       Positioned(
-                        right: -2,
-                        bottom: -2,
+                        right: 0,
+                        bottom: 0,
                         child: GestureDetector(
                           onTap: onAddStory,
                           child: Container(
@@ -112,48 +140,56 @@ class ProfileHeader extends StatelessWidget {
               ),
               const SizedBox(width: AppSizes.xl),
               Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    if (name.isNotEmpty)
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: AppSizes.xs),
-                        child: Text.rich(
-                          TextSpan(
-                            text: name,
-                            children: [
-                              if (e.pronouns.isNotEmpty)
-                                TextSpan(
-                                  text: '  ${e.pronouns}',
-                                  style: AppTextStyles.secondary.copyWith(
-                                    fontSize: 13,
-                                    fontWeight: FontWeight.w400,
+                child: Padding(
+                  padding: EdgeInsets.only(
+                    top: isMine ? _noteSpace : 0,
+                    bottom: isMine ? 2 : 0,
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      if (name.isNotEmpty)
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: AppSizes.xs),
+                          child: Text.rich(
+                            TextSpan(
+                              text: name,
+                              children: [
+                                if (e.pronouns.isNotEmpty)
+                                  TextSpan(
+                                    text: '  ${e.pronouns}',
+                                    style: AppTextStyles.secondary.copyWith(
+                                      fontSize: 13,
+                                      fontWeight: FontWeight.w400,
+                                    ),
                                   ),
-                                ),
-                            ],
+                              ],
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppTextStyles.username.copyWith(
+                              fontSize: 15,
+                            ),
                           ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: AppTextStyles.username.copyWith(fontSize: 15),
                         ),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          _Counter(value: postCount, label: 'публикации'),
+                          _Counter(
+                            value: p.subscribersCount,
+                            label: 'подписчики',
+                            onTap: onFollowers,
+                          ),
+                          _Counter(
+                            value: p.subscriptionsCount,
+                            label: 'подписки',
+                            onTap: onFollowing,
+                          ),
+                        ],
                       ),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        _Counter(value: postCount, label: 'публикации'),
-                        _Counter(
-                          value: p.subscribersCount,
-                          label: 'подписчики',
-                          onTap: onFollowers,
-                        ),
-                        _Counter(
-                          value: p.subscriptionsCount,
-                          label: 'подписки',
-                          onTap: onFollowing,
-                        ),
-                      ],
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ],
@@ -179,18 +215,33 @@ class ProfileHeader extends StatelessWidget {
             ),
           ],
           if (e.links.isNotEmpty) _LinkLine(links: e.links),
-          if (showContact)
+          if (showContact || banners.isNotEmpty || showAdd)
             Padding(
               padding: const EdgeInsets.only(top: AppSizes.m),
               child: Wrap(
                 spacing: AppSizes.s,
                 runSpacing: AppSizes.s,
                 children: [
-                  _Chip(
-                    icon: Icons.phone_outlined,
-                    text: 'Контактная информация',
-                    onTap: onContact,
-                  ),
+                  if (showContact)
+                    _Chip(
+                      icon: Icons.phone_outlined,
+                      text: 'Контактная информация',
+                      onTap: onContact,
+                    ),
+                  for (final b in banners)
+                    _Chip(
+                      icon: bannerIcon(b),
+                      text: b.title,
+                      onTap: onBanner == null ? null : () => onBanner!(b),
+                    ),
+                  // «+ Добавить» — дар профили худам ҳамеша.
+                  if (showAdd)
+                    _Chip(
+                      icon: Icons.add,
+                      text: 'Добавить',
+                      secondary: true,
+                      onTap: onAddBanner,
+                    ),
                 ],
               ),
             ),
@@ -289,11 +340,19 @@ class _LinkLine extends StatelessWidget {
 }
 
 class _Chip extends StatelessWidget {
-  const _Chip({required this.icon, required this.text, this.onTap});
+  const _Chip({
+    required this.icon,
+    required this.text,
+    this.onTap,
+    this.secondary = false,
+  });
 
   final IconData icon;
   final String text;
   final VoidCallback? onTap;
+
+  /// Хокистарӣ — барои «+ Добавить».
+  final bool secondary;
 
   @override
   Widget build(BuildContext context) => Material(
@@ -310,9 +369,19 @@ class _Chip extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, size: 16),
+            Icon(
+              icon,
+              size: 16,
+              color: secondary ? AppColors.textSecondary : null,
+            ),
             const SizedBox(width: AppSizes.xs),
-            Text(text, style: AppTextStyles.username.copyWith(fontSize: 13)),
+            Text(
+              text,
+              style: AppTextStyles.username.copyWith(
+                fontSize: 13,
+                color: secondary ? AppColors.textSecondary : null,
+              ),
+            ),
           ],
         ),
       ),
@@ -404,21 +473,38 @@ class _Counter extends StatelessWidget {
   static String _format(int n) => formatCount(n, compact: true);
 }
 
-/// Пуфаки «Note...» болои аватар — мисли Instagram.
+/// Пуфаки заметка болои аватар — мисли Instagram.
+/// Ҳамон заметкаи Чат: дар Чат навишта шавад — инҷо ҳам; инҷо — дар Чат ҳам.
 class _NoteBubble extends StatelessWidget {
-  const _NoteBubble();
+  const _NoteBubble({this.onTap});
+
+  final VoidCallback? onTap;
 
   @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-    decoration: BoxDecoration(
-      color: AppColors.inputFill,
-      borderRadius: BorderRadius.circular(16),
-    ),
-    child: Text(
-      'Заметка...',
-      style: AppTextStyles.caption.copyWith(color: AppColors.textSecondary),
-    ),
+  Widget build(BuildContext context) => ValueListenableBuilder<String?>(
+    valueListenable: MyNoteStorage.current,
+    builder: (context, note, _) {
+      final has = note != null && note.isNotEmpty;
+      return GestureDetector(
+        onTap: onTap,
+        child: Container(
+          constraints: const BoxConstraints(maxWidth: 110),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+          decoration: BoxDecoration(
+            color: AppColors.inputFill,
+            borderRadius: BorderRadius.circular(16),
+          ),
+          child: Text(
+            has ? note : 'Заметка...',
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: AppTextStyles.caption.copyWith(
+              color: has ? AppColors.textPrimary : AppColors.textSecondary,
+            ),
+          ),
+        ),
+      );
+    },
   );
 }
 
@@ -466,3 +552,6 @@ class _About extends StatelessWidget {
     );
   }
 }
+
+/// Баландии ҷои пуфаки заметка болои аватар.
+const double _noteSpace = 26;

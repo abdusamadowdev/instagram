@@ -208,6 +208,8 @@ class _NoteEditorPageState extends State<NoteEditorPage> {
                           decoration: const InputDecoration(
                             hintText: 'Чӣ навгонӣ?...',
                             hintStyle: TextStyle(color: ChatColors.noteHint),
+                            // Заминаи сиёҳи теми торик набошад — матн дар пуфак намоён.
+                            filled: false,
                             counterText: '',
                             border: InputBorder.none,
                             enabledBorder: InputBorder.none,

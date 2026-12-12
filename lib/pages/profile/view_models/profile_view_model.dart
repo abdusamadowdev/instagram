@@ -6,6 +6,7 @@ import 'package:team3/pages/profile/services/profile_service.dart';
 import 'package:team3/pages/profile/services/profile_storage.dart';
 import 'package:team3/shared/api/api_file.dart';
 import 'package:team3/shared/mvvm/base_view_model.dart';
+import 'package:team3/shared/storage/my_note_storage.dart';
 import 'package:team3/shared/storage/repost_storage.dart';
 import 'package:team3/shared/token/token_storage.dart';
 
@@ -128,6 +129,8 @@ class ProfileViewModel extends BaseViewModel {
     highlights = await _storage.highlights();
     promotions = await _storage.promotions();
     await loadReposts();
+    // Заметкаи ман (ҳамон заметкаи Чат).
+    await MyNoteStorage.refresh();
     update();
   }
 
